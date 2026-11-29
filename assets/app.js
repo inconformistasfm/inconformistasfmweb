@@ -1602,7 +1602,8 @@ function mostrarMensajeEnviado(){
   function agregarPrograma283(){
     if(!fechaActivada() || agregado283 || !Array.isArray(window.P)) return;
     if(!window.P.some(function(p){return Number(p[0])===283;})){
-      window.P.unshift([283,TITULO_PROGRAMA,ARCHIVE_PLAYER,null,null,null]);
+      window.P.push([283,TITULO_PROGRAMA,ARCHIVE_PLAYER,null,null,null]);
+      window.P.sort(function(a,b){return b[0]-a[0];});
     }
     agregado283=true;
     if(typeof window.pintarProgramas==="function"){
