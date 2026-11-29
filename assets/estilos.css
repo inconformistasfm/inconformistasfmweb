@@ -610,3 +610,12 @@
   }
   #ivooxModal .cine-ayuda{display:none}
 }
+
+  /* ---------- ficha de programa (/programa/NÚMERO/) ---------- */
+  .ficha-migas{margin:0 0 14px;font-weight:700}
+  .ficha-migas a,.ficha-nav a{color:var(--tinta)}
+  .ficha-foto{margin:0 0 22px}
+  .ficha-foto img{display:block;width:min(560px,100%);max-width:100%;height:auto;border:3px solid var(--tinta);border-radius:14px;box-shadow:var(--dura)}
+  .ficha-botones{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 26px}
+  .ficha-botones button.btn{font-family:inherit;cursor:pointer}
+  .ficha-nav{font-weight:700;margin:0}

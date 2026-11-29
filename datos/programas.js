@@ -11,15 +11,19 @@
    - n        : número del programa (obligatorio).
    - titulo   : título tal como se verá (obligatorio, entre comillas).
    - ivoox    : enlace del reproductor de iVoox (opcional).
+                (también vale un enlace de archive.org/embed/...).
    - blog     : enlace a la entrada del blog (opcional).
    - spotify  : enlace de Spotify (opcional).
    - desde    : fecha y hora a partir de la cual aparece en la lista, en hora
                 de España: AAAA-MM-DDTHH:MM:00+01:00 (invierno) o +02:00
                 (verano). Si no lo pones, aparece al momento.
+   Cada programa tiene su propia página (/programa/NÚMERO/) que se crea sola
+   al guardar este archivo; no hay que hacer nada más.
    - audio    : solo programas antiguos de 2010 (no hace falta tocarlo).
    ===================================================================== */
 window.PROGRAMAS=[
 {"n":284,"titulo":"Canciones que fueron poemas","ivoox":"https://www.ivoox.com/player_ej_184444699_6_1.html?c1=cb2650","desde":"2026-11-28T20:30:00+01:00"},
+{"n":283,"titulo":"Programa especial de cine","ivoox":"https://archive.org/embed/inconformistas-fm-21-11-2026-audio-homogeneizado","desde":"2026-11-21T20:30:00+01:00"},
 {"n":282,"titulo":"Entrevista a Tinaisa 14/11/2026","ivoox":"https://www.ivoox.com/player_ej_183749601_6_1.html?c1=cb2650","desde":"2026-11-14T20:30:00+01:00"},
 {"n":281,"titulo":"ENTREVISTA A DE ARTE FLAMENCO","ivoox":"https://www.ivoox.com/player_ej_183380889_6_1.html?c1=cb2650","desde":"2026-11-07T20:30:00+01:00"},
 {"n":280,"titulo":"Especial Halloween","ivoox":"https://www.ivoox.com/player_ej_182802536_6_1.html?c1=cb2650","desde":"2026-10-31T19:30:00+01:00"},

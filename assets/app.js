@@ -164,6 +164,7 @@ vistas.programas=function(){
   '</div></section>';
 };
 
+vistas.programa=function(){return document.getElementById("main").innerHTML;};
 vistas.fotosprograma=function(){
   var qs=location.search.slice(1);
   var params=new URLSearchParams(qs);
@@ -482,6 +483,7 @@ function pintarProgramas(f){
     var chip='<a class="play canal escuchar" href="'+hrefEsc+'"'+accion+'>▶ Escuchar ahora</a>';
     var extra=viejo?' <a class="play canal sec" href="'+esc(viejo)+'" target="_blank" rel="noopener">Archivo</a>':'';
     if(p[5]) extra+=' <a class="play canal sec" href="'+esc(p[5])+'" onclick="return abrirSpotify(this.getAttribute(\'href\'))">▶ Spotify</a>';
+    extra+=' <a class="play canal sec" href="/programa/'+encodeURIComponent(p[0])+'/">📄 Ficha</a>';
     extra+=' <a class="play canal sec" href="/fotosprograma/?programa='+encodeURIComponent(p[0])+'">📷 Fotos</a>';
     var cartel=(p[0]===275 && !f)?'<li class="cartel-temporada" style="justify-content:center;text-align:center;background:var(--sol);box-shadow:var(--dura);padding:16px 18px;font-family:\'Fraunces\',serif;font-weight:900;font-size:22px;letter-spacing:.5px;color:var(--tinta)">🎙️ Nueva temporada</li>':'';
     var fotos=(FOTOS_PROGRAMAS&&FOTOS_PROGRAMAS[String(p[0])])||[];
@@ -1063,7 +1065,7 @@ function pintar(){
   var r=ruta();
   document.getElementById("main").innerHTML=vistas[r]();
   var a=document.querySelectorAll("nav.menu a");
-  for(var i=0;i<a.length;i++){a[i].classList.toggle("on",a[i].getAttribute("href")===(r==="inicio"?"/":"/"+r+"/"));}
+  for(var i=0;i<a.length;i++){a[i].classList.toggle("on",a[i].getAttribute("href")===(r==="inicio"?"/":"/"+(r==="programa"?"programas":r)+"/"));}
   document.getElementById("menu").classList.remove("abierto");
   document.getElementById("burger").setAttribute("aria-expanded","false");
   if(r==="programas"){
@@ -1567,62 +1569,6 @@ function mostrarMensajeEnviado(){
   document.body.appendChild(v);setTimeout(cerrar,8000);
   var bt=v.querySelector("button");if(bt)bt.focus();
 }
-
-
-/* Reproductor Archive.org para el especial de cine (21/11/2026, 20:30 hora peninsular). */
-(function(){
-  var FECHA_CINE = new Date("2026-11-21T20:30:00+01:00");
-  var ARCHIVE_PLAYER = "https://archive.org/embed/inconformistas-fm-21-11-2026-audio-homogeneizado";
-  var TITULO_PROGRAMA = "Programa especial de cine";
-  var agregado283 = false;
-  var VISTA_PREVIA = new URLSearchParams(window.location.search).get("previsualizar") === "21nov";
-  function fechaActivada(){ return VISTA_PREVIA || new Date()>=FECHA_CINE; }
-
-  /* Reutiliza la ventana modal de audio existente, pero carga el reproductor
-     embebido de Archive.org (no la página de detalles del archivo). */
-  var abrirOriginal = window.abrirIvoox;
-  window.abrirIvoox = function(url){
-    if(url && /^https?:\/\/archive\.org\/embed\//i.test(url)){
-      var modal=document.getElementById("ivooxModal");
-      var player=document.getElementById("ivooxPlayer");
-      if(!modal || !player) return false;
-      player.setAttribute("title","Reproductor de audio del programa especial de cine");
-      player.style.width="100%";
-      player.style.height="60px";
-      player.style.border="0";
-      player.src=ARCHIVE_PLAYER;
-      modal.classList.add("abierto");
-      modal.setAttribute("aria-hidden","false");
-      document.body.style.overflow="hidden";
-      return false;
-    }
-    return typeof abrirOriginal==="function" ? abrirOriginal(url) : false;
-  };
-
-  function agregarPrograma283(){
-    if(!fechaActivada() || agregado283 || !Array.isArray(window.P)) return;
-    if(!window.P.some(function(p){return Number(p[0])===283;})){
-      window.P.push([283,TITULO_PROGRAMA,ARCHIVE_PLAYER,null,null,null]);
-      window.P.sort(function(a,b){return b[0]-a[0];});
-    }
-    agregado283=true;
-    if(typeof window.pintarProgramas==="function"){
-      var q=document.getElementById("q");
-      window.pintarProgramas(q?q.value:"");
-    }
-    var cifra=document.querySelector(".cifras div b");
-    if(cifra) cifra.textContent=String(window.P.length);
-  }
-
-  function ejecutar(){
-    agregarPrograma283();
-  }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",ejecutar);
-  else ejecutar();
-  window.addEventListener("load",ejecutar);
-  window.addEventListener("hashchange",function(){setTimeout(ejecutar,250);});
-  window.setInterval(ejecutar,1000);
-})();
 
 
 /* PROGRAMA 283: reproductor flotante persistente y arrastrable para Archive.org.
