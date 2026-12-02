@@ -1180,7 +1180,7 @@ pintar();
       var h=card.querySelector('h3');
       var t=h?h.textContent.trim():'';
       if(/Lorca/i.test(t)) card.remove();
-      if(/La Década Prodigiosa|Esther Williams/i.test(t) || card.dataset.noticiaFlamenco==='1') card.remove();
+      if(/La Década Prodigiosa|Esther Williams/i.test(t) || card.dataset.noticiaFlamenco==='1' || card.dataset.ordenPortada==='flamenco') card.remove();
     });
     function crear(clave,titulo,etiqueta,imagen,alt,descripcion,enlace){
       var card=fila.querySelector('article[data-orden-portada="'+clave+'"]');
@@ -1197,11 +1197,12 @@ pintar();
       var a=document.createElement('a'); a.href=enlace; a.textContent='Escuchar'; a.setAttribute('onclick','return abrirIvoox(this.href)'); a.style.cssText='display:inline-block;color:#fff;font-weight:700;font-size:11px;padding:8px 12px;border-radius:20px;background:var(--turquesa);text-decoration:none'; zona.appendChild(a); card.appendChild(zona);
       return card;
     }
+    var poemas=crear('poemas','Poemas que fueron canciones','PROGRAMA ESPECIAL','/img/poemas-que-fueron-canciones.jpg','Cartel del programa Poemas que fueron canciones','Un viaje por la poesía que se convirtió en música, con las palabras y las voces de Miguel Hernández, Federico García Lorca, Antonio Machado y Serrat, de la mano de Paco Ibáñez y Enrique Morente. Incluye un poema inédito de Juanma Hontoria.','https://www.ivoox.com/player_ej_184444699_6_1.html?c1=cb2650');
     var cine=crear('cine','Programa especial de cine','PROGRAMA ESPECIAL','/img/especial-cine.jpg','Cartel del programa especial de cine: Los Gremlins, Eduardo Manostijeras y La jungla de cristal','¿Quién dijo que las pelis navideñas son todas iguales? En este programa de Inconformistas FM, tras nuestra visita con Tinaisa, nos ponemos las gafas de la nostalgia para rescatar esas películas que ambientan las fiestas de una forma muy... particular.','https://archive.org/embed/inconformistas-fm-21-11-2026-audio-homogeneizado');
     var tinaisa=crear('tinaisa','Entrevista a Tinaisa','ENTREVISTA','/img/foto-portada.jpg','Portada del sencillo «Baby Boo» de Tinaisa','La artista Tinaisa nos presentó «Baby Boo», su recién estrenado sencillo: un tema lleno de energía que fusiona afrobeat y afropop contemporáneo, con una producción de primer nivel a cargo de Dabruk.','https://www.ivoox.com/player_ej_183749601_6_1.html?c1=cb2650');
-    var flamenco=window.FOTO_DE_ARTE_FLAMENCO ? crear('flamenco','Entrevista a De Arte Flamenco','ENTREVISTA',window.FOTO_DE_ARTE_FLAMENCO,'Cartel de la entrevista a De Arte Flamenco','El duende, el compás y el sentimiento de la música flamenca llegaron a nuestros micrófonos de la mano de De Arte Flamenco, que además nos sorprendió con alguno de sus temas en directo.','https://www.ivoox.com/player_ej_183380889_6_1.html?c1=cb2650') : null;
+    var flamenco=null;
     var anterior=null;
-    [cine,tinaisa,flamenco].forEach(function(card){
+    [poemas,cine,tinaisa].forEach(function(card){
       if(!card) return;
       var ref=anterior ? anterior.nextSibling : fila.firstChild;
       if(card!==ref) fila.insertBefore(card,ref);
@@ -1215,39 +1216,18 @@ pintar();
   setInterval(ordenarUltimos,1500);
 })();
 ;
-/* Portada estable: fija la noticia principal (posición 1): Poemas que fueron canciones, con su botón de escucha en directo. */
+/* Portada estable: fija la noticia principal (posición 1): entrevista a Gavarnie (sábado 5/12/2026 a las 19:30), con su botón de escucha en directo. */
 (function(){
   window.FOTO_DE_ARTE_FLAMENCO = "/img/de-arte-flamenco.jpg";
-  var FOTO = "/img/poemas-que-fueron-canciones.jpg";
-  var TITULO = "ESTE SÁBADO EN INCONFORMISTAS FM: POEMAS QUE FUERON CANCIONES 🎶";
-  /* Tres momentos: antes del 28/11/2026 («Este sábado»), el día 28 hasta las 20:30 («Hoy») y desde las 20:30 («Ya puedes escuchar»). */
-  var INICIO_HOY_POEMAS = new Date("2026-11-28T00:00:00+01:00");
-  var FIN_EMISION_POEMAS = new Date("2026-11-28T20:30:00+01:00");
-  var TITULO_HOY = "HOY EN INCONFORMISTAS FM: POEMAS QUE FUERON CANCIONES 🎶";
-  var TITULO_YA = "YA PUEDES ESCUCHAR: POEMAS QUE FUERON CANCIONES 🎶";
-  var PARRAFOS_YA = [
-    'Hay poemas que se leen, otros que se cantan… y algunos que se quedan para siempre.',
-    'Ya puedes escuchar el programa completo: un viaje por la poesía que se convirtió en música, con las palabras y las voces de Miguel Hernández, Federico García Lorca, Antonio Machado y Serrat, de la mano de Paco Ibáñez y Enrique Morente.',
-    'Incluye un poema inédito de Juanma Hontoria, palabras que todavía no habían encontrado su lugar en ningún libro y que ya tienen su espacio en las ondas.',
-    'Dale al play y déjate llevar por la poesía, la música, los recuerdos y las emociones.'
-  ];
+  var FOTO = "/img/gavarnie.jpg";
+  var TITULO = "EL PRÓXIMO PROGRAMA ENTREVISTAREMOS A GAVARNIE";
+  var ALT_FOTO = "Cartel de la entrevista a Gavarnie, sábado 5 de diciembre a las 19:30 en Radio Villalba 107.4 FM";
   var PARRAFOS = [
-    '¿Sabías que detrás de muchas canciones inolvidables hay un poema?',
-    'Este sábado viajamos por la poesía que se convirtió en música, recorriendo las palabras y las voces de grandes figuras como Miguel Hernández, Federico García Lorca, Antonio Machado y Serrat, de la mano de artistas como Paco Ibáñez y Enrique Morente.',
-    'Y tendremos algo muy especial: un poema inédito de Juanma Hontoria. Palabras que todavía no han encontrado su lugar en ningún libro, pero que tendrán su espacio en las ondas.',
-    'Una cita con la poesía, la música, los recuerdos y las emociones.',
-    '📅 Sábado 28 de noviembre<br>🕢 19:30 h<br>📻 Radio Villalba 107.4 FM<br>🌐 inconformistasfm.es',
-    'Porque hay poemas que se leen, otros que se cantan… y algunos que se quedan para siempre.'
-  ];
-  /* El sábado 14/11/2026 (desde las 00:00, hora peninsular) la noticia pasa a decir «Hoy». */
-  var HOY_TINAISA = new Date("2026-11-14T00:00:00+01:00");
-  var PARRAFOS_HOY = [
-    '¿Sabías que detrás de muchas canciones inolvidables hay un poema?',
-    'Hoy viajamos por la poesía que se convirtió en música, recorriendo las palabras y las voces de grandes figuras como Miguel Hernández, Federico García Lorca, Antonio Machado y Serrat, de la mano de artistas como Paco Ibáñez y Enrique Morente.',
-    'Y tendremos algo muy especial: un poema inédito de Juanma Hontoria. Palabras que todavía no han encontrado su lugar en ningún libro, pero que tendrán su espacio en las ondas.',
-    'Una cita con la poesía, la música, los recuerdos y las emociones.',
-    '🕢 Hoy, a las 19:30 h<br>📻 Radio Villalba 107.4 FM<br>🌐 inconformistasfm.es',
-    'Porque hay poemas que se leen, otros que se cantan… y algunos que se quedan para siempre.'
+    'Un dúo madrileño de indie pop y pop alternativo en español, formado por Iker y Ayla.',
+    'Vendrán a presentar su primer álbum, "Manual para pasar página" publicado el pasado 12 de noviembre bajo el sello NBL Música con producción de Santos &amp; Fluren junto a Gavarnie.',
+    'El proyecto incluye temas como "Hilo de plata", "Sálvate" (junto a Celia Becks), "Tú te rendiste" y "El tiempo y la voz".',
+    'Mezclan guitarras, capas electrónicas y sintetizadores con estribillos directos. Sus canciones abordan procesos vitales, desamor, superación y cómo dejar atrás lo que duele.',
+    'Escúchanos el sábado 5 de diciembre en <a href="https://www.facebook.com/radiovillalbafm" target="_blank" rel="noopener">Radio Villalba 107.4 fm</a> y en <a href="https://inconformistasfm.es" target="_blank" rel="noopener">inconformistasfm.es</a>'
   ];
   var ESTILO_P = 'margin:0 0 8px;color:var(--suave);font-size:13px;line-height:1.45';
   function aplicar(){
@@ -1255,13 +1235,11 @@ pintar();
     if(!principal) return;
     var h=principal.querySelector('h3'), img=principal.querySelector('img');
     if(!h || !img) return;
-    var ya=new Date(), enHoy=ya>=INICIO_HOY_POEMAS, emitido=ya>=FIN_EMISION_POEMAS;
-    var TITULO_ACTUAL=emitido?TITULO_YA:(enHoy?TITULO_HOY:TITULO);
-    if(h.textContent.trim()!==TITULO_ACTUAL) h.textContent=TITULO_ACTUAL;
-    if(img.getAttribute('src')!==FOTO){img.src=FOTO; img.alt='Cartel del programa Poemas que fueron canciones, sábado 28 de noviembre a las 19:30 en Radio Villalba 107.4 FM';}
+    if(h.textContent.trim()!==TITULO) h.textContent=TITULO;
+    if(img.getAttribute('src')!==FOTO){img.src=FOTO; img.alt=ALT_FOTO;}
     img.style.cssText='display:block;width:100%;max-width:130px;height:auto;object-fit:contain;border:0;border-radius:0';
     var texto=h.parentElement;
-    var TEXTO=emitido?PARRAFOS_YA:(enHoy?PARRAFOS_HOY:PARRAFOS);
+    var TEXTO=PARRAFOS;
     var ps=texto.querySelectorAll('p');
     while(ps.length<TEXTO.length){var p=document.createElement('p'); texto.appendChild(p); ps=texto.querySelectorAll('p');}
     for(var i=0;i<TEXTO.length;i++){
@@ -1269,7 +1247,7 @@ pintar();
       if(ps[i].getAttribute('style')!==ESTILO_P) ps[i].setAttribute('style',ESTILO_P);
     }
     for(var j=TEXTO.length;j<ps.length;j++) ps[j].remove();
-    var etiqueta=texto.querySelector('span'); if(etiqueta && etiqueta.textContent!=='PROGRAMA ESPECIAL') etiqueta.textContent='PROGRAMA ESPECIAL';
+    var etiqueta=texto.querySelector('span'); if(etiqueta && etiqueta.textContent!=='PRÓXIMO PROGRAMA') etiqueta.textContent='PRÓXIMO PROGRAMA';
     var contador=texto.querySelector('#contador-dias-rock'); if(contador) contador.remove();
     Array.prototype.forEach.call(principal.querySelectorAll('.escuchar-rock-programado'),function(e){e.remove();});
     Array.prototype.forEach.call(principal.querySelectorAll('a,button'),function(el){
@@ -1449,10 +1427,10 @@ pintar();
   var IVOOX_TINAISA = "https://www.ivoox.com/player_ej_183749601_6_1.html?c1=cb2650";
   var TITULO_TINAISA = "Entrevista a Tinaisa 14/11/2026";
   var agregado282 = false;
-  /* Noticia principal actual (Poemas que fueron canciones, sábado 28/11/2026 a las 19:30): el botón es «Escuchar en directo»
+  /* Noticia principal actual (Entrevista a Gavarnie, sábado 5/12/2026 a las 19:30): el botón es «Escuchar en directo»
      y a las 20:30 pasa solo a «Escuchar ahora», que abre el reproductor de iVoox. */
-  var EMISION_PRINCIPAL = new Date("2026-11-28T20:30:00+01:00");
-  var IVOOX_PRINCIPAL = "https://www.ivoox.com/player_ej_184444699_6_1.html?c1=cb2650";
+  var EMISION_PRINCIPAL = null; /* Gavarnie (sáb 5/12/2026, 19:30): sin audio todavía. Cuando lo haya, pon aquí la fecha de emisión y abajo el enlace de iVoox. */
+  var IVOOX_PRINCIPAL = "";
   function principalEmitido(){ return !!EMISION_PRINCIPAL && !!IVOOX_PRINCIPAL && new Date()>=EMISION_PRINCIPAL; }
 
   function botonNoticia(contenedor){
