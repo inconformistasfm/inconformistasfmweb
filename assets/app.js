@@ -518,14 +518,7 @@ function pintarProgramas(f){
 }
 
 // Publica automáticamente el programa 277 el 10/10/2026 a las 20:30 (hora local).
-setTimeout(function(){
-  var campoBusqueda=document.getElementById("q");
-  pintarProgramas(campoBusqueda ? campoBusqueda.value : "");
-}, Math.max(0, new Date("2026-10-10T20:30:00").getTime()-Date.now()));
-setTimeout(function(){
-  var campoBusqueda=document.getElementById("q");
-  pintarProgramas(campoBusqueda ? campoBusqueda.value : "");
-}, Math.max(0, new Date("2026-10-17T20:30:00").getTime()-Date.now()));
+
 
 /* ---------- dial ---------- */
 var EMAILJS_PROMESA=null;
