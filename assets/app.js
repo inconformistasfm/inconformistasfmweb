@@ -1220,14 +1220,14 @@ pintar();
 (function(){
   window.FOTO_DE_ARTE_FLAMENCO = "/img/de-arte-flamenco.jpg";
   var FOTO = "/img/gavarnie.jpg";
-  var TITULO = "EL PRÓXIMO PROGRAMA ENTREVISTAREMOS A GAVARNIE";
-  var ALT_FOTO = "Cartel de la entrevista a Gavarnie, sábado 5 de diciembre a las 19:30 en Radio Villalba 107.4 FM";
+  var TITULO = "ENTREVISTA A GAVARNIE";
+  var ALT_FOTO = "Cartel de la entrevista a Gavarnie en Radio Villalba 107.4 FM";
   var PARRAFOS = [
     'Un dúo madrileño de indie pop y pop alternativo en español, formado por Iker y Ayla.',
     'Vendrán a presentar su primer álbum, "Manual para pasar página" publicado el pasado 12 de noviembre bajo el sello NBL Música con producción de Santos &amp; Fluren junto a Gavarnie.',
     'El proyecto incluye temas como "Hilo de plata", "Sálvate" (junto a Celia Becks), "Tú te rendiste" y "El tiempo y la voz".',
     'Mezclan guitarras, capas electrónicas y sintetizadores con estribillos directos. Sus canciones abordan procesos vitales, desamor, superación y cómo dejar atrás lo que duele.',
-    'Escúchanos el sábado 5 de diciembre en <a href="https://www.facebook.com/radiovillalbafm" target="_blank" rel="noopener">Radio Villalba 107.4 fm</a> y en <a href="https://inconformistasfm.es" target="_blank" rel="noopener">inconformistasfm.es</a>'
+    'Escúchanos en <a href="https://www.facebook.com/radiovillalbafm" target="_blank" rel="noopener">Radio Villalba 107.4 fm</a> y en <a href="https://inconformistasfm.es" target="_blank" rel="noopener">inconformistasfm.es</a>'
   ];
   var ESTILO_P = 'margin:0 0 8px;color:var(--suave);font-size:13px;line-height:1.45';
   function aplicar(){
@@ -1429,8 +1429,8 @@ pintar();
   var agregado282 = false;
   /* Noticia principal actual (Entrevista a Gavarnie, sábado 5/12/2026 a las 19:30): el botón es «Escuchar en directo»
      y a las 20:30 pasa solo a «Escuchar ahora», que abre el reproductor de iVoox. */
-  var EMISION_PRINCIPAL = null; /* Gavarnie (sáb 5/12/2026, 19:30): sin audio todavía. Cuando lo haya, pon aquí la fecha de emisión y abajo el enlace de iVoox. */
-  var IVOOX_PRINCIPAL = "";
+  var EMISION_PRINCIPAL = new Date("2026-12-05T20:30:00+01:00"); /* Gavarnie: a las 20:30 del 5/12/2026 el botón pasa a «Escuchar ahora» y abre el reproductor de iVoox. */
+  var IVOOX_PRINCIPAL = "https://www.ivoox.com/player_ej_184876464_6_1.html?c1=cb2650";
   function principalEmitido(){ return !!EMISION_PRINCIPAL && !!IVOOX_PRINCIPAL && new Date()>=EMISION_PRINCIPAL; }
 
   function botonNoticia(contenedor){
