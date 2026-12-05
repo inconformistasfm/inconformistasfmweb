@@ -1,0 +1,29 @@
+name: Comprobar Centro de Control
+on:
+  push:
+    branches: ["app/centro-control-inconformistas"]
+    paths:
+      - "centro-control/**"
+      - "centro-control-api/**"
+      - ".github/workflows/comprobar-centro-control.yml"
+  pull_request:
+    paths:
+      - "centro-control/**"
+      - "centro-control-api/**"
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Comprobar sintaxis del Worker
+        run: node --check centro-control-api/worker.js
+      - name: Comprobar archivos esenciales
+        run: |
+          test -s centro-control/index.html
+          test -s centro-control/manifest.webmanifest
+          test -s centro-control/sw.js
+          test -s centro-control-api/wrangler.toml
+          grep -q "Centro de Control" centro-control/index.html
