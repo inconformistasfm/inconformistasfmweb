@@ -1,18 +1,12 @@
-
-# Simple workflow for deploying static content to GitHub Pages
+# Simple workflow for deploying static content to Pages
 name: Deploy static content to Pages
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
-
-  # Re-deploy after the photo updater or the sitemap updater finish
   workflow_run:
-    workflows: ["Actualizar fotos", "Actualizar sitemap"]
+    workflows: ["Actualizar fotos", "Actualizar fichas y sitemap"]
     types: [completed]
     branches: ["main"]
 
@@ -27,8 +21,8 @@ concurrency:
 
 jobs:
   deploy:
-    # Only deploy for workflow_run events when the photo updater succeeded
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Defensa adicional: solo main puede publicar. Nunca una rama de pruebas.
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success'))
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -36,6 +30,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
