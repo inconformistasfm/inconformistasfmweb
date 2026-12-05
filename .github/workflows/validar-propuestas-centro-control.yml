@@ -1,0 +1,26 @@
+name: Validar propuestas del Centro de Control
+on:
+  push:
+    branches:
+      - "pruebas/centro-control/**"
+    paths:
+      - "contenido-gestor/**/*.json"
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar JSON y campos
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const root='contenido-gestor';
+          const files=[];
+          function walk(dir){if(!fs.existsSync(dir))return;for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())walk(p);else if(p.endsWith('.json'))files.push(p)}}
+          walk(root);
+          if(!files.length) throw new Error('No hay archivos JSON para validar');
+          for(const file of files){const x=JSON.parse(fs.readFileSync(file,'utf8'));if(x.schema!==1)throw new Error(file+': versión de esquema incorrecta');if(!['Noticia','Programa'].includes(x.type))throw new Error(file+': tipo no válido');if(!x.title||!x.title.trim())throw new Error(file+': falta titular');if(typeof x.text!=='string')throw new Error(file+': texto no válido');if(x.link&&!/^https:\/\//.test(x.link))throw new Error(file+': enlace no seguro');console.log('OK',file)}
+          NODE
