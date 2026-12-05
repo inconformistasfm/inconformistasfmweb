@@ -1,4 +1,5 @@
-// Genera fotos.json (lista de fotos) y las versiones ligeras de cada imagen.
+// Genera fotos.json y versiones ligeras; compara SHA-256 para regenerar fotos reemplazadas.
+// La rama de pruebas permite comprobar el proceso sin activar la publicación web.
 // Se ejecuta solo con GitHub Actions cuando subes fotos a "galeria/" o "fotos-programas/".
 import fs from 'node:fs';
 import path from 'node:path';
