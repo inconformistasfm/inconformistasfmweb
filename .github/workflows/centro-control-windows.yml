@@ -19,8 +19,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: tools/centro-control/package.json
+      - name: Comprobar sintaxis de la aplicación
+        working-directory: tools/centro-control
+        run: node --check main.js && node --check preload.js && node --check renderer.js
       - name: Instalar dependencias
         working-directory: tools/centro-control
         run: npm install
