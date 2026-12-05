@@ -40,9 +40,10 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const html=fs.readFileSync('centro-control/index.html','utf8');
-          const scripts=[...html.matchAll(/<script>([\s\\S]*?)<\/script>/gi)];
-          if(!scripts.length) throw new Error('No se encontró el JavaScript de la aplicación');
-          for(const [i,m] of scripts.entries()) new Function(m[1]);
+          const start=html.indexOf('<script>');
+          const end=html.indexOf('</script>',start);
+          if(start<0||end<0) throw new Error('No se encontró el JavaScript de la aplicación');
+          new Function(html.slice(start+8,end));
           console.log('JavaScript del panel: sintaxis correcta');
           NODE
 
