@@ -6,6 +6,7 @@ on:
       - "pruebas/centro-control-pages"
     paths:
       - "centro-control/**"
+      - "centro-control-api/**"
       - ".github/workflows/centro-control-preview.yml"
   workflow_dispatch:
 
@@ -25,6 +26,26 @@ jobs:
         with:
           ref: ${{ github.ref }}
 
+      - name: Preparar Node.js para pruebas de sintaxis
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Comprobar sintaxis JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp centro-control-api/worker.js /tmp/worker.mjs
+          node --check /tmp/worker.mjs
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html=fs.readFileSync('centro-control/index.html','utf8');
+          const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];
+          if(!scripts.length) throw new Error('No se encontró el JavaScript de la aplicación');
+          for(const [i,m] of scripts.entries()) new Function(m[1]);
+          console.log('JavaScript del panel: sintaxis correcta');
+          NODE
+
       - name: Comprobar archivos necesarios
         shell: bash
         run: |
@@ -32,6 +53,7 @@ jobs:
           test -s centro-control/index.html
           test -s centro-control/manifest.webmanifest
           test -s centro-control/sw.js
+          test -s centro-control-api/worker.js
           test -s img/logo.png
           grep -q 'Centro de Control' centro-control/index.html
           grep -q 'Inconformistas FM' centro-control/index.html
