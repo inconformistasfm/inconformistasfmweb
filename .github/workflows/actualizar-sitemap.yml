@@ -5,7 +5,7 @@ name: Actualizar sitemap
 # automáticamente los programas cuya fecha de publicación ya ha llegado.
 on:
   push:
-    branches: [main]
+    branches: [main, mejoras/automatizacion-web]
     paths:
       - 'index.html'
       - '*/index.html'
@@ -41,8 +41,13 @@ jobs:
       - name: Comprobar los datos antes de publicar
         run: node scripts/comprobar-datos.mjs
 
-      - name: Generar fichas de programas y sitemap
+      - name: Generar fichas y sitemap (cambio de contenido)
+        if: github.event_name == 'push'
         run: node scripts/generar-programas.mjs --hoy
+
+      - name: Revisar fechas programadas (tarea diaria)
+        if: github.event_name != 'push'
+        run: node scripts/generar-programas.mjs
 
       - name: Guardar páginas y sitemap si hay cambios
         run: |
