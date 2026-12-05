@@ -619,3 +619,8 @@
   .ficha-botones{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 26px}
   .ficha-botones button.btn{font-family:inherit;cursor:pointer}
   .ficha-nav{font-weight:700;margin:0}
+
+
+/* Accesibilidad: enlace para saltar la navegación con teclado. */
+.salto-contenido{position:absolute;left:12px;top:-80px;z-index:10001;padding:10px 14px;background:var(--sol);color:var(--tinta);border:2px solid var(--tinta);border-radius:8px;font-weight:700;text-decoration:none}
+.salto-contenido:focus{top:12px}

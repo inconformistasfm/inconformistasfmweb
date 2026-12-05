@@ -1,0 +1,30 @@
+name: Comprobaciones de calidad
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Comprobar sintaxis de JavaScript
+        run: node --check assets/app.js
+      - name: Validar el archivo de programas
+        run: node scripts/comprobar-datos.mjs
+      - name: Generar fichas y sitemap para comprobar que se pueden construir
+        run: node scripts/generar-programas.mjs
+      - name: Verificar que todas las fichas se han creado
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; import vm from 'node:vm'; const c={window:{}}; vm.createContext(c); vm.runInContext(fs.readFileSync('datos/programas.js','utf8'),c); const faltan=(c.window.PROGRAMAS||[]).filter(p=>!fs.existsSync('programa/'+p.n+'/index.html')); if(faltan.length){console.error('Faltan fichas:',faltan.map(p=>p.n).join(', '));process.exit(1)} console.log('OK: '+c.window.PROGRAMAS.length+' fichas generadas')"
+      - name: Revisar errores de espacios en los cambios
+        run: git diff --check
