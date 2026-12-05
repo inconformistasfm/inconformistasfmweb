@@ -1,0 +1,9 @@
+name = "centro-control-inconformistas-api"
+main = "worker.js"
+compatibility_date = "2026-12-05"
+
+[vars]
+GH_OWNER = "inconformistasfm"
+GH_REPO = "inconformistasfmweb"
+GH_BASE = "main"
+ALLOWED_ORIGIN = "https://inconformistasfm.es"
