@@ -18,3 +18,6 @@ La vista previa descargable no es todavía una URL pública ejecutable desde Pag
 
 ## Límites funcionales actuales
 La interfaz guarda borradores en el almacenamiento local del navegador. La conexión de publicación necesita un backend seguro; no se debe introducir un token personal de GitHub en el HTML o JavaScript del navegador. El botón de envío a rama solo funcionará cuando se configure ese backend.
+
+
+Última revisión: se comprueba la sintaxis del JavaScript del panel y del Worker antes de empaquetar el ZIP.
