@@ -33,7 +33,12 @@ lista.forEach((p, i) => {
   if (typeof p.titulo !== 'string' || !p.titulo.trim()) errores.push(que + ': falta el "titulo".');
   for (const k of Object.keys(p)) if (!campos.has(k)) errores.push(que + ': campo desconocido "' + k + '" (¿mal escrito?).');
   for (const k of ['ivoox', 'audio', 'blog', 'spotify']) {
-    if (p[k] != null && !/^https?:\/\//.test(p[k])) errores.push(que + ': "' + k + '" debe ser un enlace que empiece por https://');
+    if (p[k] != null) {
+      try {
+        const u = new URL(p[k]);
+        if (!['http:', 'https:'].includes(u.protocol)) errores.push(que + ': "' + k + '" solo admite enlaces HTTP o HTTPS.');
+      } catch { errores.push(que + ': "' + k + '" no contiene una URL válida.'); }
+    }
   }
   if (p.desde != null && (typeof p.desde !== 'string' || isNaN(new Date(p.desde)) || !/[+-]\d\d:\d\d$|Z$/.test(p.desde)))
     errores.push(que + ': "desde" debe ser como "2026-11-21T20:30:00+01:00" (con +01:00 o +02:00 al final).');

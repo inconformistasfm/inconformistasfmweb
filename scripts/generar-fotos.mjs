@@ -2,11 +2,16 @@
 // Se ejecuta solo con GitHub Actions cuando subes fotos a "galeria/" o "fotos-programas/".
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 
 const EXT = /\.(jpe?g|png|webp|gif|avif)$/i;
 const collator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
 const OPT = 'optimizadas';          // optimizadas/min/... y optimizadas/med/...
+const HASH_FILE = path.join(OPT, '.hashes.json');
+let hashesPrevios = {};
+try { hashesPrevios = JSON.parse(fs.readFileSync(HASH_FILE, 'utf8')); } catch {}
+const hashesNuevos = {};
 
 function listar(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -36,16 +41,24 @@ const esperadas = new Set();
 
 async function crear(origen, destino, ancho, calidad) {
   esperadas.add(destino);
-  if (fs.existsSync(destino)) return;
+  const hash = createHash('sha256').update(fs.readFileSync(origen)).digest('hex');
+  if (fs.existsSync(destino) && hashesPrevios[destino] === hash) {
+    hashesNuevos[destino] = hash;
+    return;
+  }
   fs.mkdirSync(path.dirname(destino), { recursive: true });
+  const temporal = `${destino}.tmp.webp`;
   try {
     await sharp(origen, { failOn: 'none' })
       .rotate()
       .resize({ width: ancho, withoutEnlargement: true })
       .webp({ quality: calidad })
-      .toFile(destino);
-    console.log('creada', destino);
+      .toFile(temporal);
+    fs.renameSync(temporal, destino);
+    hashesNuevos[destino] = hash;
+    console.log('actualizada', destino);
   } catch (e) {
+    try { fs.rmSync(temporal, { force: true }); } catch {}
     console.warn('No se pudo optimizar', origen, e.message);
   }
 }
@@ -62,9 +75,10 @@ for (const f of todas) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name).split(path.sep).join('/');
     if (e.isDirectory()) { limpiar(p); try { fs.rmdirSync(p); } catch {} }
-    else if (!esperadas.has(p)) fs.unlinkSync(p);
+    else if (p !== HASH_FILE && !esperadas.has(p)) fs.unlinkSync(p);
   }
 })(OPT);
 
+fs.writeFileSync(HASH_FILE, JSON.stringify(hashesNuevos, null, 1) + '\n');
 fs.writeFileSync('fotos.json', JSON.stringify(manifiesto, null, 1) + '\n');
 console.log(`fotos.json: ${manifiesto.galeria.length} en galeria, ${Object.keys(manifiesto.programas).length} programas con fotos`);

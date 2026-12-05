@@ -948,17 +948,8 @@ var NOTICIAS_FEEDS=[
   "https://news.google.com/rss/search?q=%22Collado+Villalba%22+site%3Aperiodicosierramadrid.es&hl=es&gl=ES&ceid=ES:es"
 ];
 var NOTICIAS_RSS2JSON="https://api.rss2json.com/v1/api.json?rss_url=";
-var NOTICIAS_FALLBACK=[
-  {title:"Más de un millón de euros para la renovación de aceras, alumbrado y mobiliario urbano en cinco calles de Collado Villalba",link:"https://www.cope.es/emisoras/comunidad-de-madrid/madrid-provincia/villalba/noticias/millon-euros-renovacion-aceras-alumbrado-mobiliario-urbano-cinco-calles-collado-villalba-20261007_3451279.html",source:"COPE de la Sierra",date:"2026-10-07T10:06:00"},
-  {title:"El PSOE de Collado Villalba alerta del parón de servicios y las deficiencias en el inicio de la temporada deportiva",link:"https://cadenaser.com/cmadrid/2026/09/22/el-psoe-de-collado-villalba-alerta-del-paron-de-servicios-y-las-deficiencias-en-el-inicio-de-la-temporada-deportiva-ser-madrid-sierra/",source:"SER Madrid Sierra",date:"2026-09-22T12:00:00"},
-  {title:"Collado Villalba celebra este domingo la XVI Carrera Solidaria de la Ilusión",link:"https://espaciodiario.com/collado-villalba-celebra-este-domingo-la-xvi-carrera-solidaria-de-la-ilusion-de-la-fundacion-pita-lopez/",source:"Espacio Diario",date:"2026-09-22T10:00:00"},
-  {title:"El flamenco abre la nueva Programación Cultural de Otoño en Collado Villalba con ‘Olor a tiempo’",link:"https://espaciodiario.com/el-flamenco-abre-la-nueva-programacion-cultural-de-otono-en-collado-villalba-con-olor-a-tiempo/",source:"Espacio Diario",date:"2026-09-22T09:00:00"},
-  {title:"La criminalidad en Collado Villalba ha subido un 14 por ciento en los últimos tres meses",link:"https://aquienlasierra.es/collado-villalba-ultimas-noticias",source:"Aquí en la Sierra",date:"2026-09-18T10:00:00"},
-  {title:"CC OO y CSIF denuncian la negativa de la alcaldesa de Collado Villalba a climatizar los centros educativos públicos",link:"https://aquienlasierra.es/collado-villalba-ultimas-noticias",source:"Aquí en la Sierra",date:"2026-09-17T10:00:00"},
-  {title:"Nueva edición del Programa de Ocio en Familia en el Salón El Capricho de Collado Villalba",link:"https://aquienlasierra.es/collado-villalba-ultimas-noticias",source:"Aquí en la Sierra",date:"2026-09-17T09:00:00"},
-  {title:"El Ayuntamiento de Collado Villalba no tiene constancia de que se haya producido una filtración de datos en el ciberataque",link:"https://aquienlasierra.es/collado-villalba-ultimas-noticias",source:"Aquí en la Sierra",date:"2026-09-17T08:00:00"},
-  {title:"Ciberataque contra el Ayuntamiento de Collado Villalba: el CNI y la Comunidad de Madrid estudian su gravedad",link:"https://aquienlasierra.es/collado-villalba-ultimas-noticias",source:"Aquí en la Sierra",date:"2026-09-15T10:00:00"}
-];
+var NOTICIAS_MAX_EDAD_DIAS=14;
+var NOTICIAS_CACHE_MAX_MS=24*60*60*1000;
 function cargarNoticias(){
   var lista=document.getElementById("noticiasLista"),marca=document.getElementById("noticiasActualizacion");
   if(!lista)return;
@@ -969,6 +960,9 @@ function cargarNoticias(){
     (items||[]).forEach(function(x){
       var titulo=(x.title||"").replace(/\s+/g," ").trim(),link=x.link||"",fecha=new Date(x.date||x.pubDate||0);
       if(!titulo||!link||isNaN(fecha.getTime()))return;
+      var ahoraMs=Date.now();
+      if(fecha.getTime()>ahoraMs+24*60*60*1000 || fecha.getTime()<ahoraMs-NOTICIAS_MAX_EDAD_DIAS*24*60*60*1000)return;
+      try{var destino=new URL(link,location.origin);if(destino.protocol!=="https:"&&destino.protocol!=="http:")return;link=destino.href;}catch(e){return;}
       var clave=titulo.toLowerCase().replace(/[^a-z0-9áéíóúüñ ]/gi,"").trim();
       if(vistos[clave])return; vistos[clave]=1;
       limpios.push({title:titulo,link:link,date:fecha,source:x.source||x.author||"Medio de comunicación"});
@@ -985,8 +979,15 @@ function cargarNoticias(){
     return true;
   }
   function fallo(){
-    if(terminado)return; terminado=true;limpiar(); pintar(NOTICIAS_FALLBACK,true);
-    if(marca)marca.textContent="Últimos titulares de Collado Villalba · fuente RSS";
+    if(terminado)return; terminado=true;limpiar();
+    var cache=null,ts=0;
+    try{cache=JSON.parse(localStorage.getItem("noticiasCacheV1")||"null");ts=Number(localStorage.getItem("noticiasCacheTsV1")||0);}catch(e){}
+    if(cache&&cache.length&&ts&&Date.now()-ts<=NOTICIAS_CACHE_MAX_MS&&pintar(cache,true)){
+      if(marca)marca.textContent="Últimos titulares guardados · consulta temporalmente no disponible";
+      return;
+    }
+    lista.innerHTML='<li class="vacio">No se han podido cargar titulares recientes. Inténtalo de nuevo más tarde.</li>';
+    if(marca)marca.textContent="No se pudo actualizar la información de noticias";
   }
   var pendientes=NOTICIAS_FEEDS.length,vivo=false;
   function pedir(i){
@@ -1009,7 +1010,8 @@ function cargarNoticias(){
   /* Si ya se cargaron noticias en otra visita, se muestran al instante mientras se actualizan. */
   try{
     var cache=JSON.parse(localStorage.getItem("noticiasCacheV1")||"null");
-    if(cache&&cache.length&&pintar(cache,true)&&marca)marca.textContent="Actualizando titulares…";
+    var cacheTs=Number(localStorage.getItem("noticiasCacheTsV1")||0);
+    if(cache&&cache.length&&cacheTs&&Date.now()-cacheTs<=NOTICIAS_CACHE_MAX_MS&&pintar(cache,true)&&marca)marca.textContent="Actualizando titulares…";
   }catch(e){}
   window.__noticiasTimer=setTimeout(fallo,12000);
   for(var k=0;k<NOTICIAS_FEEDS.length;k++)pedir(k);

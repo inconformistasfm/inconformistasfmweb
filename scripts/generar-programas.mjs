@@ -14,7 +14,7 @@ const BLOG = 'https://inconformistasfm.blogspot.com/';
 const IVOOX = 'https://www.ivoox.com/podcast-inconformistas-fm_sq_f166496_1.html';
 const IMG_DEFECTO = WEB + '/img/compartir.jpg';
 const MAX_OG = 600 * 1024; // las fotos más pesadas no se usan como imagen al compartir
-const SECCIONES = ['', 'programas/', 'noticias/', 'equipo/', 'galeria/', 'colaboradores/', 'radio/', 'contacto/', 'madrinas/'];
+const SECCIONES = ['', 'programas/', 'noticias/', 'equipo/', 'galeria/', 'colaboradores/', 'radio/', 'contacto/', 'madrinas/'].filter(r => fs.existsSync(`${r}index.html`));
 const ponerHoy = process.argv.includes('--hoy');
 const ahora = new Date();
 
@@ -170,7 +170,7 @@ if (fs.existsSync('programa')) {
 }
 
 // ---- sitemap
-const hoy = new Date().toISOString().slice(0, 10);
+const hoy = fechaISO(ahora);
 let previas = {};
 if (fs.existsSync('sitemap.xml')) {
   for (const m of fs.readFileSync('sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)) previas[m[1]] = m[2];
@@ -182,7 +182,7 @@ for (const r of SECCIONES) {
 }
 for (const x of indexables) {
   const loc = `${WEB}/programa/${x.n}/`;
-  filas.push([loc, (x.desde && !isNaN(x.desde)) ? fechaISO(x.desde) : (previas[loc] || null)]);
+  filas.push([loc, previas[loc] || hoy]);
 }
 const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
   .concat(filas.map(([loc, mod]) => `  <url>\n    <loc>${loc}</loc>${mod ? `\n    <lastmod>${mod}</lastmod>` : ''}\n  </url>`))
