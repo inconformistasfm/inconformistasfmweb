@@ -28,7 +28,8 @@ concurrency:
 jobs:
   deploy:
     # Only deploy for workflow_run events when the photo updater succeeded
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Bloqueo explícito: ninguna rama de pruebas puede publicar GitHub Pages.
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success'))
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

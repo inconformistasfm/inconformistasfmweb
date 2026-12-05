@@ -1,44 +1,51 @@
-name: Actualizar sitemap
+name: Actualizar fichas y sitemap
 
-# Cada vez que cambias una página o la web (app.js/estilos), pone en sitemap.xml
-# la fecha de hoy en todas las secciones. También se puede lanzar a mano desde
-# Actions > Actualizar sitemap > Run workflow.
+# Genera las fichas individuales y actualiza el sitemap en la misma rama.
+# La publicación de la web está protegida de forma independiente en static.yml.
 on:
   push:
-    branches: [main, master]
-    paths: ['index.html', '*/index.html', 'assets/**']
+    branches: ['**']
+    paths:
+      - 'datos/programas.js'
+      - 'fotos.json'
+      - 'scripts/generar-programas.mjs'
+      - 'scripts/comprobar-datos.mjs'
+      - 'programas/index.html'
+      - 'index.html'
+      - '*/index.html'
+      - 'assets/**'
+  schedule:
+    - cron: '15 3 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: fichas-sitemap-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  sitemap:
+  generar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Generar sitemap.xml con la fecha de hoy
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validar datos de programas
+        run: node scripts/comprobar-datos.mjs
+      - name: Generar fichas y sitemap
+        run: node scripts/generar-programas.mjs
+      - name: Guardar resultados en la misma rama
         run: |
-          FECHA=$(date -u +%F)
-          {
-            echo '<?xml version="1.0" encoding="UTF-8"?>'
-            echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            for RUTA in "" programas/ noticias/ equipo/ galeria/ colaboradores/ radio/ contacto/ madrinas/; do
-              echo "  <url>"
-              echo "    <loc>https://inconformistasfm.es/${RUTA}</loc>"
-              echo "    <lastmod>${FECHA}</lastmod>"
-              echo "  </url>"
-            done
-            echo '</urlset>'
-          } > sitemap.xml
-
-      - name: Guardar el cambio si hay novedad
-        run: |
-          if ! git diff --quiet sitemap.xml; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add sitemap.xml
-            git commit -m "Actualizar fecha del sitemap"
-            git push
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add programa sitemap.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "Generar fichas de programas y actualizar sitemap"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
