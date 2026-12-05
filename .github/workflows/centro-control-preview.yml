@@ -1,0 +1,64 @@
+name: Preparar vista previa del Centro de Control
+
+on:
+  push:
+    branches:
+      - "pruebas/centro-control-pages"
+    paths:
+      - "centro-control/**"
+      - ".github/workflows/centro-control-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: centro-control-preview
+  cancel-in-progress: true
+
+jobs:
+  validar-y-empaquetar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar rama de pruebas
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Comprobar archivos necesarios
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s centro-control/index.html
+          test -s centro-control/manifest.webmanifest
+          test -s centro-control/sw.js
+          test -s img/logo.png
+          grep -q 'Centro de Control' centro-control/index.html
+          grep -q 'Inconformistas FM' centro-control/index.html
+          echo "Archivos principales encontrados."
+
+      - name: Comprobar que la aplicación no contiene credenciales GitHub
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -RniE 'gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]+' centro-control; then
+            echo "ERROR: posible token incrustado en la aplicación."
+            exit 1
+          fi
+          echo "No se han detectado patrones de tokens en el código."
+
+      - name: Crear paquete de vista previa
+        run: |
+          mkdir -p dist
+          cp -R centro-control dist/centro-control
+          mkdir -p dist/img
+          cp img/logo.png dist/img/logo.png
+          cd dist
+          zip -qr ../centro-control-preview.zip .
+
+      - name: Guardar paquete de prueba
+        uses: actions/upload-artifact@v4
+        with:
+          name: centro-control-preview
+          path: centro-control-preview.zip
+          retention-days: 14
