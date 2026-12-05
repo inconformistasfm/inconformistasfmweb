@@ -20,7 +20,8 @@ export default {async fetch(req,env){
  if(!env.GH_TOKEN)return json({ok:false,error:'Falta configurar GH_TOKEN en el Worker.'},503,headers);
  try{
   const body=await req.json();if(!body||!['Noticia','Programa'].includes(body.type)||!body.title||!String(body.title).trim())return json({ok:false,error:'Contenido incompleto.'},400,headers);
-  const title=String(body.title).trim().slice(0,160),text=String(body.text||'').slice(0,12000),link=String(body.link||'');\n  if(body.image&&(!/^data:image\\/(png|jpeg|webp);base64,/i.test(body.image)||body.image.length>850000))return json({ok:false,error:'La imagen debe ser PNG, JPG o WebP y pesar menos de unos 600 KB.'},413,headers);
+  const title=String(body.title).trim().slice(0,160),text=String(body.text||'').slice(0,12000),link=String(body.link||'');
+  if(body.image&&(!/^data:image\\/(png|jpeg|webp);base64,/i.test(body.image)||body.image.length>850000))return json({ok:false,error:'La imagen debe ser PNG, JPG o WebP y pesar menos de unos 600 KB.'},413,headers);
   if(link&&!/^https:\/\//i.test(link))return json({ok:false,error:'El enlace debe comenzar por https://'},400,headers);
   const owner=env.GH_OWNER||'inconformistasfm',repo=env.GH_REPO||'inconformistasfmweb',base=env.GH_BASE||'main';
   const baseRef=await gh(env,`/repos/${owner}/${repo}/git/ref/heads/${base}`);
