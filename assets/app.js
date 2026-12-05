@@ -1224,7 +1224,7 @@ pintar();
   var ALT_FOTO = "Cartel de la entrevista a Gavarnie en Radio Villalba 107.4 FM";
   var PARRAFOS = [
     'Un dúo madrileño de indie pop y pop alternativo en español, formado por Iker y Ayla.',
-    'Vendrán a presentar su primer álbum, "Manual para pasar página" publicado el pasado 12 de noviembre bajo el sello NBL Música con producción de Santos &amp; Fluren junto a Gavarnie.',
+    'Vinieron a presentar su primer álbum, "Manual para pasar página" publicado el pasado 12 de noviembre bajo el sello NBL Música con producción de Santos &amp; Fluren junto a Gavarnie.',
     'El proyecto incluye temas como "Hilo de plata", "Sálvate" (junto a Celia Becks), "Tú te rendiste" y "El tiempo y la voz".',
     'Mezclan guitarras, capas electrónicas y sintetizadores con estribillos directos. Sus canciones abordan procesos vitales, desamor, superación y cómo dejar atrás lo que duele.',
     'Escúchanos en <a href="https://www.facebook.com/radiovillalbafm" target="_blank" rel="noopener">Radio Villalba 107.4 fm</a> y en <a href="https://inconformistasfm.es" target="_blank" rel="noopener">inconformistasfm.es</a>'
@@ -1247,7 +1247,7 @@ pintar();
       if(ps[i].getAttribute('style')!==ESTILO_P) ps[i].setAttribute('style',ESTILO_P);
     }
     for(var j=TEXTO.length;j<ps.length;j++) ps[j].remove();
-    var etiqueta=texto.querySelector('span'); if(etiqueta && etiqueta.textContent!=='PRÓXIMO PROGRAMA') etiqueta.textContent='PRÓXIMO PROGRAMA';
+    var etiqueta=texto.querySelector('span'); if(etiqueta){var envoltorio=etiqueta.parentElement; etiqueta.remove(); if(envoltorio && envoltorio!==texto && !envoltorio.children.length && !envoltorio.textContent.trim()) envoltorio.remove();}
     var contador=texto.querySelector('#contador-dias-rock'); if(contador) contador.remove();
     Array.prototype.forEach.call(principal.querySelectorAll('.escuchar-rock-programado'),function(e){e.remove();});
     Array.prototype.forEach.call(principal.querySelectorAll('a,button'),function(el){
