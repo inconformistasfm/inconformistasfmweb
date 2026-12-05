@@ -15,6 +15,7 @@ on:
       - 'fotos.json'
       - 'scripts/generar-programas.mjs'
       - 'scripts/comprobar-datos.mjs'
+      - '.github/workflows/actualizar-sitemap.yml'
   schedule:
     - cron: '15 5 * * *'
   workflow_dispatch:
