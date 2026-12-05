@@ -1,0 +1,36 @@
+name: Construir Centro de Control para Windows
+
+on:
+  push:
+    branches: ['centro-control-inconformistas']
+    paths:
+      - 'tools/centro-control/**'
+      - '.github/workflows/centro-control-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/centro-control/package.json
+      - name: Instalar dependencias
+        working-directory: tools/centro-control
+        run: npm install
+      - name: Crear aplicación portable
+        working-directory: tools/centro-control
+        run: npm run dist
+      - name: Publicar el ejecutable como artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Inconformistas-FM-Centro-Control-Windows
+          path: tools/centro-control/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30

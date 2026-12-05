@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inconformistas FM · Centro de Control</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">IFM</div><div><strong>INCONFORMISTAS FM</strong><small>CENTRO DE CONTROL</small></div></div>
+    <div class="branch-lock"><span class="dot"></span><div><b>Modo seguro</b><small>Solo rama de pruebas</small></div></div>
+    <nav>
+      <button class="nav active" data-tab="inicio"><span>▦</span> Resumen</button>
+      <button class="nav" data-tab="programas"><span>♫</span> Programas</button>
+      <button class="nav" data-tab="fotos"><span>▧</span> Fotografías</button>
+      <button class="nav" data-tab="noticias"><span>▤</span> Noticias y portada</button>
+      <button class="nav" data-tab="ajustes"><span>⚙</span> Conexión</button>
+    </nav>
+    <div class="side-bottom"><span class="live-dot"></span> Radio Villalba · 107.4 FM</div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><p class="eyebrow">GESTIÓN DE LA WEB</p><h1 id="page-title">Resumen</h1></div><div class="top-actions"><span id="connection-pill" class="pill muted">Sin conectar</span><button id="refresh" class="btn ghost">↻ Actualizar</button></div></header>
+    <div class="warning"><b>Importante:</b> todo se guarda en <code>centro-control-inconformistas</code>. Este programa no puede publicar en <code>main</code> ni modificar la web en directo.</div>
+    <section id="tab-inicio" class="tab active">
+      <div class="welcome"><div><p class="eyebrow">HOLA, JUANMA</p><h2>Tu emisora, más fácil de actualizar.</h2><p>Gestiona contenidos sin entrar en el código de la página.</p></div><div class="soundwave">▂ ▅ ▃ ▇ ▄ ▆ ▂</div></div>
+      <div class="stats"><article class="stat"><span>PROGRAMAS REGISTRADOS</span><strong id="stat-programs">—</strong><small>En el archivo de programas</small></article><article class="stat"><span>PROGRAMAS CON FOTOS</span><strong id="stat-photo-programs">—</strong><small>Con imágenes en la galería</small></article><article class="stat"><span>RAMA DE TRABAJO</span><strong class="branch-value">—</strong><small>Nunca se publica automáticamente</small></article></div>
+      <div class="panel"><div class="panel-head"><div><h3>Cómo se actualiza la web</h3><p>Un proceso sencillo y con revisión antes de publicar.</p></div></div><div class="steps"><div><i>1</i><b>Prepara</b><p>Añade un programa o selecciona fotografías.</p></div><div><i>2</i><b>Revisa</b><p>El Centro de Control comprueba los datos y muestra una vista previa.</p></div><div><i>3</i><b>Guarda en pruebas</b><p>Los cambios se guardan en una rama separada de GitHub.</p></div><div><i>4</i><b>Aprueba</b><p>Cuando tú quieras, revisamos y decides si pasan a la web.</p></div></div></div>
+      <div class="panel"><div class="panel-head"><div><h3>Últimos programas</h3><p>Vista rápida de las últimas fichas.</p></div><button class="text-btn" data-goto="programas">Gestionar programas →</button></div><div id="recent-programs" class="recent-list"><p class="empty">Conecta GitHub para cargar tus datos.</p></div></div>
+    </section>
+    <section id="tab-programas" class="tab">
+      <div class="section-intro"><div><h2>Programas y entrevistas</h2><p>Añade un programa nuevo o modifica una ficha existente. No necesitas escribir código.</p></div><button id="new-program" class="btn primary">＋ Nuevo programa</button></div>
+      <div class="two-col">
+        <div class="panel"><div class="panel-head"><div><h3 id="program-form-title">Nuevo programa</h3><p>Los campos con * son obligatorios.</p></div></div>
+          <form id="program-form">
+            <div class="field-row"><label>Número *<input id="p-number" type="number" min="1" required></label><label>Fecha de publicación<input id="p-date" type="datetime-local"></label></div>
+            <label>Título del programa *<input id="p-title" maxlength="180" required placeholder="Ej. Entrevista a..."></label>
+            <label>Enlace del reproductor iVoox / Archive.org<input id="p-ivoox" type="url" placeholder="https://..."></label>
+            <label>Enlace de audio directo (opcional)<input id="p-audio" type="url" placeholder="https://..."></label>
+            <label>Entrada del blog (opcional)<input id="p-blog" type="url" placeholder="https://..."></label>
+            <label>Spotify (opcional)<input id="p-spotify" type="url" placeholder="https://open.spotify.com/..."></label>
+            <div class="form-actions"><button type="button" id="clear-form" class="btn ghost">Limpiar</button><button type="submit" class="btn primary">Añadir a la lista</button></div>
+          </form>
+        </div>
+        <div class="panel preview-panel"><div class="panel-head"><div><h3>Vista previa</h3><p>Así quedará el programa en la lista.</p></div></div><div id="program-preview" class="program-preview"><span class="preview-number">PROGRAMA —</span><h3>El título aparecerá aquí</h3><p>Los enlaces disponibles se mostrarán en su ficha.</p></div><div class="note">La fecha es opcional. Si la dejas vacía, el programa aparecerá inmediatamente cuando se integre en la web.</div></div>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h3>Programas registrados</h3><p id="program-count">—</p></div><input id="program-search" class="search" placeholder="Buscar por número o título..."></div><div id="program-list" class="program-list"><p class="empty">Conecta GitHub para cargar la lista.</p></div></div>
+    </section>
+    <section id="tab-fotos" class="tab">
+      <div class="section-intro"><div><h2>Fotografías</h2><p>Sube imágenes a la galería general o a la ficha de un programa.</p></div></div>
+      <div class="two-col">
+        <div class="panel"><div class="panel-head"><div><h3>Subir fotografías</h3><p>JPG, PNG, WEBP o GIF. Se optimizarán automáticamente.</p></div></div>
+          <label>Destino<select id="photo-destination"><option value="program">Programa</option><option value="gallery">Galería general</option></select></label>
+          <label id="photo-program-wrap">Número de programa<input id="photo-program" type="number" min="1" placeholder="Ej. 286"></label>
+          <label>Selecciona una o varias imágenes<input id="photo-files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label>
+          <div id="photo-selection" class="selection">Todavía no has seleccionado fotografías.</div>
+          <button id="queue-photos" class="btn primary" disabled>Preparar fotografías</button>
+        </div>
+        <div class="panel"><div class="panel-head"><div><h3>Fotografías pendientes</h3><p>Se guardarán junto con los demás cambios.</p></div></div><div id="photo-queue" class="queue empty">No hay fotografías pendientes.</div></div>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h3>Fotos de programas existentes</h3><p>Selecciona un programa para consultar sus imágenes.</p></div><select id="photo-view-program" class="select-small"></select></div><div id="existing-photos" class="photo-grid"><p class="empty">Carga los datos para ver las fotografías.</p></div></div>
+    </section>
+    <section id="tab-noticias" class="tab">
+      <div class="section-intro"><div><h2>Noticias y portada</h2><p>Información sobre qué se puede gestionar con seguridad.</p></div></div>
+      <div class="panel info-panel"><div class="info-icon">i</div><div><h3>Las noticias actuales se cargan automáticamente</h3><p>La sección de noticias de la web obtiene titulares mediante fuentes RSS. No existe actualmente un archivo editorial independiente que permita añadir noticias manuales sin tocar el código de la página.</p><p>Por seguridad, esta versión del Centro de Control no cambia la portada ni los bloques de noticias. Así evitamos alterar el diseño o introducir titulares antiguos por error.</p><a href="https://inconformistasfm.es/noticias/" target="_blank" rel="noreferrer">Ver sección de noticias de la web ↗</a></div></div>
+      <div class="panel"><h3>Qué se puede actualizar ahora</h3><div class="feature-list"><p>✓ Añadir, editar y programar programas y entrevistas.</p><p>✓ Subir fotos a un programa o a la galería.</p><p>✓ Sustituir una fotografía usando el mismo nombre de archivo.</p><p>✓ Consultar una vista previa antes de guardar.</p><p>✓ Guardar los cambios solo en la rama de pruebas.</p></div></div>
+    </section>
+    <section id="tab-ajustes" class="tab">
+      <div class="section-intro"><div><h2>Conexión con GitHub</h2><p>El Centro de Control necesita permiso para guardar cambios en la rama de pruebas.</p></div></div>
+      <div class="two-col">
+        <div class="panel"><div class="panel-head"><div><h3>Conectar GitHub</h3><p>El token se guarda cifrado en este ordenador.</p></div><span id="token-state" class="pill muted">Desconectado</span></div>
+          <label>Token personal de GitHub<input id="github-token" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+          <p class="help">Crea un token de tipo Fine-grained para el repositorio inconformistasfmweb con permiso <b>Contents: Read and write</b>. No lo compartas con nadie.</p>
+          <div class="form-actions"><button id="disconnect" class="btn ghost">Desconectar</button><button id="connect" class="btn primary">Conectar y guardar</button></div>
+          <p id="token-message" class="message"></p>
+        </div>
+        <div class="panel"><h3>Configuración protegida</h3><div class="config-line"><span>Repositorio</span><b>inconformistasfm/inconformistasfmweb</b></div><div class="config-line"><span>Rama de trabajo</span><b>centro-control-inconformistas</b></div><div class="config-line"><span>Rama principal</span><b>main · bloqueada</b></div><div class="config-line"><span>Publicación automática</span><b>No</b></div><div class="note">El token no se incluye en los commits ni se envía al código de la web. Se almacena cifrado mediante las funciones de seguridad de Windows.</div></div>
+      </div>
+    </section>
+    <footer class="footer"><span>INCONFORMISTAS FM · RADIO VILLALBA 107.4</span><span id="footer-status">Esperando conexión con GitHub</span></footer>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<div id="save-bar" class="save-bar hidden"><div><b id="pending-count">Hay cambios pendientes</b><small>Se guardarán en la rama de pruebas.</small></div><button id="discard" class="btn ghost">Descartar</button><button id="save-all" class="btn primary">Guardar en rama de pruebas</button></div>
+<script src="renderer.js"></script>
+</body>
+</html>

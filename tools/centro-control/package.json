@@ -1,0 +1,23 @@
+{
+  "name": "inconformistas-fm-centro-control",
+  "version": "1.0.0",
+  "description": "Centro de Control local para gestionar Inconformistas FM en una rama de pruebas de GitHub",
+  "main": "main.js",
+  "author": "Inconformistas FM - Juanma Hontoria",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "es.inconformistasfm.centrocontrol",
+    "productName": "Inconformistas FM - Centro de Control",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "index.html", "renderer.js", "styles.css", "package.json"],
+    "win": { "target": ["portable"], "artifactName": "Inconformistas-FM-Centro-Control-${version}-Windows.exe" }
+  }
+}

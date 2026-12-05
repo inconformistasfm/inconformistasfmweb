@@ -1,0 +1,60 @@
+INCONFORMISTAS FM - CENTRO DE CONTROL
+=====================================
+
+Qué es
+------
+Una aplicación para Windows que permite gestionar programas y fotografías de
+la web sin editar código.
+
+PRIMER USO
+----------
+1. Descarga el archivo EXE portable desde el apartado Actions de GitHub.
+2. En la ejecución "Construir Centro de Control para Windows", abre Artifacts.
+3. Descarga "Inconformistas-FM-Centro-Control-Windows" y descomprime el ZIP.
+4. Ejecuta el EXE. No necesita instalarse.
+5. En Conexión, introduce un token Fine-grained de GitHub con acceso al
+   repositorio inconformistasfm/inconformistasfmweb y permiso:
+   Contents: Read and write.
+6. El programa comprueba el acceso y guarda el token cifrado en Windows.
+
+CÓMO USARLO
+-----------
+PROGRAMAS
+- Pulsa Nuevo programa.
+- Escribe número, título y enlaces que tengas.
+- Puedes indicar fecha y hora para programar cuándo debe aparecer.
+- La vista previa se actualiza mientras escribes.
+- Pulsa Añadir a la lista. Todavía no se ha enviado nada a GitHub.
+- Para cambiar uno, busca el programa y pulsa Editar.
+
+FOTOGRAFÍAS
+- Elige Programa o Galería general.
+- Para Programa, indica su número.
+- Selecciona una o varias imágenes JPG, PNG, WEBP o GIF.
+- Pulsa Preparar fotografías.
+- Al guardar, GitHub Actions generará fotos.json y las versiones optimizadas.
+
+GUARDAR
+- Cuando termines, pulsa Guardar en rama de pruebas.
+- Confirma el aviso. El programa crea un commit en:
+  centro-control-inconformistas
+- No tiene permiso de código para escribir en main, no hace merge ni publica.
+- La web publicada no cambia al guardar aquí.
+- Si hay un error de validación o GitHub, el programa te lo muestra.
+
+NOTICIAS Y PORTADA
+------------------
+La sección de noticias se alimenta automáticamente mediante fuentes RSS. Esta
+versión no modifica noticias ni portada para evitar cambiar código de la web.
+Tampoco altera el chat ni los contadores de audiencia.
+
+SEGURIDAD
+---------
+- El token se cifra con safeStorage de Electron/Windows.
+- El token no se incluye en los archivos ni commits.
+- La app limita las rutas que puede modificar a datos/programas.js y fotos.
+- La rama de destino está fijada en el código: centro-control-inconformistas.
+- Para integrar cambios en main se requiere una revisión y aprobación aparte.
+
+Si quieres revocar el token, hazlo en GitHub > Settings > Developer settings >
+Personal access tokens. También puedes pulsar Desconectar en la aplicación.
