@@ -19,3 +19,7 @@ Comprobadas una a una: todas incluyen analitica.js, app.js y estilos.css, navega
 - JSON-LD PodcastEpisode válido y og:image/viewport en fichas 1/100/283/285; 29 media queries.
 - Archive.org (programa 283) responde 200 con enlace directo.
 - Pendiente tras fusionar: comprobar eventos en GA4 en tiempo real aceptando cookies en el dominio real, y prueba visual móvil/tablet.
+
+## Última auditoría (2026-12-09 tarde)
+Superadas: sintaxis JS app.js/analitica.js; consentimiento aceptado/rechazado/sin elección; 285 fichas sin huecos; sitemap 294 sin duplicadas; título de programa enlaza a su ficha; Instagram en pie de 295 páginas.
+Pendientes (no probadas aún): ejecución manual del workflow — el token de Muse no tiene permiso Actions (403 al lanzar workflow_dispatch), debe lanzarla Juanma desde GitHub Actions o ampliar el permiso del token; eventos GA4 en producción; prueba visual móvil/tablet (solo vista previa Chromebook de Juanma y CSS responsive comprobado).
