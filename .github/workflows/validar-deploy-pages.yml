@@ -1,0 +1,34 @@
+name: Validar workflow de Pages
+
+on:
+  push:
+    branches:
+      - fix/deploy-pages-artifact-unique
+    paths:
+      - '.github/workflows/static.yml'
+      - '.github/workflows/validar-deploy-pages.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/static.yml'
+      - '.github/workflows/validar-deploy-pages.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    name: Comprobar sintaxis y configuración
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Validar workflows con actionlint
+        run: |
+          docker run --rm \
+            -v "$PWD:/repo" \
+            -w /repo \
+            rhysd/actionlint:1.7.7 \
+            .github/workflows/static.yml .github/workflows/validar-deploy-pages.yml
