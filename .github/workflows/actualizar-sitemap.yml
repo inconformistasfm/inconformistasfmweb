@@ -102,8 +102,10 @@ jobs:
         run: |
           echo "Rama validada: $GITHUB_REF_NAME"
           if [ -n "$(git status --porcelain sitemap.xml programa)" ]; then
-            echo "::warning::Lo generado difiere de lo guardado en esta rama:"
+            echo "::error::Sitemap o fichas desactualizados en esta rama. Archivos que difieren:"
             git status --short sitemap.xml programa | head -20
+            echo "Ejecuta 'node scripts/generar-programas.mjs' en esta rama y sube el resultado antes de fusionar."
+            exit 1
           else
             echo "Sitemap y fichas coinciden con lo generado. Validación correcta, sin cambios en ninguna rama."
           fi
