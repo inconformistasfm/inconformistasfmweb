@@ -40,7 +40,7 @@ jobs:
           fi
 
   proponer:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -82,4 +82,28 @@ jobs:
             gh pr create --base main --head auto/sitemap-programas \
               --title "Actualizar fichas de programa y sitemap" \
               --body "Generado automáticamente al alcanzar un programa su fecha de publicación. Revisar y fusionar manualmente; esta automatización nunca escribe en main."
+          fi
+  validar:
+    # Ejecución manual: valida la rama seleccionada sin modificar ninguna rama.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generar páginas de programa y sitemap desde la rama seleccionada
+        run: node scripts/generar-programas.mjs
+      - name: Comprobar sin modificar ninguna rama
+        run: |
+          echo "Rama validada: $GITHUB_REF_NAME"
+          if [ -n "$(git status --porcelain sitemap.xml programa)" ]; then
+            echo "::warning::Lo generado difiere de lo guardado en esta rama:"
+            git status --short sitemap.xml programa | head -20
+          else
+            echo "Sitemap y fichas coinciden con lo generado. Validación correcta, sin cambios en ninguna rama."
           fi
