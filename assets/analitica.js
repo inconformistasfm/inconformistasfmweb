@@ -5,6 +5,7 @@
 (function () {
   var ID_GA4 = "G-CWN7FVK70K"; // <-- pega aquí tu ID, ejemplo: "G-XXXXXXXXXX"
   if (!/^G-[A-Z0-9]+$/.test(ID_GA4)) return;
+  if (location.hostname !== "inconformistasfm.es" && location.hostname !== "www.inconformistasfm.es") return; // solo mide en la web real, no en vistas previas
   var s = document.createElement("script");
   s.async = true;
   s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID_GA4;
