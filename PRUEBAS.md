@@ -23,3 +23,8 @@ Comprobadas una a una: todas incluyen analitica.js, app.js y estilos.css, navega
 ## Última auditoría (2026-12-09 tarde)
 Superadas: sintaxis JS app.js/analitica.js; consentimiento aceptado/rechazado/sin elección; 285 fichas sin huecos; sitemap 294 sin duplicadas; título de programa enlaza a su ficha; Instagram en pie de 295 páginas.
 Pendientes (no probadas aún): ejecución manual del workflow — el token de Muse no tiene permiso Actions (403 al lanzar workflow_dispatch), debe lanzarla Juanma desde GitHub Actions o ampliar el permiso del token; eventos GA4 en producción; prueba visual móvil/tablet (solo vista previa Chromebook de Juanma y CSS responsive comprobado).
+
+## Modalidades del workflow
+- Validación manual (workflow_dispatch): ejecuta el generador desde la rama seleccionada, comprueba sitemap y fichas, permisos contents: read, sin push, sin PR, sin publicar.
+- Automatización diaria (schedule): parte de main, y si un programa alcanza su fecha propone cambios en auto/sitemap-programas mediante PR. Nunca escribe en main.
+- Pull requests: solo comprobación, contents: read.
