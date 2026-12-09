@@ -1,33 +1,54 @@
-name: Comprobar sitemap y páginas de programa
+name: Sitemap y páginas de programa
 
-# SOLO COMPRUEBA: genera las páginas y el sitemap en el runner y avisa si
-# difieren de lo guardado. No hace commit ni push a ninguna rama, y menos
-# aún a main. Para actualizar de verdad, ejecutar en local:
-#   node scripts/generar-programas.mjs
-# y subir el resultado en una rama para revisión.
+# Nunca escribe en main. En pull requests solo comprueba. Cada día (y a mano)
+# genera fichas/sitemap; si un programa ha alcanzado su fecha de publicación
+# y hay cambios, los sube a la rama auto/sitemap-programas y abre un pull
+# request para que una persona lo revise y lo fusione.
 on:
   pull_request:
     paths: ['index.html', '*/index.html', 'assets/**', 'datos/**', 'scripts/generar-programas.mjs', 'fotos.json', 'sitemap.xml', 'programa/**']
   workflow_dispatch:
+  schedule:
+    - cron: '15 6 * * *'
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
 
 jobs:
-  comprobar:
+  comprobar-o-proponer:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Generar páginas de programa y sitemap
         run: node scripts/generar-programas.mjs
-      - name: Avisar si lo generado difiere de lo guardado
+      - name: Comprobar cambios
+        id: cambios
         run: |
           if [ -n "$(git status --porcelain sitemap.xml programa)" ]; then
-            echo "::warning::El sitemap o las páginas de programa están desactualizados. Ejecuta 'node scripts/generar-programas.mjs' y sube el resultado en una rama."
+            echo "hay=true" >> "$GITHUB_OUTPUT"
             git status --short sitemap.xml programa | head -20
           else
+            echo "hay=false" >> "$GITHUB_OUTPUT"
             echo "Sitemap y páginas de programa al día."
           fi
+      - name: Proponer cambios en una rama (nunca en main)
+        if: steps.cambios.outputs.hay == 'true' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B auto/sitemap-programas
+          git add sitemap.xml programa
+          git commit -m "Actualizar fichas de programa y sitemap"
+          git push --force origin auto/sitemap-programas
+          gh pr create --base main --head auto/sitemap-programas \
+            --title "Actualizar fichas de programa y sitemap" \
+            --body "Generado automáticamente al alcanzar un programa su fecha de publicación. Revisar y fusionar manualmente; esta automatización nunca escribe en main." \
+            || echo "Ya existe un pull request abierto para auto/sitemap-programas."
