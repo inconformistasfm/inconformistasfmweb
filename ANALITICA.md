@@ -1,15 +1,13 @@
-# Analítica web (punto 4 de la auditoría)
+# Analítica de Inconformistas FM (Google Analytics 4)
 
-La web no medía visitas ni clics. Esta rama deja todo preparado:
+Funcionamiento exacto de `assets/analitica.js`:
 
-1. Entra en https://analytics.google.com con la cuenta del programa y crea una
-   propiedad GA4 para `inconformistasfm.es` (flujo web).
-2. Copia el ID de medición (empieza por `G-`).
-3. Pégalo en `assets/analitica.js`, en la línea `var ID_GA4 = "";`.
-4. Sube el cambio. A partir de ahí se medirán visitas, procedencia
-   (Instagram, X, Google…) y eventos: `escuchar_directo`, `escuchar_ivoox`,
-   `escuchar_spotify`, `clic_red_social` y `compartir_programa`.
-
-Mientras el ID esté vacío no se carga ningún script ni se envía ningún dato.
-Nota legal: GA4 usa cookies; conviene añadir un aviso de cookies/privacidad
-antes de activarlo en la web publicada.
+- ID de medición: `G-CWN7FVK70K` (propiedad GA4 de inconformistasfm.es).
+- Solo funciona en `inconformistasfm.es` y `www.inconformistasfm.es`. En vistas previas (Codespaces, local) no carga nada ni muestra aviso.
+- Al entrar por primera vez muestra un aviso con **Aceptar** y **Rechazar**, con enlace a la privacidad de Google.
+- Google Analytics **no se carga** y no se ponen cookies de seguimiento hasta que la persona acepta. Si rechaza, no se carga nada.
+- La elección se guarda en `localStorage` con la clave `inconformistas-consentimiento-analitica` (`aceptado`/`rechazado`), sin cookies de seguimiento para recordar la elección.
+- Botón permanente **«Cookies»** abajo a la izquierda en todas las páginas: reabre el aviso para cambiar la elección en cualquier momento. Si se pasa de aceptar a rechazar, se borran las cookies `_ga*` y la página se recarga sin Analytics.
+- Con consentimiento aceptado se carga gtag.js, se configura GA4 con `anonymize_ip: true` y se registran visitas automáticamente.
+- Eventos registrados tras aceptar: `escuchar_ivoox`, `escuchar_spotify`, `escuchar_archive`, `clic_red_social` (Instagram, TikTok, Facebook, X/Twitter, YouTube), `compartir_programa` y `escuchar_directo` (reproducción del audio en directo).
+- Está incluido en la portada, las secciones y las 285 fichas individuales `/programa/NÚMERO/`.
