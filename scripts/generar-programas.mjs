@@ -80,7 +80,8 @@ function pagina(p, anterior, siguiente) {
 
   // botones
   const b = [];
-  if (p.ivoox) b.push(`<a class="btn rosa" href="${esc(p.ivoox)}" onclick="return abrirIvoox(this.getAttribute('href'));">▶ Escuchar ahora</a>`);
+  if (p.ivoox && /archive\.org/i.test(p.ivoox)) b.push(`<a class="btn rosa" href="${esc(p.ivoox)}" target="_blank" rel="noopener">▶ Escuchar ahora</a>`);
+  else if (p.ivoox) b.push(`<a class="btn rosa" href="${esc(p.ivoox)}" onclick="return abrirIvoox(this.getAttribute('href'));">▶ Escuchar ahora</a>`);
   if (p.audio) b.push(`<a class="btn blanco" href="${esc(p.audio)}" target="_blank" rel="noopener">Audio de archivo</a>`);
   if (!p.ivoox && !p.audio) b.push(`<a class="btn rosa" href="${IVOOX}" target="_blank" rel="noopener">▶ Escuchar en iVoox</a>`);
   if (p.spotify) b.push(`<a class="btn blanco" href="${esc(p.spotify)}" onclick="return abrirSpotify(this.getAttribute('href'));">▶ Spotify</a>`);
