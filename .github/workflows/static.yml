@@ -12,7 +12,7 @@ on:
 
   # Re-deploy after the photo updater or the sitemap updater finish
   workflow_run:
-    workflows: ["Actualizar fotos", "Actualizar sitemap"]
+    workflows: ["Actualizar fotos", "Sitemap y páginas de programa"]
     types: [completed]
     branches: ["main"]
 
@@ -41,7 +41,12 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
+          # Evita colisiones cuando se reintenta una ejecución: cada intento
+          # publica un artefacto con nombre propio.
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: '.'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
