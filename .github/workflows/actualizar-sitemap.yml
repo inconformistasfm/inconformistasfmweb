@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: 20
       - name: Generar páginas de programa y sitemap completo
-        run: node scripts/generar-programas.mjs --hoy
+        run: node scripts/generar-programas.mjs
       - name: Guardar los cambios si hay novedad
         run: |
           if [ -n "$(git status --porcelain sitemap.xml programa)" ]; then
