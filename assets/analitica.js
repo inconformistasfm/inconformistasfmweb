@@ -3,7 +3,7 @@
    tu ID de medición (empieza por G-). Mientras esté vacío, no se carga nada
    ni se envía ningún dato. Ver ANALITICA.md. */
 (function () {
-  var ID_GA4 = ""; // <-- pega aquí tu ID, ejemplo: "G-XXXXXXXXXX"
+  var ID_GA4 = "G-CWN7FVK70K"; // <-- pega aquí tu ID, ejemplo: "G-XXXXXXXXXX"
   if (!/^G-[A-Z0-9]+$/.test(ID_GA4)) return;
   var s = document.createElement("script");
   s.async = true;
