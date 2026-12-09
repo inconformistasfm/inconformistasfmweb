@@ -1,38 +1,33 @@
-name: Actualizar sitemap
+name: Comprobar sitemap y páginas de programa
 
-# Genera la página de cada programa (/programa/NÚMERO/) y regenera sitemap.xml
-# con las secciones Y todos los programas, para que Google encuentre cada
-# entrevista por el nombre del artista. También se puede lanzar a mano desde
-# Actions > Actualizar sitemap > Run workflow.
+# SOLO COMPRUEBA: genera las páginas y el sitemap en el runner y avisa si
+# difieren de lo guardado. No hace commit ni push a ninguna rama, y menos
+# aún a main. Para actualizar de verdad, ejecutar en local:
+#   node scripts/generar-programas.mjs
+# y subir el resultado en una rama para revisión.
 on:
-  push:
-    branches: [main, master]
-    paths: ['index.html', '*/index.html', 'assets/**', 'datos/**', 'scripts/generar-programas.mjs', 'fotos.json']
+  pull_request:
+    paths: ['index.html', '*/index.html', 'assets/**', 'datos/**', 'scripts/generar-programas.mjs', 'fotos.json', 'sitemap.xml', 'programa/**']
   workflow_dispatch:
-  schedule:
-    # Cada día a las 06:15 UTC: publica en el sitemap los programas cuya
-    # fecha ("desde") ya ha llegado.
-    - cron: '15 6 * * *'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  sitemap:
+  comprobar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Generar páginas de programa y sitemap completo
+      - name: Generar páginas de programa y sitemap
         run: node scripts/generar-programas.mjs
-      - name: Guardar los cambios si hay novedad
+      - name: Avisar si lo generado difiere de lo guardado
         run: |
           if [ -n "$(git status --porcelain sitemap.xml programa)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add sitemap.xml programa
-            git commit -m "Generar páginas de programa y sitemap completo"
-            git push
+            echo "::warning::El sitemap o las páginas de programa están desactualizados. Ejecuta 'node scripts/generar-programas.mjs' y sube el resultado en una rama."
+            git status --short sitemap.xml programa | head -20
+          else
+            echo "Sitemap y páginas de programa al día."
           fi
