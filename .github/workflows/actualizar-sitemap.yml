@@ -1,44 +1,111 @@
-name: Actualizar sitemap
+name: Sitemap y páginas de programa
 
-# Cada vez que cambias una página o la web (app.js/estilos), pone en sitemap.xml
-# la fecha de hoy en todas las secciones. También se puede lanzar a mano desde
-# Actions > Actualizar sitemap > Run workflow.
+# Nunca escribe en main.
+# - Pull requests: solo comprobación, permisos de lectura.
+# - Ejecución diaria/manual: genera fichas/sitemap; si un programa ha
+#   alcanzado su fecha de publicación y hay cambios, los sube a la rama
+#   auto/sitemap-programas y abre un pull request para revisión humana.
 on:
-  push:
-    branches: [main, master]
-    paths: ['index.html', '*/index.html', 'assets/**']
+  pull_request:
+    paths: ['index.html', '*/index.html', 'assets/**', 'datos/**', 'scripts/generar-programas.mjs', 'fotos.json', 'sitemap.xml', 'programa/**']
   workflow_dispatch:
+  schedule:
+    - cron: '15 6 * * *'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  sitemap:
+  comprobar:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
-
-      - name: Generar sitemap.xml con la fecha de hoy
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generar páginas de programa y sitemap
+        run: node scripts/generar-programas.mjs
+      - name: Avisar si lo generado difiere de lo guardado
         run: |
-          FECHA=$(date -u +%F)
-          {
-            echo '<?xml version="1.0" encoding="UTF-8"?>'
-            echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            for RUTA in "" programas/ noticias/ equipo/ galeria/ colaboradores/ radio/ contacto/ madrinas/; do
-              echo "  <url>"
-              echo "    <loc>https://inconformistasfm.es/${RUTA}</loc>"
-              echo "    <lastmod>${FECHA}</lastmod>"
-              echo "  </url>"
-            done
-            echo '</urlset>'
-          } > sitemap.xml
+          if [ -n "$(git status --porcelain sitemap.xml programa)" ]; then
+            echo "::warning::El sitemap o las páginas de programa están desactualizados. Ejecuta 'node scripts/generar-programas.mjs' y sube el resultado en una rama."
+            git status --short sitemap.xml programa | head -20
+          else
+            echo "Sitemap y páginas de programa al día."
+          fi
 
-      - name: Guardar el cambio si hay novedad
+  proponer:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generar páginas de programa y sitemap
+        run: node scripts/generar-programas.mjs
+      - name: Comprobar cambios
+        id: cambios
         run: |
-          if ! git diff --quiet sitemap.xml; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add sitemap.xml
-            git commit -m "Actualizar fecha del sitemap"
-            git push
+          if [ -n "$(git status --porcelain sitemap.xml programa)" ]; then
+            echo "hay=true" >> "$GITHUB_OUTPUT"
+            git status --short sitemap.xml programa | head -20
+          else
+            echo "hay=false" >> "$GITHUB_OUTPUT"
+            echo "Sitemap y páginas de programa al día."
+          fi
+      - name: Proponer cambios en una rama (nunca en main)
+        if: steps.cambios.outputs.hay == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B auto/sitemap-programas
+          git add sitemap.xml programa
+          git commit -m "Actualizar fichas de programa y sitemap"
+          git push --force origin auto/sitemap-programas
+          existente=$(gh pr list --base main --head auto/sitemap-programas --state open --json number,url --jq '.[0] // empty')
+          if [ -n "$existente" ]; then
+            echo "Ya existe un pull request abierto para auto/sitemap-programas: $existente"
+          else
+            gh pr create --base main --head auto/sitemap-programas \
+              --title "Actualizar fichas de programa y sitemap" \
+              --body "Generado automáticamente al alcanzar un programa su fecha de publicación. Revisar y fusionar manualmente; esta automatización nunca escribe en main."
+          fi
+  validar:
+    # Ejecución manual: valida la rama seleccionada sin modificar ninguna rama.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generar páginas de programa y sitemap desde la rama seleccionada
+        run: node scripts/generar-programas.mjs
+      - name: Comprobar sin modificar ninguna rama
+        run: |
+          echo "Rama validada: $GITHUB_REF_NAME"
+          if [ -n "$(git status --porcelain sitemap.xml programa)" ]; then
+            echo "::error::Sitemap o fichas desactualizados en esta rama. Archivos que difieren:"
+            git status --short sitemap.xml programa | head -20
+            echo "Ejecuta 'node scripts/generar-programas.mjs' en esta rama y sube el resultado antes de fusionar."
+            exit 1
+          else
+            echo "Sitemap y fichas coinciden con lo generado. Validación correcta, sin cambios en ninguna rama."
           fi
