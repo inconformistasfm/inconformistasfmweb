@@ -1,9 +1,10 @@
 name: Sitemap y páginas de programa
 
-# Nunca escribe en main. En pull requests solo comprueba. Cada día (y a mano)
-# genera fichas/sitemap; si un programa ha alcanzado su fecha de publicación
-# y hay cambios, los sube a la rama auto/sitemap-programas y abre un pull
-# request para que una persona lo revise y lo fusione.
+# Nunca escribe en main.
+# - Pull requests: solo comprobación, permisos de lectura.
+# - Ejecución diaria/manual: genera fichas/sitemap; si un programa ha
+#   alcanzado su fecha de publicación y hay cambios, los sube a la rama
+#   auto/sitemap-programas y abre un pull request para revisión humana.
 on:
   pull_request:
     paths: ['index.html', '*/index.html', 'assets/**', 'datos/**', 'scripts/generar-programas.mjs', 'fotos.json', 'sitemap.xml', 'programa/**']
@@ -12,16 +13,42 @@ on:
     - cron: '15 6 * * *'
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
-  comprobar-o-proponer:
+  comprobar:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generar páginas de programa y sitemap
+        run: node scripts/generar-programas.mjs
+      - name: Avisar si lo generado difiere de lo guardado
+        run: |
+          if [ -n "$(git status --porcelain sitemap.xml programa)" ]; then
+            echo "::warning::El sitemap o las páginas de programa están desactualizados. Ejecuta 'node scripts/generar-programas.mjs' y sube el resultado en una rama."
+            git status --short sitemap.xml programa | head -20
+          else
+            echo "Sitemap y páginas de programa al día."
+          fi
+
+  proponer:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -38,7 +65,7 @@ jobs:
             echo "Sitemap y páginas de programa al día."
           fi
       - name: Proponer cambios en una rama (nunca en main)
-        if: steps.cambios.outputs.hay == 'true' && github.event_name != 'pull_request'
+        if: steps.cambios.outputs.hay == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -48,7 +75,11 @@ jobs:
           git add sitemap.xml programa
           git commit -m "Actualizar fichas de programa y sitemap"
           git push --force origin auto/sitemap-programas
-          gh pr create --base main --head auto/sitemap-programas \
-            --title "Actualizar fichas de programa y sitemap" \
-            --body "Generado automáticamente al alcanzar un programa su fecha de publicación. Revisar y fusionar manualmente; esta automatización nunca escribe en main." \
-            || echo "Ya existe un pull request abierto para auto/sitemap-programas."
+          existente=$(gh pr list --base main --head auto/sitemap-programas --state open --json number,url --jq '.[0] // empty')
+          if [ -n "$existente" ]; then
+            echo "Ya existe un pull request abierto para auto/sitemap-programas: $existente"
+          else
+            gh pr create --base main --head auto/sitemap-programas \
+              --title "Actualizar fichas de programa y sitemap" \
+              --body "Generado automáticamente al alcanzar un programa su fecha de publicación. Revisar y fusionar manualmente; esta automatización nunca escribe en main."
+          fi
