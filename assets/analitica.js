@@ -43,8 +43,30 @@
     if (e.target && e.target.tagName === "AUDIO") evento("escuchar_directo", { pagina: location.pathname });
   }, true);
 
-  if (eleccion === "aceptado") { cargarGA(); return; }
-  if (eleccion === "rechazado") return;
+  function borrarCookiesGA() {
+    document.cookie.split(";").forEach(function (c) {
+      var nombre = c.split("=")[0].trim();
+      if (/^_ga/.test(nombre)) {
+        document.cookie = nombre + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+        document.cookie = nombre + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.inconformistasfm.es";
+      }
+    });
+  }
+  // Botón permanente para cambiar la elección en cualquier momento
+  function botonCookies() {
+    if (!document.body || document.getElementById("boton-cookies")) return;
+    var b = document.createElement("button");
+    b.id = "boton-cookies"; b.type = "button"; b.textContent = "Cookies";
+    b.setAttribute("aria-label", "Configurar cookies de analítica");
+    b.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:9998;padding:8px 14px;border-radius:999px;border:2px solid #222;background:#fff8ec;color:#222;font-weight:700;cursor:pointer;font-family:inherit";
+    b.addEventListener("click", function () {
+      try { localStorage.removeItem(CLAVE); } catch (e) {}
+      mostrarAviso();
+    });
+    document.body.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", botonCookies);
+  else botonCookies();
 
   function mostrarAviso() {
     if (!document.body || document.getElementById("aviso-cookies")) return;
@@ -64,10 +86,14 @@
       try { localStorage.setItem(CLAVE, valor); } catch (e) {}
       caja.remove();
       if (valor === "aceptado") cargarGA();
+      else if (window.__gaCargado) { borrarCookiesGA(); location.reload(); }
     }
     document.getElementById("cookies-aceptar").addEventListener("click", function () { guardar("aceptado"); });
     document.getElementById("cookies-rechazar").addEventListener("click", function () { guardar("rechazado"); });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mostrarAviso);
-  else mostrarAviso();
+  if (eleccion === "aceptado") cargarGA();
+  else if (eleccion !== "rechazado") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mostrarAviso);
+    else mostrarAviso();
+  }
 })();
