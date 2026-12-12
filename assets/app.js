@@ -95,7 +95,13 @@ function csDatos(){
 function csSuena(c,hoy){var sab=csFecha(c.desde);sab.setDate(sab.getDate()+5);return sab>=hoy?"Suena el "+csLarga(sab)+" a las 19:30":"Sonó el "+csLarga(sab);}
 function cancionSemanaHTML(){
   var d=csDatos();
-  if(!d.lista.length)return "";
+  if(!d.lista.length){
+    var hoy=csHoyMadrid();
+    if(hoy>="2026-12-14")return "";
+    return '<aside class="cancion-mini cancion-mini-poster" aria-label="Nueva sección: la canción de la semana">'+
+      '<img class="cm-poster" src="/img/cancion-semana-original.webp" alt="Nueva sección: La canción de la semana. Cada lunes, una canción. Cada sábado, suena en el programa." loading="eager" decoding="async">'+
+      '</aside>';
+  }
   var c=d.lista[0],img=c.cartel||c.imagen,url=c.spotify||c.enlace;
   return '<aside class="cancion-mini cancion-mini-poster" aria-label="Canción de la semana">'+
     (img?'<a class="cm-poster-link" href="'+csEsc(url||'#')+'" onclick="return abrirSpotify(this.href)" aria-label="Escucha '+csEsc(c.titulo)+' de '+csEsc(c.artista)+'"><img class="cm-poster" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+' — '+csEsc(c.artista)+'"><span class="cm-escucha">▶ ESCUCHA</span></a>':'<div class="cm-disco" aria-hidden="true">♪</div>')+
