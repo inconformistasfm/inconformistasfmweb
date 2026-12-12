@@ -688,3 +688,12 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
 @media(max-width:900px){ul.progs.cs-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.hero-aside .cancion-mini-poster{display:flex;flex-direction:column;align-items:center;width:100%;max-width:360px;padding:8px;gap:8px}.cancion-mini-poster .cm-poster-link{width:100%;grid-column:auto;grid-row:auto}.cancion-mini-poster .cm-poster{width:100%;height:auto;max-height:none}.cancion-mini-poster .cm-aviso,.cancion-mini-poster .cm-todas{grid-column:auto;justify-self:center}.cm-escucha{font-size:13px;padding:8px 20px}}
 @media(max-width:480px){ul.progs.cs-lista{grid-template-columns:1fr}}
+
+
+/* Ajuste solicitado: cartel compacto en móviles, sin ocupar la pantalla */
+@media(max-width:760px){
+  .hero-aside .cancion-mini-poster{width:100%;max-width:220px;padding:7px;gap:6px;}
+  .hero-aside .cancion-mini-poster .cm-poster-link{width:auto;max-width:100%;align-self:center;}
+  .hero-aside .cancion-mini-poster .cm-poster{display:block;width:auto;max-width:100%;height:auto;max-height:210px;object-fit:contain;}
+  .hero-aside .cancion-mini-poster .cm-escucha{font-size:11px;padding:6px 13px;bottom:8px;}
+}
