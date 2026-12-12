@@ -104,10 +104,10 @@ function cancionSemanaHTML(){
   }
   var c=d.lista[0],img=c.cartel||c.imagen,url=c.spotify||c.enlace;
   return '<aside class="cancion-mini cancion-mini-poster" aria-label="Canción de la semana">'+
-    (img?'<a class="cm-poster-link" href="'+csEsc(url||'#')+'" onclick="return abrirSpotify(this.href)" aria-label="Escucha '+csEsc(c.titulo)+' de '+csEsc(c.artista)+'"><img class="cm-poster" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+' — '+csEsc(c.artista)+'"><span class="cm-escucha">▶ ESCUCHA</span></a>':'<div class="cm-disco" aria-hidden="true">♪</div>')+
+    (img?'<a class="cm-poster-link" href="'+csEsc(url||'#')+'" onclick="return abrirSpotify(this.href)" aria-label="Escucha '+csEsc(c.titulo)+' de '+csEsc(c.artista)+'"><img class="cm-poster" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+' — '+csEsc(c.artista)+'"></a>':'<div class="cm-disco" aria-hidden="true">♪</div>')+
     (!img?'<h2 id="titulo-cancion-semana" class="cm-titulo cm-cancion">'+csEsc(c.titulo)+'</h2>':'')+
     (!img&&c.artista?'<p class="cm-artista">'+csEsc(c.artista)+'</p>':'')+
-    '<p class="cm-aviso">'+csEsc(csSuena(c,d.hoy))+'</p>'+
+    (img&&url?'<a class="cm-escucha" href="'+csEsc(url)+'" onclick="return abrirSpotify(this.href)" aria-label="Escuchar '+csEsc(c.titulo)+' de '+csEsc(c.artista)+'">▶ ESCUCHA</a>':'')+
     '<a class="cm-todas" href="/cancion-de-la-semana/">Ver todas las canciones</a>'+
     '</aside>';
 }
