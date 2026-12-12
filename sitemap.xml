@@ -22,7 +22,7 @@
   </url>
   <url>
     <loc>https://inconformistasfm.es/cancion-de-la-semana/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://inconformistasfm.es/radio/</loc>
@@ -898,4 +898,5 @@
   <url>
     <loc>https://inconformistasfm.es/programa/1/</loc>
   </url>
+  <url><loc>https://inconformistasfm.es/canciones-de-la-semana/</loc><lastmod>2026-12-12</lastmod></url>
 </urlset>
