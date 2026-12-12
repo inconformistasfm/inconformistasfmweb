@@ -2,7 +2,7 @@
 
    on:
      push:
-       branches: [main, master]
+       branches: [main, master, '12-12-2026']
        paths:
          - 'fotos-programas/**'
          - 'galeria/**'

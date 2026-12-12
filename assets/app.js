@@ -75,6 +75,65 @@ function saludo(){
 
 var vistas={};
 
+/* ---------- LA CANCIÓN DE LA SEMANA (datos en /datos/cancion-semana.js) ---------- */
+function csEsc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function csFecha(iso){var p=String(iso).slice(0,10).split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function csLarga(d,conAnio){return d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:conAnio?"numeric":undefined}).replace(",","");}
+function csHoyMadrid(){
+  try{
+    var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+    var v={};p.forEach(function(x){v[x.type]=x.value;});
+    return v.year+"-"+v.month+"-"+v.day;
+  }catch(e){var h=new Date();return h.getFullYear()+"-"+String(h.getMonth()+1).padStart(2,"0")+"-"+String(h.getDate()).padStart(2,"0");}
+}
+function csDatos(){
+  var hoyClave=csHoyMadrid(),hoy=csFecha(hoyClave);
+  var lista=(window.CANCION_SEMANA_LISTA||[]).filter(function(c){return c&&c.titulo&&c.desde&&String(c.desde).slice(0,10)<=hoyClave;})
+    .sort(function(a,b){return String(b.desde).localeCompare(String(a.desde));});
+  return {hoy:hoy,lista:lista};
+}
+function csSuena(c,hoy){var sab=csFecha(c.desde);sab.setDate(sab.getDate()+5);return sab>=hoy?"Suena el "+csLarga(sab)+" a las 19:30":"Sonó el "+csLarga(sab);}
+function cancionSemanaHTML(){
+  var d=csDatos();
+  if(!d.lista.length){
+    var hoy=csHoyMadrid();
+    if(hoy>="2026-12-14")return "";
+    return '<aside class="cancion-mini cancion-mini-poster" aria-label="Nueva sección: la canción de la semana">'+
+      '<img class="cm-poster" src="/img/cancion-semana-original.webp" alt="Nueva sección: La canción de la semana. Cada lunes, una canción. Cada sábado, suena en el programa." loading="eager" decoding="async">'+
+      '</aside>';
+  }
+  var c=d.lista[0],img=c.cartel||c.imagen,url=c.spotify||c.enlace;
+  return '<aside class="cancion-mini cancion-mini-poster" aria-label="Canción de la semana">'+
+    (img?'<a class="cm-poster-link" href="'+csEsc(url||'#')+'" onclick="return abrirSpotify(this.href)" aria-label="Escucha '+csEsc(c.titulo)+' de '+csEsc(c.artista)+'"><img class="cm-poster" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+' — '+csEsc(c.artista)+'"><span class="cm-escucha">▶ ESCUCHA</span></a>':'<div class="cm-disco" aria-hidden="true">♪</div>')+
+    (!img?'<h2 id="titulo-cancion-semana" class="cm-titulo cm-cancion">'+csEsc(c.titulo)+'</h2>':'')+
+    (!img&&c.artista?'<p class="cm-artista">'+csEsc(c.artista)+'</p>':'')+
+    '<p class="cm-aviso">'+csEsc(csSuena(c,d.hoy))+'</p>'+
+    '<a class="cm-todas" href="/cancion-de-la-semana/">Ver todas las canciones</a>'+
+    '</aside>';
+}
+vistas["cancion-de-la-semana"]=function(){
+  var d=csDatos(),todas=(window.CANCION_SEMANA_LISTA||[]).filter(function(c){return c&&c.titulo&&c.desde;}).sort(function(a,b){return String(b.desde).localeCompare(String(a.desde));});
+  var actual=d.lista.length?d.lista[0]:(todas.length?todas[0]:null);
+  var anteriores=actual?todas.filter(function(c){return c!==actual&&String(c.desde)<String(actual.desde);}):todas;
+  var actualHTML="",archivoHTML="";
+  if(actual&&String(actual.desde).slice(0,10)>csHoyMadrid()){
+    actualHTML='<article class="cs-actual cs-por-desvelar"><h2>La canción de esta semana</h2><div class="cs-desvelar"><span aria-hidden="true">🎵</span><h3>El 14 de diciembre desvelamos la canción de la semana</h3><p>Muy pronto descubrirás qué canción hemos elegido. ¡Atento a Inconformistas FM!</p></div></article>';
+  }else if(actual){
+    var img=actual.cartel||actual.imagen,url=actual.spotify||actual.enlace,f=csFecha(actual.desde);
+    actualHTML='<article class="cs-actual"><h2>La canción de esta semana</h2><p class="intro">Cada semana, una canción para escuchar y descubrir.</p>'+(img&&url?'<a class="cs-actual-cartel" href="'+csEsc(url)+'" onclick="return abrirSpotify(this.href)" aria-label="Escuchar '+csEsc(actual.titulo)+' de '+csEsc(actual.artista)+' en Spotify"><img src="'+csEsc(img)+'" alt="Cartel de '+csEsc(actual.titulo)+' — '+csEsc(actual.artista)+'"><span class="cm-escucha">▶ ESCUCHA EN SPOTIFY</span></a>':(img?'<img class="cs-actual-cartel-img" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(actual.titulo)+'">':''))+'<h3>'+csEsc(actual.titulo)+'</h3>'+(actual.artista?'<p class="cs-artista">'+csEsc(actual.artista)+'</p>':'')+'<p class="cs-pub">Publicada el '+csEsc(csLarga(f,true))+'</p>'+(url?'<a class="cs-btn" href="'+csEsc(url)+'" onclick="return abrirSpotify(this.href)">▶ Abrir Spotify</a>':'')+'</article>';
+  }else{
+    actualHTML='<div class="nota"><p>La próxima canción de la semana estará disponible muy pronto.</p></div>';
+  }
+  if(anteriores.length){
+    archivoHTML='<div class="cs-archivo-grid">'+anteriores.map(function(c){
+      var foto=c.cartel||c.imagen,enlace=c.spotify||c.enlace,fecha=csFecha(c.desde);
+      return '<article class="cs-archivo-card">'+(foto&&enlace?'<a class="cs-archivo-imagen" href="'+csEsc(enlace)+'" onclick="return abrirSpotify(this.href)" aria-label="Escuchar '+csEsc(c.titulo)+' de '+csEsc(c.artista)+'"><img src="'+csEsc(foto)+'" alt="Cartel de '+csEsc(c.titulo)+'" loading="lazy" decoding="async"><span class="cs-archivo-play">▶ ESCUCHAR</span></a>':(foto?'<img class="cs-archivo-imagen-sinlink" src="'+csEsc(foto)+'" alt="Cartel de '+csEsc(c.titulo)+'" loading="lazy" decoding="async">':'<div class="cs-sinfoto">♫</div>'))+'<h3>'+csEsc(c.titulo)+'</h3>'+(c.artista?'<p>'+csEsc(c.artista)+'</p>':'')+'<small>'+csEsc(csLarga(fecha,true))+'</small>'+(enlace?'<a class="cs-archivo-boton" href="'+csEsc(enlace)+'" onclick="return abrirSpotify(this.href)">▶ Spotify</a>':'')+'</article>';
+    }).join("")+'</div>';
+  }else{
+    archivoHTML='<div class="nota"><p>Aún no hay canciones anteriores. Cada semana iremos incorporando aquí sus carteles para que puedas volver a escucharlas.</p></div>';
+  }
+  return '<section class="seccion"><div class="wrap"><h1>La canción de la semana</h1>'+actualHTML+'<section class="cs-anteriores"><h2>Canciones de semanas anteriores</h2>'+archivoHTML+'</section></div></section>';
+};
 vistas.inicio=function(){
   var anuncioEspecialHTML='';
   var ahora=new Date();
@@ -123,6 +182,7 @@ vistas.inicio=function(){
       '<span class="sub">Música, cultura, entrevistas y actualidad con humor y sin censura. Sábados a las 19:30 en Radio Villalba, 107.4 FM. Desde 2010.</span></h1>'+
     '</div>'+
 
+    '<div class="hero-aside">'+cancionSemanaHTML()+
     '<div class="radio">'+
       '<div class="radiotop"><span class="luz" id="luz"></span><b>Sintoniza el dial</b><span>mueve la ruedecita hasta el 107.4</span></div>'+
       '<div class="radiobody">'+
@@ -136,6 +196,7 @@ vistas.inicio=function(){
         '<div class="acciones"><a class="btn rosa" id="btnDirecto" href="#" onclick="return iniciarRadio();">Escuchar en directo</a>'+ 
         '<a class="btn blanco" href="/programas/">Ver los programas</a></div>'+ 
       '</div>'+ 
+    '</div>'+
     '</div>'+
     '</div>'+
     anuncioEspecialHTML+
@@ -236,19 +297,6 @@ vistas.galeria=function(){
       '<a href="https://www.facebook.com/profile.php?id=100001375665552" target="_blank" rel="noopener">Facebook<small>El día a día del programa</small></a>'+
     '</div>'+
     '<div class="nota"><p>¿Tienes fotos de algún programa o concierto? Mándanoslas y las publicamos: <a href="mailto:inconformistas.radiovillalba@gmail.com">inconformistas.radiovillalba@gmail.com</a></p></div>'+
-  '</div></section>';
-};
-
-vistas.colaboradores=function(){
-  var l=COLAB.map(function(c){
-    var foto=c[3]?' class="colab" style="background-image:url(\''+c[3]+'\')"':'';
-    return '<a'+foto+' href="'+esc(c[1])+'" target="_blank" rel="noopener"><span class="colab-txt">'+esc(c[0])+'<small>'+esc(c[2])+'</small></span></a>';
-  }).join("");
-  return '<section class="seccion"><div class="wrap">'+
-    '<h2>Artistas</h2>'+
-    '<p class="intro">Artistas, comercios y medios que acompañan al programa. Con ellos salen también los sorteos para los oyentes.</p>'+
-    '<div class="enlaces">'+l+'</div>'+
-    '<div class="nota"><p>Las bases y los sorteos en marcha se publican en el blog: <a href="https://inconformistasfm.blogspot.com/p/colaboradores-y-sorteos.html" target="_blank" rel="noopener">colaboradores y sorteos</a>. ¿Quieres colaborar? Escríbenos.</p></div>'+
   '</div></section>';
 };
 
@@ -1520,9 +1568,15 @@ pintar();
   setInterval(ejecutar,3000);
 })();
 
+/* Si la página no trae el archivo de la canción de la semana (p. ej. fichas de programa antiguas), se carga aquí. */
+(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
+
+/* Las páginas de programa antiguas aún pueden traer el enlace «Artistas» en el menú: se cambia al cargar. */
+(function(){var a=document.querySelectorAll('nav.menu a[href="/colaboradores/"]');for(var i=0;i<a.length;i++){a[i].setAttribute("href","/cancion-de-la-semana/");a[i].textContent="Canción de la semana";}})();
+
 /* ---------- navegación: URLs reales, sin recargar (la radio sigue sonando) ---------- */
 (function(){
-  var TIT={inicio:"Inconformistas FM — Radio Villalba 107.4",programas:"Programas y entrevistas · Inconformistas FM",noticias:"Noticias de Collado Villalba · Inconformistas FM",equipo:"Equipo · Inconformistas FM",galeria:"Galería de fotos · Inconformistas FM",colaboradores:"Artistas y colaboradores · Inconformistas FM",radio:"Radio online · Inconformistas FM",contacto:"Contacto · Inconformistas FM",madrinas:"Madrinas · Inconformistas FM",fotosprograma:"Fotos del programa · Inconformistas FM"};
+  var TIT={inicio:"Inconformistas FM — Radio Villalba 107.4",programas:"Programas y entrevistas · Inconformistas FM",noticias:"Noticias de Collado Villalba · Inconformistas FM",equipo:"Equipo · Inconformistas FM",galeria:"Galería de fotos · Inconformistas FM","cancion-de-la-semana":"La canción de la semana · Inconformistas FM",radio:"Radio online · Inconformistas FM",contacto:"Contacto · Inconformistas FM",madrinas:"Madrinas · Inconformistas FM",fotosprograma:"Fotos del programa · Inconformistas FM"};
   function ir(){document.title=TIT[ruta()]||TIT.inicio;window.dispatchEvent(new Event("hashchange"));}
   document.addEventListener("click",function(e){
     if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;

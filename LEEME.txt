@@ -1,0 +1,7 @@
+ACTUALIZACIÓN RAMA 12-12-2026 (solo esa rama, no tocar main)
+
+1) En GitHub, rama 12-12-2026: BORRAR primero el archivo "cancion-de-la-semana" (sin extensión, en la raíz).
+2) Add file > Upload files: arrastrar el CONTENIDO de esta carpeta (respetando las carpetas) y hacer Commit a la rama 12-12-2026.
+3) Esperar 1-2 minutos y comprobar en móvil: portada, /cancion-de-la-semana/ y /cancion-de-la-semana/archivo/.
+
+CADA LUNES: abrir datos/cancion-semana.js, añadir una línea nueva al principio de la lista y subir el cartel a la carpeta img.
