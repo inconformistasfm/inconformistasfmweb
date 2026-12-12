@@ -698,27 +698,25 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
   .hero-aside .cancion-mini-poster .cm-escucha{font-size:11px;padding:6px 13px;bottom:8px;}
 }
 
-/* ---------- Canción semanal: cartel protagonista y archivo histórico ---------- */
-.cs-portada{margin:28px auto 34px;width:100%;}
-.cs-portada-caja{max-width:900px;margin:0 auto;padding:24px;text-align:center;background:var(--papel);border:3px solid var(--tinta);border-radius:22px;box-shadow:var(--dura);}
-.cs-portada h2{margin:4px 0 8px;font-size:clamp(25px,4vw,38px);line-height:1.15;}
-.cs-etiqueta{display:inline-block;margin:0 0 8px;padding:5px 13px;border-radius:99px;background:var(--sol);color:var(--tinta);font-size:12px;font-weight:900;letter-spacing:.6px;}
-.cs-portada-artista{margin:0 0 16px;font-size:18px;font-weight:700;color:var(--suave);}
-.cs-portada-enlace{position:relative;display:block;width:fit-content;max-width:100%;margin:16px auto 0;line-height:0;border:3px solid var(--tinta);border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 var(--tinta);}
-.cs-portada-poster{display:block;width:auto;max-width:100%;max-height:620px;height:auto;object-fit:contain;margin:12px auto;border-radius:10px;}
-.cs-portada-enlace .cs-portada-poster{margin:0;border-radius:0;}
-.cs-portada-aviso{margin:16px 0 0;font-weight:700;color:var(--suave);}
-.cs-portada-historico{display:inline-block;margin:16px 0 2px;padding:10px 18px;border-radius:99px;background:var(--turquesa);border:2px solid var(--tinta);color:#fff;font-weight:800;text-decoration:none;}
-.cs-portada-historico:hover{background:var(--frambuesa);color:#fff;}
-.cs-archivo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:24px;}
-.cs-archivo-card{min-width:0;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--papel);border:2px solid var(--tinta);border-radius:16px;box-shadow:3px 3px 0 var(--tinta);}
-.cs-archivo-imagen{position:relative;display:block;overflow:hidden;border-radius:10px;line-height:0;}
-.cs-archivo-imagen img,.cs-archivo-imagen-sinlink{display:block;width:100%;height:220px;object-fit:contain;background:var(--nata);border-radius:10px;}
-.cs-archivo-play{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:7px 12px;border-radius:99px;background:var(--sol);border:2px solid var(--tinta);color:var(--tinta);font-size:11px;font-weight:900;white-space:nowrap;line-height:1.2;}
-.cs-archivo-card h3{margin:4px 0 0;font-size:16px;line-height:1.25;overflow-wrap:anywhere;}
+/* Archivo de canciones anteriores dentro de la sección Canción de la semana */
+.cs-actual{text-align:center;margin:20px auto 34px;padding:20px;background:var(--papel);border:2px solid var(--tinta);border-radius:18px;box-shadow:var(--dura);}
+.cs-actual h2{margin:0 0 8px;}
+.cs-actual-cartel{position:relative;display:block;width:fit-content;max-width:100%;margin:16px auto;line-height:0;border:2px solid var(--tinta);border-radius:12px;overflow:hidden;}
+.cs-actual-cartel img,.cs-actual-cartel-img{display:block;width:auto;max-width:100%;max-height:520px;height:auto;object-fit:contain;margin:12px auto;border-radius:10px;}
+.cs-actual-cartel img{margin:0;border-radius:0;}
+.cs-actual h3{margin:12px 0 4px;font-size:22px;}
+.cs-actual .cs-artista{margin:0 0 10px;}
+.cs-anteriores{margin-top:34px;}
+.cs-anteriores h2{margin-bottom:16px;}
+.cs-archivo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;align-items:stretch;}
+.cs-archivo-card{min-width:0;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--papel);border:2px solid var(--tinta);border-radius:14px;box-shadow:3px 3px 0 var(--tinta);}
+.cs-archivo-imagen{position:relative;display:block;overflow:hidden;border-radius:9px;line-height:0;}
+.cs-archivo-imagen img,.cs-archivo-imagen-sinlink{display:block;width:100%;height:210px;object-fit:contain;background:var(--nata);border-radius:9px;}
+.cs-archivo-play{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);padding:7px 12px;border-radius:99px;background:var(--sol);border:2px solid var(--tinta);color:var(--tinta);font-size:11px;font-weight:900;white-space:nowrap;line-height:1.2;}
+.cs-archivo-card h3{margin:4px 0 0;font-size:15px;line-height:1.25;overflow-wrap:anywhere;}
 .cs-archivo-card p{margin:0;color:var(--suave);font-size:13px;font-weight:700;}
 .cs-archivo-card small{margin-top:auto;color:var(--suave);font-size:11px;}
 .cs-archivo-boton{display:block;margin-top:6px;padding:8px 10px;text-align:center;text-decoration:none;border-radius:99px;background:var(--turquesa);color:#fff;font-weight:800;font-size:12px;}
 @media(max-width:1050px){.cs-archivo-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
-@media(max-width:700px){.cs-portada{margin:20px auto 26px;}.cs-portada-caja{padding:14px;border-radius:16px;}.cs-portada-poster{max-height:420px;}.cs-archivo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.cs-archivo-card{padding:8px;}.cs-archivo-imagen img,.cs-archivo-imagen-sinlink{height:170px;}}
-@media(max-width:380px){.cs-archivo-grid{grid-template-columns:1fr 1fr;gap:8px;}.cs-archivo-card{padding:6px;}.cs-archivo-imagen img,.cs-archivo-imagen-sinlink{height:145px;}.cs-archivo-card h3{font-size:14px;}}
+@media(max-width:700px){.cs-actual{padding:12px;margin:16px auto 24px;}.cs-actual-cartel img,.cs-actual-cartel-img{max-height:400px;}.cs-archivo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.cs-archivo-card{padding:7px;}.cs-archivo-imagen img,.cs-archivo-imagen-sinlink{height:160px;}}
+@media(max-width:380px){.cs-archivo-grid{gap:7px;}.cs-archivo-imagen img,.cs-archivo-imagen-sinlink{height:140px;}.cs-archivo-card h3{font-size:13px;}}
