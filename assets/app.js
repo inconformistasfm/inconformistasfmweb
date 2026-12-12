@@ -79,25 +79,23 @@ var vistas={};
 function csEsc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function csFecha(iso){var p=String(iso).slice(0,10).split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
 function csLarga(d,conAnio){return d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:conAnio?"numeric":undefined}).replace(",","");}
+function csHoyMadrid(){
+  try{
+    var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+    var v={};p.forEach(function(x){v[x.type]=x.value;});
+    return v.year+"-"+v.month+"-"+v.day;
+  }catch(e){var h=new Date();return h.getFullYear()+"-"+String(h.getMonth()+1).padStart(2,"0")+"-"+String(h.getDate()).padStart(2,"0");}
+}
 function csDatos(){
-  var hoy=new Date();hoy.setHours(0,0,0,0);
-  var lista=(window.CANCION_SEMANA_LISTA||[]).filter(function(c){return c&&c.titulo&&c.desde&&csFecha(c.desde)<=hoy;})
-    .sort(function(a,b){return csFecha(b.desde)-csFecha(a.desde);});
-  var ini=window.CANCION_SEMANA_INICIO?csFecha(window.CANCION_SEMANA_INICIO):null;
-  return {hoy:hoy,lista:lista,ini:(ini&&ini>hoy)?ini:null};
+  var hoyClave=csHoyMadrid(),hoy=csFecha(hoyClave);
+  var lista=(window.CANCION_SEMANA_LISTA||[]).filter(function(c){return c&&c.titulo&&c.desde&&String(c.desde).slice(0,10)<=hoyClave;})
+    .sort(function(a,b){return String(b.desde).localeCompare(String(a.desde));});
+  return {hoy:hoy,lista:lista};
 }
 function csSuena(c,hoy){var sab=csFecha(c.desde);sab.setDate(sab.getDate()+5);return sab>=hoy?"Suena el "+csLarga(sab)+" a las 19:30":"Sonó el "+csLarga(sab);}
 function cancionSemanaHTML(){
   var d=csDatos();
-  if(!d.lista.length){
-    if(!d.ini)return "";
-    return '<aside class="cancion-mini" aria-labelledby="titulo-cancion-semana">'+
-      '<span class="cm-pill">NUEVA SECCIÓN</span>'+
-      '<div class="cm-disco" aria-hidden="true">?</div>'+
-      '<h2 id="titulo-cancion-semana" class="cm-titulo">LA CANCIÓN <br>DE LA SEMANA</h2>'+
-      '<p class="cm-texto">Cada lunes, una canción.<br>Cada sábado, suena en el programa.</p>'+
-      '<p class="cm-aviso">La primera, el '+csEsc(csLarga(d.ini))+'. Estad atentos.</p></aside>';
-  }
+  if(!d.lista.length)return "";
   var c=d.lista[0],img=c.cartel||c.imagen,url=c.spotify||c.enlace;
   return '<aside class="cancion-mini cancion-mini-poster" aria-label="Canción de la semana">'+
     (img?'<a class="cm-poster-link" href="'+csEsc(url||'#')+'" onclick="return abrirSpotify(this.href)" aria-label="Escucha '+csEsc(c.titulo)+' de '+csEsc(c.artista)+'"><img class="cm-poster" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+' — '+csEsc(c.artista)+'"><span class="cm-escucha">▶ ESCUCHA</span></a>':'<div class="cm-disco" aria-hidden="true">♪</div>')+
@@ -110,7 +108,7 @@ function cancionSemanaHTML(){
 vistas["cancion-de-la-semana"]=function(){
   var d=csDatos(),cuerpo;
   if(!d.lista.length){
-    cuerpo='<div class="nota"><p>'+(d.ini?'La primera canción llega el '+csEsc(csLarga(d.ini))+'. ¡Estad atentos!':'Todavía no hay canciones publicadas.')+'</p></div>';
+    cuerpo='<div class="nota"><p>La sección estará disponible el lunes 14 de diciembre de 2026. ¡Vuelve ese día!</p></div>';
   }else{
     cuerpo='<ul class="progs cs-lista">'+d.lista.map(function(c){
       var img=c.cartel||c.imagen,url=c.spotify||c.enlace,f=csFecha(c.desde);
