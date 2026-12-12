@@ -77,7 +77,7 @@ var vistas={};
 
 /* ---------- LA CANCIÓN DE LA SEMANA (datos en /datos/cancion-semana.js) ---------- */
 function csEsc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function csFecha(iso){var p=String(iso).split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function csFecha(iso){var p=String(iso).slice(0,10).split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
 function csLarga(d,conAnio){return d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:conAnio?"numeric":undefined}).replace(",","");}
 function csDatos(){
   var hoy=new Date();hoy.setHours(0,0,0,0);
@@ -99,14 +99,11 @@ function cancionSemanaHTML(){
       '<p class="cm-aviso">La primera, el '+csEsc(csLarga(d.ini))+'. Estad atentos.</p></aside>';
   }
   var c=d.lista[0],img=c.cartel||c.imagen,url=c.spotify||c.enlace;
-  return '<aside class="cancion-mini" aria-labelledby="titulo-cancion-semana">'+
-    '<span class="cm-pill">LA CANCIÓN DE LA SEMANA</span>'+
-    (img?'<img class="cm-disco" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+'"/>':'<div class="cm-disco" aria-hidden="true">♪</div>')+
-    '<h2 id="titulo-cancion-semana" class="cm-titulo cm-cancion">'+csEsc(c.titulo)+'</h2>'+
-    (c.artista?'<p class="cm-artista">'+csEsc(c.artista)+'</p>':'')+
-    (c.texto?'<p class="cm-texto">'+csEsc(c.texto)+'</p>':'')+
+  return '<aside class="cancion-mini cancion-mini-poster" aria-label="Canción de la semana">'+
+    (img?'<a class="cm-poster-link" href="'+csEsc(url||'#')+'" onclick="return abrirSpotify(this.href)" aria-label="Escucha '+csEsc(c.titulo)+' de '+csEsc(c.artista)+'"><img class="cm-poster" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+' — '+csEsc(c.artista)+'"><span class="cm-escucha">▶ ESCUCHA</span></a>':'<div class="cm-disco" aria-hidden="true">♪</div>')+
+    (!img?'<h2 id="titulo-cancion-semana" class="cm-titulo cm-cancion">'+csEsc(c.titulo)+'</h2>':'')+
+    (!img&&c.artista?'<p class="cm-artista">'+csEsc(c.artista)+'</p>':'')+
     '<p class="cm-aviso">'+csEsc(csSuena(c,d.hoy))+'</p>'+
-    (url?'<a class="cm-btn" href="'+csEsc(url)+'" target="_blank" rel="noopener">▶ Escuchar en Spotify</a>':'')+
     '<a class="cm-todas" href="/cancion-de-la-semana/">Ver todas las canciones</a>'+
     '</aside>';
 }
