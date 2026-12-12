@@ -805,3 +805,16 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
     margin:0;
   }
 }
+
+/* Portada: el botón ESCUCHA ocupa el lugar del aviso bajo el cartel. */
+.hero-aside .cm-escucha{
+  position:relative;
+  left:auto;
+  bottom:auto;
+  transform:none;
+  align-self:center;
+  margin:0 auto;
+}
+.hero-aside .cm-escucha:hover{
+  transform:translateY(-2px);
+}
