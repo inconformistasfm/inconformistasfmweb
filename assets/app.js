@@ -116,7 +116,9 @@ vistas["cancion-de-la-semana"]=function(){
   var actual=d.lista.length?d.lista[0]:(todas.length?todas[0]:null);
   var anteriores=actual?todas.filter(function(c){return c!==actual&&String(c.desde)<String(actual.desde);}):todas;
   var actualHTML="",archivoHTML="";
-  if(actual){
+  if(actual&&String(actual.desde).slice(0,10)>csHoyMadrid()){
+    actualHTML='<article class="cs-actual cs-por-desvelar"><h2>La canción de esta semana</h2><div class="cs-desvelar"><span aria-hidden="true">🎵</span><h3>El 14 de diciembre desvelamos la canción de la semana</h3><p>Muy pronto descubrirás qué canción hemos elegido. ¡Atento a Inconformistas FM!</p></div></article>';
+  }else if(actual){
     var img=actual.cartel||actual.imagen,url=actual.spotify||actual.enlace,f=csFecha(actual.desde);
     actualHTML='<article class="cs-actual"><h2>La canción de esta semana</h2><p class="intro">Cada semana, una canción para escuchar y descubrir.</p>'+(img&&url?'<a class="cs-actual-cartel" href="'+csEsc(url)+'" onclick="return abrirSpotify(this.href)" aria-label="Escuchar '+csEsc(actual.titulo)+' de '+csEsc(actual.artista)+' en Spotify"><img src="'+csEsc(img)+'" alt="Cartel de '+csEsc(actual.titulo)+' — '+csEsc(actual.artista)+'"><span class="cm-escucha">▶ ESCUCHA EN SPOTIFY</span></a>':(img?'<img class="cs-actual-cartel-img" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(actual.titulo)+'">':''))+'<h3>'+csEsc(actual.titulo)+'</h3>'+(actual.artista?'<p class="cs-artista">'+csEsc(actual.artista)+'</p>':'')+'<p class="cs-pub">Publicada el '+csEsc(csLarga(f,true))+'</p>'+(url?'<a class="cs-btn" href="'+csEsc(url)+'" onclick="return abrirSpotify(this.href)">▶ Abrir Spotify</a>':'')+'</article>';
   }else{
