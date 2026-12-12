@@ -806,6 +806,19 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
   }
 }
 
+/* Portada: indicación discreta debajo del cartel clicable. */
+.hero-aside .cm-instruccion{
+  margin:0 auto;
+  padding:0;
+  font-size:11px;
+  line-height:1.2;
+  font-weight:700;
+  text-align:center;
+}
+@media(max-width:760px){
+  .hero-aside .cm-instruccion{font-size:9px;}
+}
+
 /* Portada: el botón ESCUCHA ocupa el lugar del aviso bajo el cartel. */
 .hero-aside .cm-escucha{
   position:relative;
