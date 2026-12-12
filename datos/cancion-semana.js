@@ -2,7 +2,7 @@
    LA CANCIÓN DE LA SEMANA  (una línea por canción)
    ---------------------------------------------------------------------
    CADA LUNES: copia la línea de ejemplo de abajo, pégala justo debajo de
-   "window.CANCION_SEMANA_LISTA=[" (arriba del todo, la más nueva primero) y cambia
+   "window.CANCIONES=[" (arriba del todo, la más nueva primero) y cambia
    sus datos. Cada línea termina con una coma.
 
    desde    -> el lunes en que se publica, en formato AAAA-MM-DD
@@ -21,7 +21,7 @@
 /* Lunes en que empieza la sección (antes de esa fecha se enseña el aviso "Estad atentos"). */
 window.CANCION_SEMANA_INICIO="2026-12-14";
 
-window.CANCION_SEMANA_LISTA=[
+window.CANCIONES=[
   /* EJEMPLO (bórralo o cámbialo cuando tengas la primera):
   {desde:"2026-12-14",titulo:"Título de la canción",artista:"Artista",texto:"",enlace:"",imagen:""},
   */
