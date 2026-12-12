@@ -108,7 +108,6 @@ function cancionSemanaHTML(){
     (!img?'<h2 id="titulo-cancion-semana" class="cm-titulo cm-cancion">'+csEsc(c.titulo)+'</h2>':'')+
     (!img&&c.artista?'<p class="cm-artista">'+csEsc(c.artista)+'</p>':'')+
     (img&&url?'<p class="cm-instruccion">Pulsa en la imagen para escuchar</p>':'')+
-    '<a class="cm-todas" href="/cancion-de-la-semana/">Ver todas las canciones</a>'+
     '</aside>';
 }
 vistas["cancion-de-la-semana"]=function(){
