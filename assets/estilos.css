@@ -720,3 +720,42 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
 @media(max-width:1050px){.cs-archivo-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media(max-width:700px){.cs-actual{padding:12px;margin:16px auto 24px;}.cs-actual-cartel img,.cs-actual-cartel-img{max-height:400px;}.cs-archivo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.cs-archivo-card{padding:7px;}.cs-archivo-imagen img,.cs-archivo-imagen-sinlink{height:160px;}}
 @media(max-width:380px){.cs-archivo-grid{gap:7px;}.cs-archivo-imagen img,.cs-archivo-imagen-sinlink{height:140px;}.cs-archivo-card h3{font-size:13px;}}
+
+/* Ajuste puntual solicitado: dial y canción semanal en la misma fila en móvil */
+@media(max-width:760px){
+  .hero-top{grid-template-columns:minmax(0,1fr);}
+  .hero-aside{
+    display:flex;
+    flex-direction:row;
+    align-items:stretch;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    min-width:0;
+  }
+  .hero-aside .radio,
+  .hero-aside .cancion-mini-poster{
+    flex:1 1 0;
+    width:calc(50% - 4px);
+    min-width:0;
+    max-width:none;
+    margin:0;
+  }
+  .hero-aside .radio{box-shadow:3px 3px 0 var(--tinta);}
+  .hero-aside .radio .radiotop{gap:4px;padding:7px 6px;min-height:0;}
+  .hero-aside .radio .radiotop b{font-size:10px;line-height:1.15;}
+  .hero-aside .radio .radiotop span{font-size:8px;line-height:1.15;}
+  .hero-aside .radio .radiobody{padding:8px 7px;}
+  .hero-aside .radio .pantalla{padding:7px 6px;margin-bottom:6px;gap:4px;}
+  .hero-aside .radio .freq{font-size:clamp(17px,5vw,23px);}
+  .hero-aside .radio .freq small{font-size:9px;margin-left:2px;}
+  .hero-aside .radio .estado{font-size:9px;min-height:1.2em;}
+  .hero-aside .radio .pista{height:28px;margin:12px 0 3px;}
+  .hero-aside .radio .pistanota{font-size:8px;margin-top:6px;}
+  .hero-aside .radio .radiobody .acciones{gap:5px;margin-top:8px;}
+  .hero-aside .radio .radiobody .btn{font-size:9px;min-height:32px;padding:5px 4px;flex:1 1 100%;white-space:normal;}
+  .hero-aside .cancion-mini-poster{padding:6px;gap:6px;box-shadow:3px 3px 0 var(--tinta);}
+  .hero-aside .cancion-mini-poster .cm-poster-link{width:100%;max-width:100%;align-self:stretch;}
+  .hero-aside .cancion-mini-poster .cm-poster{display:block;width:100%;height:auto;max-width:100%;max-height:230px;object-fit:contain;}
+  .hero-aside .cancion-mini-poster .cm-escucha{font-size:9px;padding:5px 7px;bottom:6px;}
+}
