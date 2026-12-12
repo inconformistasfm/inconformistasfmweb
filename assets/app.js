@@ -75,40 +75,35 @@ function saludo(){
 
 var vistas={};
 
-/* ---------- LA CANCIÓN DE LA SEMANA (datos en /datos/cancion-semana.js) ---------- */
+/* ---------- LA CANCIÓN DE LA SEMANA (tarjeta junto al dial; datos en /datos/cancion-semana.js) ---------- */
 function cancionSemanaHTML(){
   function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   function fecha(iso){var p=String(iso).split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
-  function larga(d){return d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});}
+  function larga(d){return d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}).replace(",","");}
   var hoy=new Date();hoy.setHours(0,0,0,0);
-  var lista=(window.CANCIONES||[]).filter(function(c){return c&&c.titulo&&c.desde&&fecha(c.desde)<=hoy;})
+  var lista=(window.CANCION_SEMANA_LISTA||[]).filter(function(c){return c&&c.titulo&&c.desde&&fecha(c.desde)<=hoy;})
     .sort(function(a,b){return fecha(b.desde)-fecha(a.desde);});
-  var caja='<section class="cancion-semana" aria-labelledby="titulo-cancion-semana" style="background:var(--papel);border:3px solid var(--tinta);border-radius:22px;padding:22px;margin-top:34px;box-shadow:var(--dura)">';
-  var etiqueta='<span style="display:inline-block;color:var(--tinta);font-weight:700;font-size:13px;padding:4px 12px;border-radius:20px;margin:0 8px 8px 0;background:var(--sol)">';
+  var ini=window.CANCION_SEMANA_INICIO?fecha(window.CANCION_SEMANA_INICIO):null;
   if(!lista.length){
-    var ini=window.CANCION_SEMANA_INICIO?fecha(window.CANCION_SEMANA_INICIO):null;
     if(!ini||ini<=hoy)return "";
-    return caja+'<div style="margin:0 0 10px">'+etiqueta+'NUEVA SECCIÓN</span></div>'+
-      '<h2 id="titulo-cancion-semana" style="margin:0 0 8px;font-size:clamp(22px,3vw,30px);line-height:1.2">🎵 La canción de la semana</h2>'+
-      '<p style="margin:0 0 8px;color:var(--suave);line-height:1.45">Cada lunes, una canción. Cada sábado, suena en el programa.</p>'+
-      '<p style="margin:0;font-weight:700">La primera, el '+esc(larga(ini))+'. ¡Estad atentos!</p></section>';
+    return '<aside class="cancion-mini" aria-labelledby="titulo-cancion-semana">'+
+      '<span class="cm-pill">NUEVA SECCIÓN</span>'+
+      '<div class="cm-disco" aria-hidden="true">?</div>'+
+      '<h2 id="titulo-cancion-semana" class="cm-titulo">LA CANCIÓN<br>DE LA SEMANA</h2>'+
+      '<p class="cm-texto">Cada lunes, una canción.<br>Cada sábado, suena en el programa.</p>'+
+      '<p class="cm-aviso">La primera, el '+esc(larga(ini))+'. Estad atentos.</p></aside>';
   }
   var c=lista[0],sab=new Date(fecha(c.desde));sab.setDate(sab.getDate()+5);
-  var suena=sab>=hoy?'Suena en el programa el '+larga(sab)+' a las 19:30.':'Sonó en el programa el '+larga(sab)+'.';
-  var html=caja+'<div style="'+(c.imagen?'display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;align-items:center':'')+'">';
-  if(c.imagen)html+='<img src="'+esc(c.imagen)+'" alt="Portada de '+esc(c.titulo)+'" style="width:100%;max-width:130px;height:auto;object-fit:contain;border-radius:16px;border:3px solid var(--tinta)"/>';
-  html+='<div><div style="margin:0 0 10px">'+etiqueta+'LA CANCIÓN DE LA SEMANA</span></div>'+
-    '<h2 id="titulo-cancion-semana" style="margin:0 0 4px;font-size:clamp(22px,3vw,30px);line-height:1.2">🎵 '+esc(c.titulo)+'</h2>'+
-    (c.artista?'<p style="margin:0 0 8px;font-weight:700;color:var(--suave)">'+esc(c.artista)+'</p>':'')+
-    (c.texto?'<p style="margin:0 0 8px;color:var(--suave);line-height:1.45">'+esc(c.texto)+'</p>':'')+
-    '<p style="margin:0 0 12px;font-weight:700">'+esc(suena)+'</p>'+
-    (c.enlace?'<div class="acciones"><a class="btn rosa" href="'+esc(c.enlace)+'" target="_blank" rel="noopener">▶ Escuchar la canción</a></div>':'')+
-    '</div></div>';
-  if(lista.length>1){
-    html+='<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Canciones anteriores</summary><ul style="margin:10px 0 0;padding-left:20px;line-height:1.6">'+
-      lista.slice(1).map(function(x){return '<li>'+(x.enlace?'<a href="'+esc(x.enlace)+'" target="_blank" rel="noopener">'+esc(x.titulo)+'</a>':esc(x.titulo))+(x.artista?' — '+esc(x.artista):'')+'</li>';}).join('')+'</ul></details>';
-  }
-  return html+'</section>';
+  var suena=sab>=hoy?'Suena el '+larga(sab)+' a las 19:30':'Sonó el '+larga(sab);
+  return '<aside class="cancion-mini" aria-labelledby="titulo-cancion-semana">'+
+    '<span class="cm-pill">LA CANCIÓN DE LA SEMANA</span>'+
+    (c.imagen?'<img class="cm-disco" src="'+esc(c.imagen)+'" alt="Portada de '+esc(c.titulo)+'"/>':'<div class="cm-disco" aria-hidden="true">♪</div>')+
+    '<h2 id="titulo-cancion-semana" class="cm-titulo cm-cancion">'+esc(c.titulo)+'</h2>'+
+    (c.artista?'<p class="cm-artista">'+esc(c.artista)+'</p>':'')+
+    (c.texto?'<p class="cm-texto">'+esc(c.texto)+'</p>':'')+
+    '<p class="cm-aviso">'+esc(suena)+'</p>'+
+    (c.enlace?'<a class="cm-btn" href="'+esc(c.enlace)+'" target="_blank" rel="noopener">▶ Escuchar</a>':'')+
+    '</aside>';
 }
 
 vistas.inicio=function(){
@@ -159,6 +154,7 @@ vistas.inicio=function(){
       '<span class="sub">Música, cultura, entrevistas y actualidad con humor y sin censura. Sábados a las 19:30 en Radio Villalba, 107.4 FM. Desde 2010.</span></h1>'+
     '</div>'+
 
+    '<div class="hero-aside">'+cancionSemanaHTML()+
     '<div class="radio">'+
       '<div class="radiotop"><span class="luz" id="luz"></span><b>Sintoniza el dial</b><span>mueve la ruedecita hasta el 107.4</span></div>'+
       '<div class="radiobody">'+
@@ -174,8 +170,8 @@ vistas.inicio=function(){
       '</div>'+ 
     '</div>'+
     '</div>'+
+    '</div>'+
     anuncioEspecialHTML+
-    cancionSemanaHTML()+
     '<div class="cifras">'+
       '<div><b>'+P.length+'</b><small>programas emitidos</small></div>'+
       '<a class="cifra-enlace" href="#" onclick="return iniciarRadio();"><b>107.4 FM</b><small>sábados a las 19:30 · Escuchar en directo</small></a>'+
