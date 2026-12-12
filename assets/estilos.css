@@ -831,3 +831,28 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
 .hero-aside .cm-escucha:hover{
   transform:translateY(-2px);
 }
+
+
+/* Portada: cartel de canción más compacto, sin el enlace al archivo. */
+.hero-aside .cancion-mini-poster{
+  align-self:center;
+  flex:0 1 auto;
+  height:auto;
+  min-height:0;
+  gap:5px;
+}
+.hero-aside .cancion-mini-poster .cm-poster-link{
+  flex:0 1 auto;
+  width:auto;
+  height:auto;
+  max-width:100%;
+  align-self:center;
+}
+.hero-aside .cancion-mini-poster .cm-poster-link .cm-poster{
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-height:165px;
+  object-fit:contain;
+}
