@@ -94,48 +94,27 @@ function csDatos(){
 }
 function csSuena(c,hoy){var sab=csFecha(c.desde);sab.setDate(sab.getDate()+5);return sab>=hoy?"Suena el "+csLarga(sab)+" a las 19:30":"Sonó el "+csLarga(sab);}
 function cancionSemanaHTML(){
-  var d=csDatos();
+  var d=csDatos(),hoy=csHoyMadrid();
   if(!d.lista.length){
-    var hoy=csHoyMadrid();
     if(hoy>="2026-12-14")return "";
-    return '<aside class="cancion-mini cancion-mini-poster" aria-label="Nueva sección: la canción de la semana">'+
-      '<img class="cm-poster" src="/img/cancion-semana-original.webp" alt="Nueva sección: La canción de la semana. Cada lunes, una canción. Cada sábado, suena en el programa." loading="eager" decoding="async">'+
-      '</aside>';
+    return '<section class="cs-portada" aria-label="La canción de la semana"><div class="cs-portada-caja"><p class="cs-etiqueta">NUEVA SECCIÓN</p><h2>La canción de la semana</h2><img class="cs-portada-poster" src="/img/cancion-semana-original.webp" alt="Nueva sección: La canción de la semana. Cada lunes, una canción. Cada sábado, suena en el programa." loading="eager" decoding="async"></div></section>';
   }
   var c=d.lista[0],img=c.cartel||c.imagen,url=c.spotify||c.enlace;
-  return '<aside class="cancion-mini cancion-mini-poster" aria-label="Canción de la semana">'+
-    (img?'<a class="cm-poster-link" href="'+csEsc(url||'#')+'" onclick="return abrirSpotify(this.href)" aria-label="Escucha '+csEsc(c.titulo)+' de '+csEsc(c.artista)+'"><img class="cm-poster" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+' — '+csEsc(c.artista)+'"><span class="cm-escucha">▶ ESCUCHA</span></a>':'<div class="cm-disco" aria-hidden="true">♪</div>')+
-    (!img?'<h2 id="titulo-cancion-semana" class="cm-titulo cm-cancion">'+csEsc(c.titulo)+'</h2>':'')+
-    (!img&&c.artista?'<p class="cm-artista">'+csEsc(c.artista)+'</p>':'')+
-    '<p class="cm-aviso">'+csEsc(csSuena(c,d.hoy))+'</p>'+
-    '<a class="cm-todas" href="/cancion-de-la-semana/">Ver todas las canciones</a>'+
-    '</aside>';
+  return '<section class="cs-portada" aria-label="La canción de la semana"><div class="cs-portada-caja"><p class="cs-etiqueta">LA CANCIÓN DE LA SEMANA</p><h2>'+csEsc(c.titulo)+'</h2>'+(c.artista?'<p class="cs-portada-artista">'+csEsc(c.artista)+'</p>':'')+(img?'<a class="cs-portada-enlace" href="'+csEsc(url||"#")+'" onclick="return abrirSpotify(this.href)" aria-label="Escuchar '+csEsc(c.titulo)+' de '+csEsc(c.artista)+' en Spotify"><img class="cs-portada-poster" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+' — '+csEsc(c.artista)+'" loading="eager" decoding="async"><span class="cm-escucha">▶ ESCUCHA EN SPOTIFY</span></a>':'')+'<p class="cs-portada-aviso">'+csEsc(csSuena(c,d.hoy))+'</p><a class="cs-portada-historico" href="/cancion-de-la-semana/">Escucha las canciones de semanas anteriores →</a></div></section>';
 }
 vistas["cancion-de-la-semana"]=function(){
-  var d=csDatos(),cuerpo;
-  if(!d.lista.length){
-    cuerpo='<div class="nota"><p>La sección estará disponible el lunes 14 de diciembre de 2026. ¡Vuelve ese día!</p></div>';
+  var d=csDatos(),anteriores=d.lista.slice(1),cuerpo;
+  if(!anteriores.length){
+    cuerpo='<div class="nota"><p>Aún no hay canciones anteriores. Cada semana iremos incorporando aquí sus carteles para que puedas volver a escucharlas.</p></div>';
   }else{
-    cuerpo='<ul class="progs cs-lista">'+d.lista.map(function(c){
+    cuerpo='<div class="cs-archivo-grid">'+anteriores.map(function(c){
       var img=c.cartel||c.imagen,url=c.spotify||c.enlace,f=csFecha(c.desde);
-      var corta=f.toLocaleDateString("es-ES",{day:"numeric",month:"short"}).replace(".","");
-      return '<li class="cs-card"><div class="cs-media">'+
-        (img?'<img class="cs-foto" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+'" loading="lazy" decoding="async">':'<div class="cs-sinfoto" aria-hidden="true">🎵</div>')+
-        '<span class="cs-num">'+csEsc(corta)+'</span></div>'+
-        '<div class="cs-titulo">'+csEsc(c.titulo)+'</div>'+
-        (c.artista?'<div class="cs-artista">'+csEsc(c.artista)+'</div>':'')+
-        '<p class="cs-pub">Publicada el '+csEsc(csLarga(f,true))+'</p>'+
-        '<p class="cs-suena">'+csEsc(csSuena(c,d.hoy))+'</p>'+
-        (url?'<div class="cs-botones"><a class="cs-btn" href="'+csEsc(url)+'" onclick="return abrirSpotify(this.href)">▶ Spotify</a></div>':'')+
-        '</li>';
-    }).join("")+'</ul>';
+      var fecha=f.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+      return '<article class="cs-archivo-card">'+(img&&url?'<a class="cs-archivo-imagen" href="'+csEsc(url)+'" onclick="return abrirSpotify(this.href)" aria-label="Escuchar '+csEsc(c.titulo)+' de '+csEsc(c.artista)+' en Spotify"><img src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+' — '+csEsc(c.artista)+'" loading="lazy" decoding="async"><span class="cs-archivo-play">▶ ESCUCHAR</span></a>':(img?'<img class="cs-archivo-imagen-sinlink" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+'" loading="lazy" decoding="async">':'<div class="cs-sinfoto">♫</div>'))+'<h3>'+csEsc(c.titulo)+'</h3>'+(c.artista?'<p>'+csEsc(c.artista)+'</p>':'')+'<small>'+csEsc(fecha)+'</small>'+(url?'<a class="cs-archivo-boton" href="'+csEsc(url)+'" onclick="return abrirSpotify(this.href)">▶ Abrir Spotify</a>':'')+'</article>';
+    }).join("")+'</div>';
   }
-  return '<section class="seccion"><div class="wrap">'+
-    '<h2>La canción de la semana</h2>'+
-    '<p class="intro">Cada lunes, una canción. Cada sábado, suena en el programa.</p>'+
-    cuerpo+'</div></section>';
+  return '<section class="seccion"><div class="wrap"><a class="btn blanco" href="/">← Volver a portada</a><h1 style="margin-top:22px">Canciones de semanas anteriores</h1><p class="intro">Vuelve a escuchar las canciones que han pasado por Inconformistas FM.</p>'+cuerpo+'</div></section>';
 };
-
 vistas.inicio=function(){
   var anuncioEspecialHTML='';
   var ahora=new Date();
@@ -184,7 +163,7 @@ vistas.inicio=function(){
       '<span class="sub">Música, cultura, entrevistas y actualidad con humor y sin censura. Sábados a las 19:30 en Radio Villalba, 107.4 FM. Desde 2010.</span></h1>'+
     '</div>'+
 
-    '<div class="hero-aside">'+cancionSemanaHTML()+
+    '<div class="hero-aside">'+
     '<div class="radio">'+
       '<div class="radiotop"><span class="luz" id="luz"></span><b>Sintoniza el dial</b><span>mueve la ruedecita hasta el 107.4</span></div>'+
       '<div class="radiobody">'+
@@ -201,6 +180,7 @@ vistas.inicio=function(){
     '</div>'+
     '</div>'+
     '</div>'+
+    cancionSemanaHTML()+
     anuncioEspecialHTML+
     '<div class="cifras">'+
       '<div><b>'+P.length+'</b><small>programas emitidos</small></div>'+
