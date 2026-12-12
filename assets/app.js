@@ -107,7 +107,7 @@ function cancionSemanaHTML(){
     (img?'<a class="cm-poster-link" href="'+csEsc(url||'#')+'" onclick="return abrirSpotify(this.href)" aria-label="Escucha '+csEsc(c.titulo)+' de '+csEsc(c.artista)+'"><img class="cm-poster" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+' — '+csEsc(c.artista)+'"></a>':'<div class="cm-disco" aria-hidden="true">♪</div>')+
     (!img?'<h2 id="titulo-cancion-semana" class="cm-titulo cm-cancion">'+csEsc(c.titulo)+'</h2>':'')+
     (!img&&c.artista?'<p class="cm-artista">'+csEsc(c.artista)+'</p>':'')+
-    (img&&url?'<a class="cm-escucha" href="'+csEsc(url)+'" onclick="return abrirSpotify(this.href)" aria-label="Escuchar '+csEsc(c.titulo)+' de '+csEsc(c.artista)+'">▶ ESCUCHA</a>':'')+
+    (img&&url?'<p class="cm-instruccion">Pulsa en la imagen para escuchar</p>':'')+
     '<a class="cm-todas" href="/cancion-de-la-semana/">Ver todas las canciones</a>'+
     '</aside>';
 }
