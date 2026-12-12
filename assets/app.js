@@ -126,7 +126,7 @@ vistas["cancion-de-la-semana"]=function(){
         (c.artista?'<div class="cs-artista">'+csEsc(c.artista)+'</div>':'')+
         '<p class="cs-pub">Publicada el '+csEsc(csLarga(f,true))+'</p>'+
         '<p class="cs-suena">'+csEsc(csSuena(c,d.hoy))+'</p>'+
-        (url?'<div class="cs-botones"><a class="cs-btn" href="'+csEsc(url)+'" target="_blank" rel="noopener">▶ Spotify</a></div>':'')+
+        (url?'<div class="cs-botones"><a class="cs-btn" href="'+csEsc(url)+'" onclick="return abrirSpotify(this.href)">▶ Spotify</a></div>':'')+
         '</li>';
     }).join("")+'</ul>';
   }
