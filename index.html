@@ -4,25 +4,39 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <base href="/"/>
-<title>Radio online · Inconformistas FM</title>
-<meta content="Escucha Inconformistas FM en directo: sábados a las 19:30 en Radio Villalba 107.4 FM y por internet." name="description"/>
-<link href="https://inconformistasfm.es/radio/" rel="canonical"/>
+<title>Inconformistas FM — Radio Villalba 107.4 FM</title>
+<meta content="Inconformistas FM es el programa de Radio Villalba: entrevistas, música, cultura y actualidad con humor y sin censura. Escúchanos en 107.4 FM y online." name="description"/>
+<link href="https://inconformistasfm.es/" rel="canonical"/>
 <meta content="index,follow,max-image-preview:large" name="robots"/>
 <meta content="Inconformistas FM" name="author"/>
 <meta content="#FFF6E9" name="theme-color"/>
 <meta content="website" property="og:type"/>
-<meta content="Radio online · Inconformistas FM" property="og:title"/>
-<meta content="Escucha Inconformistas FM en directo: sábados a las 19:30 en Radio Villalba 107.4 FM y por internet." property="og:description"/>
-<meta content="https://inconformistasfm.es/radio/" property="og:url"/>
+<meta content="Inconformistas FM — Radio Villalba 107.4 FM" property="og:title"/>
+<meta content="Inconformistas FM es el programa de Radio Villalba: entrevistas, música, cultura y actualidad con humor y sin censura. Escúchanos en 107.4 FM y online." property="og:description"/>
+<meta content="https://inconformistasfm.es/" property="og:url"/>
 <meta content="Inconformistas FM" property="og:site_name"/>
-<meta content="https://inconformistasfm.es/img/compartir.jpg" property="og:image"/>
+<meta content="https://inconformistasfm.es/img/compartir-v2.jpg" property="og:image"/>
 <meta content="1200" property="og:image:width"/>
 <meta content="630" property="og:image:height"/>
 <meta content="Inconformistas FM · Radio Villalba 107.4 FM" property="og:image:alt"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="https://inconformistasfm.es/img/compartir.jpg" name="twitter:image"/>
-
-
+<meta content="https://inconformistasfm.es/img/compartir-v2.jpg" name="twitter:image"/>
+<script>(function(){var m=location.hash.match(/^#\/([a-z]+)(\?.*)?$/);if(m&&m[1]!=="inicio"){location.replace("/"+m[1]+"/"+(m[2]||""));}else if(m){history.replaceState(null,"","/");}})();</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"Organization",
+  "name":"Inconformistas FM",
+  "alternateName":"Inconformistas",
+  "url":"https://inconformistasfm.es/",
+  "description":"Programa de Radio Villalba con entrevistas, música, cultura y actualidad.",
+  "logo":"https://inconformistasfm.es/favicon.png",
+  "sameAs":[
+    "https://open.spotify.com/show/033ZIDvFkeMDc9u050J6yr",
+    "https://inconformistasfm.blogspot.com/"
+  ]
+}
+</script>
 <link href="/favicon.ico" rel="icon" sizes="any"/>
 <link href="/favicon-48x48.png" rel="icon" sizes="48x48" type="image/png"/>
 <link href="/favicon.png" rel="icon" sizes="192x192" type="image/png"/>
@@ -52,7 +66,7 @@
 </nav>
 </div>
 </header>
-<main id="main"><section class="seccion"><div class="wrap"><h1>Radio online</h1><p class="intro">Sábados a las 19:30 en Radio Villalba, 107.4 FM, y por internet.</p></div></section></main>
+<main id="main"><section class="seccion"><div class="wrap"><h1>Inconformistas FM</h1><p class="intro">Entrevistas, música, cultura y actualidad con humor y sin censura. Sábados a las 19:30 en Radio Villalba, 107.4 FM.</p></div></section></main>
 <!-- Reproductor persistente: permanece activo al cambiar de sección dentro de la web -->
 <div aria-live="polite" id="radioPersistente">
 <div class="radioPersistenteBar">
@@ -92,8 +106,9 @@
 <iframe allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" class="ivoox-player" id="spotifyPlayer" loading="lazy" src="about:blank" title="Reproductor Spotify"></iframe>
 </div>
 </div>
-<script defer src="/datos/programas.js"></script>
+<script src="/datos/programas.js" defer></script>
+<script src="/datos/cancion-semana.js" defer></script>
 <script defer src="/assets/analitica.js"></script>
-<script defer src="/assets/app.js"></script>
+<script src="/assets/app.js" defer></script>
 </body>
 </html>
