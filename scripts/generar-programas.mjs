@@ -14,7 +14,7 @@ const BLOG = 'https://inconformistasfm.blogspot.com/';
 const IVOOX = 'https://www.ivoox.com/podcast-inconformistas-fm_sq_f166496_1.html';
 const IMG_DEFECTO = WEB + '/img/compartir.jpg';
 const MAX_OG = 600 * 1024; // las fotos más pesadas no se usan como imagen al compartir
-const SECCIONES = ['', 'programas/', 'noticias/', 'equipo/', 'galeria/', 'cancion-de-la-semana/', 'radio/', 'radio-villalba/', 'contacto/', 'madrinas/'];
+const SECCIONES = ['', 'programas/', 'noticias/', 'equipo/', 'galeria/', 'cancion-de-la-semana/', 'cancion-de-la-semana/archivo/', 'radio/', 'radio-villalba/', 'contacto/', 'madrinas/'];
 const ponerHoy = process.argv.includes('--hoy');
 const ahora = new Date();
 
