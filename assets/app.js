@@ -1227,6 +1227,7 @@ pintar();
       var h=card.querySelector('h3');
       var t=h?h.textContent.trim():'';
       if(/Lorca/i.test(t)) card.remove();
+      if(card.dataset.ordenPortada==='tinaisa' || /Entrevista a Tinaisa/i.test(t)) card.remove();
       if(/La Década Prodigiosa|Esther Williams/i.test(t) || card.dataset.noticiaFlamenco==='1' || card.dataset.ordenPortada==='flamenco') card.remove();
     });
     function crear(clave,titulo,etiqueta,imagen,alt,descripcion,enlace){
@@ -1246,10 +1247,10 @@ pintar();
     }
     var poemas=crear('poemas','Poemas que fueron canciones','PROGRAMA ESPECIAL','/img/poemas-que-fueron-canciones.jpg','Cartel del programa Poemas que fueron canciones','Un viaje por la poesía que se convirtió en música, con las palabras y las voces de Miguel Hernández, Federico García Lorca, Antonio Machado y Serrat, de la mano de Paco Ibáñez y Enrique Morente. Incluye un poema inédito de Juanma Hontoria.','https://www.ivoox.com/player_ej_184444699_6_1.html?c1=cb2650');
     var cine=crear('cine','Programa especial de cine','PROGRAMA ESPECIAL','/img/especial-cine.jpg','Cartel del programa especial de cine: Los Gremlins, Eduardo Manostijeras y La jungla de cristal','¿Quién dijo que las pelis navideñas son todas iguales? En este programa de Inconformistas FM, tras nuestra visita con Tinaisa, nos ponemos las gafas de la nostalgia para rescatar esas películas que ambientan las fiestas de una forma muy... particular.','https://archive.org/embed/inconformistas-fm-21-11-2026-audio-homogeneizado');
-    var tinaisa=crear('tinaisa','Entrevista a Tinaisa','ENTREVISTA','/img/foto-portada.jpg','Portada del sencillo «Baby Boo» de Tinaisa','La artista Tinaisa nos presentó «Baby Boo», su recién estrenado sencillo: un tema lleno de energía que fusiona afrobeat y afropop contemporáneo, con una producción de primer nivel a cargo de Dabruk.','https://www.ivoox.com/player_ej_183749601_6_1.html?c1=cb2650');
+    var gavarnie=crear('gavarnie','Entrevista a Gavarnie','ENTREVISTA','/img/gavarnie.jpg','Cartel de la entrevista a Gavarnie en Radio Villalba 107.4 FM','Un dúo madrileño de indie pop y pop alternativo en español, formado por Iker y Ayla. Vinieron a presentar su primer álbum, «Manual para pasar página».','https://www.ivoox.com/player_ej_184876464_6_1.html?c1=cb2650');
     var flamenco=null;
     var anterior=null;
-    [poemas,cine,tinaisa].forEach(function(card){
+    [gavarnie,poemas,cine].forEach(function(card){
       if(!card) return;
       var ref=anterior ? anterior.nextSibling : fila.firstChild;
       if(card!==ref) fila.insertBefore(card,ref);
@@ -1263,18 +1264,17 @@ pintar();
   setInterval(ordenarUltimos,1500);
 })();
 ;
-/* Portada estable: fija la noticia principal (posición 1): entrevista a Gavarnie (sábado 5/12/2026 a las 19:30), con su botón de escucha en directo. */
+/* Portada estable: fija la noticia principal (posición 1): entrevista a Juanma Hontoria por una IA (sábado 19/12/2026 a las 19:30), con su botón de escucha en directo. */
 (function(){
   window.FOTO_DE_ARTE_FLAMENCO = "/img/de-arte-flamenco.jpg";
-  var FOTO = "/img/gavarnie.jpg";
-  var TITULO = "ENTREVISTA A GAVARNIE";
-  var ALT_FOTO = "Cartel de la entrevista a Gavarnie en Radio Villalba 107.4 FM";
+  var FOTO = "/img/cartel-muse-ia-2026-12-19.webp";
+  var TITULO = "Entrevista a Juanma Hontoria por una IA";
+  var ALT_FOTO = "Cartel de Muse IA entrevista a Juanma Hontoria, locutor de Inconformistas FM, sábado 19 de diciembre a las 19:30 en Radio Villalba 107.4 FM";
   var PARRAFOS = [
-    'Un dúo madrileño de indie pop y pop alternativo en español, formado por Iker y Ayla.',
-    'Vinieron a presentar su primer álbum, "Manual para pasar página" publicado el pasado 12 de noviembre bajo el sello NBL Música con producción de Santos &amp; Fluren junto a Gavarnie.',
-    'El proyecto incluye temas como "Hilo de plata", "Sálvate" (junto a Celia Becks), "Tú te rendiste" y "El tiempo y la voz".',
-    'Mezclan guitarras, capas electrónicas y sintetizadores con estribillos directos. Sus canciones abordan procesos vitales, desamor, superación y cómo dejar atrás lo que duele.',
-    'Escúchanos en <a href="https://www.facebook.com/radiovillalbafm" target="_blank" rel="noopener">Radio Villalba 107.4 fm</a> y en <a href="https://inconformistasfm.es" target="_blank" rel="noopener">inconformistasfm.es</a>'
+    'Este sábado 19 de diciembre, en Inconformistas FM, se cambian los papeles: hoy demostramos que una IA puede ser locutora.',
+    'Muse, la inteligencia artificial de Meta, entrevista a Juanma Hontoria, nuestro locutor y director, que pasa al otro lado del micrófono para contarnos todo sobre el programa: cómo nació, qué se cuece cada sábado en Radio Villalba y qué hace un inconformista cuando se apaga el piloto rojo. Y también nos habla de su otra vida, la de escritor de poesía.',
+    'El que pregunta siempre, preguntado por una máquina. A ver qué sale de ahí.',
+    'Sábado 19 de diciembre · 19:30 · Radio Villalba 107.4 FM y en inconformistasfm.es'
   ];
   var ESTILO_P = 'margin:0 0 8px;color:var(--suave);font-size:13px;line-height:1.45';
   function aplicar(){
@@ -1474,10 +1474,11 @@ pintar();
   var IVOOX_TINAISA = "https://www.ivoox.com/player_ej_183749601_6_1.html?c1=cb2650";
   var TITULO_TINAISA = "Entrevista a Tinaisa 14/11/2026";
   var agregado282 = false;
-  /* Noticia principal actual (Entrevista a Gavarnie, sábado 5/12/2026 a las 19:30): el botón es «Escuchar en directo»
-     y a las 20:30 pasa solo a «Escuchar ahora», que abre el reproductor de iVoox. */
-  var EMISION_PRINCIPAL = new Date("2026-12-05T20:30:00+01:00"); /* Gavarnie: a las 20:30 del 5/12/2026 el botón pasa a «Escuchar ahora» y abre el reproductor de iVoox. */
-  var IVOOX_PRINCIPAL = "https://www.ivoox.com/player_ej_184876464_6_1.html?c1=cb2650";
+  /* Noticia principal actual (Entrevista a Juanma Hontoria por una IA, sábado 19/12/2026 a las 19:30):
+     el botón es «Escucha en directo» y a las 20:30 (hora de Madrid) pasa solo a «Escucha»,
+     que muestra el reproductor de iVoox del programa 286. */
+  var EMISION_PRINCIPAL = new Date("2026-12-19T20:30:00+01:00");
+  var IVOOX_PRINCIPAL = "https://www.ivoox.com/player_ej_185404460_6_1.html?c1=cb2650";
   function principalEmitido(){ return !!EMISION_PRINCIPAL && !!IVOOX_PRINCIPAL && new Date()>=EMISION_PRINCIPAL; }
 
   function botonNoticia(contenedor){
@@ -1486,12 +1487,20 @@ pintar();
     a.setAttribute('data-boton-principal','1');
     a.className='btn rosa';
     a.href='#';
-    a.textContent=principalEmitido()?'▶ Escuchar ahora':'▶ Escuchar en directo';
+    a.textContent=principalEmitido()?'▶ Escucha':'▶ Escucha en directo';
     a.style.cssText='display:inline-flex;margin-top:12px;align-items:center;justify-content:center';
     a.addEventListener('click',function(ev){
       ev.preventDefault();
       if(principalEmitido()){
-        if(typeof window.abrirIvoox==='function') window.abrirIvoox(IVOOX_PRINCIPAL);
+        var caja=contenedor.querySelector('[data-reproductor-principal="1"]');
+        if(!caja){
+          caja=document.createElement('div');
+          caja.setAttribute('data-reproductor-principal','1');
+          caja.style.cssText='margin-top:12px';
+          caja.innerHTML='<iframe src="https://www.ivoox.com/player_ej_185404460_6_1.html?c1=cb2650" width="100%" height="200" frameborder="0" allowfullscreen="" scrolling="no" loading="lazy"></iframe>';
+          contenedor.appendChild(caja);
+        }
+        caja.scrollIntoView({block:'nearest'});
         return;
       }
       if(typeof window.iniciarRadio==='function') window.iniciarRadio();
@@ -1499,11 +1508,11 @@ pintar();
     contenedor.appendChild(a);
   }
 
-  /* A las 20:30 del 28/11/2026 el botón ya existente cambia solo, sin recargar la página. */
+  /* A las 20:30 del 19/12/2026 el botón ya existente cambia solo, sin recargar la página. */
   function ajustarBotonNoticia(contenedor){
     var a=contenedor.querySelector('[data-boton-principal="1"]');
     if(!a) return;
-    var texto=principalEmitido()?'▶ Escuchar ahora':'▶ Escuchar en directo';
+    var texto=principalEmitido()?'▶ Escucha':'▶ Escucha en directo';
     if(a.textContent!==texto) a.textContent=texto;
   }
 
