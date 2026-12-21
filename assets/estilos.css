@@ -603,6 +603,17 @@
 #ivooxModal .ivoox-player{height:96px!important;min-height:96px!important;border-radius:8px}
 #ivooxModal .ivoox-player.reproductor-ivoox{height:210px!important;min-height:210px!important}
 #ivooxModal .ivoox-player.reproductor-spotify{height:210px!important;min-height:210px!important}
+/* YouTube de la canción de la semana: cuadro de videoclip 16:9.
+   Solo crece la ventana cuando lleva vídeo; Spotify e iVoox siguen
+   en su franja baja de siempre. El ancho también se limita por el
+   alto de la pantalla para que quepa en móvil apaisado. */
+#ivooxModal.cine-video .ivoox-caja.cine-flotante-caja{
+  width:min(640px,calc(100vw - 24px),calc((100dvh - 90px)*1.7778))!important;
+}
+#ivooxModal .ivoox-player.reproductor-youtube{
+  width:100%!important;height:auto!important;min-height:0!important;
+  aspect-ratio:16/9;background:#000;
+}
 @media(max-width:600px){
   #ivooxModal .ivoox-caja.cine-flotante-caja{
     left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
