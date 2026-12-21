@@ -1716,6 +1716,9 @@ function mostrarMensajeEnviado(){
     frame.title="Vídeo de YouTube · Inconformistas FM";
     frame.removeAttribute("loading");
     frame.setAttribute("allow","accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen");
+    /* YouTube exige saber qué sitio lo incrusta (si no, error 153):
+       se le manda solo el origen, sin la dirección completa. */
+    frame.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
     frame.src="https://www.youtube-nocookie.com/embed/"+id+"?rel=0";
     frame.style.width="100%";
     frame.style.height="auto";
