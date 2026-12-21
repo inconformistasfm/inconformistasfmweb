@@ -92,6 +92,7 @@ function csDatos(){
     .sort(function(a,b){return String(b.desde).localeCompare(String(a.desde));});
   return {hoy:hoy,lista:lista};
 }
+function csYoutubeId(c){var m=String(c&&c.youtube||"").match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);return m?m[1]:"";}
 function csSuena(c,hoy){var sab=csFecha(c.desde);sab.setDate(sab.getDate()+5);return sab>=hoy?"Suena el "+csLarga(sab)+" a las 19:30":"Sonó el "+csLarga(sab);}
 function cancionSemanaHTML(){
   var d=csDatos();
@@ -102,12 +103,12 @@ function cancionSemanaHTML(){
       '<img class="cm-poster" src="/img/cancion-semana-original.webp" alt="Nueva sección: La canción de la semana. Cada lunes, una canción. Cada sábado, suena en el programa." loading="eager" decoding="async">'+
       '</aside>';
   }
-  var c=d.lista[0],img=c.cartel||c.imagen,url=c.spotify||c.enlace;
+  var c=d.lista[0],img=c.cartel||c.imagen,url=c.spotify||c.enlace,yt=csYoutubeId(c),destino=yt?("https://www.youtube.com/watch?v="+yt):url;
   return '<aside class="cancion-mini cancion-mini-poster" aria-label="Canción de la semana">'+
-    (img?'<a class="cm-poster-link" href="'+csEsc(url||'#')+'" onclick="return abrirSpotify(this.href)" aria-label="Escucha '+csEsc(c.titulo)+' de '+csEsc(c.artista)+'"><img class="cm-poster" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+' — '+csEsc(c.artista)+'"></a>':'<div class="cm-disco" aria-hidden="true">♪</div>')+
+    (img?'<a class="cm-poster-link" href="'+csEsc(destino||'#')+'" onclick="'+(yt?("return abrirYoutube('"+yt+"')"):"return abrirSpotify(this.href)")+'" aria-label="'+(yt?"Ver el vídeo de ":"Escucha ")+csEsc(c.titulo)+' de '+csEsc(c.artista)+(yt?" y oírla entera":"")+'"><img class="cm-poster" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(c.titulo)+' — '+csEsc(c.artista)+'"></a>':'<div class="cm-disco" aria-hidden="true">♪</div>')+
     (!img?'<h2 id="titulo-cancion-semana" class="cm-titulo cm-cancion">'+csEsc(c.titulo)+'</h2>':'')+
     (!img&&c.artista?'<p class="cm-artista">'+csEsc(c.artista)+'</p>':'')+
-    (img&&url?'<p class="cm-instruccion">Pulsa en la imagen para escuchar</p>':'')+
+    (img&&(url||yt)?'<p class="cm-instruccion">'+(yt?"Pulsa en la imagen para ver el vídeo y oírla entera":"Pulsa en la imagen para escuchar")+'</p>':'')+
     '</aside>';
 }
 vistas["cancion-de-la-semana"]=function(){
@@ -118,15 +119,15 @@ vistas["cancion-de-la-semana"]=function(){
   if(actual&&String(actual.desde).slice(0,10)>csHoyMadrid()){
     actualHTML='<article class="cs-actual cs-por-desvelar"><h2>La canción de esta semana</h2><div class="cs-desvelar"><span aria-hidden="true">🎵</span><h3>El 14 de diciembre desvelamos la canción de la semana</h3><p>Muy pronto descubrirás qué canción hemos elegido. ¡Atento a Inconformistas FM!</p></div></article>';
   }else if(actual){
-    var img=actual.cartel||actual.imagen,url=actual.spotify||actual.enlace,f=csFecha(actual.desde);
-    actualHTML='<article class="cs-actual"><h2>La canción de esta semana</h2><p class="intro">Cada semana, una canción para escuchar y descubrir.</p>'+(img&&url?'<a class="cs-actual-cartel" href="'+csEsc(url)+'" onclick="return abrirSpotify(this.href)" aria-label="Escuchar '+csEsc(actual.titulo)+' de '+csEsc(actual.artista)+' en Spotify"><img src="'+csEsc(img)+'" alt="Cartel de '+csEsc(actual.titulo)+' — '+csEsc(actual.artista)+'"></a>':(img?'<img class="cs-actual-cartel-img" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(actual.titulo)+'">':''))+'<h3>'+csEsc(actual.titulo)+'</h3>'+(actual.artista?'<p class="cs-artista">'+csEsc(actual.artista)+'</p>':'')+'<p class="cs-pub">Publicada el '+csEsc(csLarga(f,true))+'</p>'+(url?'<a class="cs-btn" href="'+csEsc(url)+'" onclick="return abrirSpotify(this.href)">▶ Abrir Spotify</a>':'')+'</article>';
+    var img=actual.cartel||actual.imagen,url=actual.spotify||actual.enlace,yt=csYoutubeId(actual),destino=yt?("https://www.youtube.com/watch?v="+yt):url,f=csFecha(actual.desde);
+    actualHTML='<article class="cs-actual"><h2>La canción de esta semana</h2><p class="intro">Cada semana, una canción para escuchar y descubrir.</p>'+(img&&destino?'<a class="cs-actual-cartel" href="'+csEsc(destino)+'" onclick="'+(yt?("return abrirYoutube('"+yt+"')"):"return abrirSpotify(this.href)")+'" aria-label="'+(yt?"Ver el vídeo de ":"Escuchar ")+csEsc(actual.titulo)+' de '+csEsc(actual.artista)+(yt?" y oírla entera":" en Spotify")+'"><img src="'+csEsc(img)+'" alt="Cartel de '+csEsc(actual.titulo)+' — '+csEsc(actual.artista)+'"></a>':(img?'<img class="cs-actual-cartel-img" src="'+csEsc(img)+'" alt="Cartel de '+csEsc(actual.titulo)+'">':''))+'<h3>'+csEsc(actual.titulo)+'</h3>'+(actual.artista?'<p class="cs-artista">'+csEsc(actual.artista)+'</p>':'')+'<p class="cs-pub">Publicada el '+csEsc(csLarga(f,true))+'</p>'+(yt?'<p class="cs-pub">Pulsa el cartel para ver el vídeo y oírla entera</p>':'')+(url?'<a class="cs-btn" href="'+csEsc(url)+'" target="_blank" rel="noopener">▶ Escucharla en Spotify</a>':'')+'</article>';
   }else{
     actualHTML='<div class="nota"><p>La próxima canción de la semana estará disponible muy pronto.</p></div>';
   }
   if(anteriores.length){
     archivoHTML='<div class="cs-archivo-grid">'+anteriores.map(function(c){
-      var foto=c.cartel||c.imagen,enlace=c.spotify||c.enlace,fecha=csFecha(c.desde);
-      return '<article class="cs-archivo-card">'+(foto&&enlace?'<a class="cs-archivo-imagen" href="'+csEsc(enlace)+'" onclick="return abrirSpotify(this.href)" aria-label="Escuchar '+csEsc(c.titulo)+' de '+csEsc(c.artista)+'"><img src="'+csEsc(foto)+'" alt="Cartel de '+csEsc(c.titulo)+'" loading="lazy" decoding="async"></a>':(foto?'<img class="cs-archivo-imagen-sinlink" src="'+csEsc(foto)+'" alt="Cartel de '+csEsc(c.titulo)+'" loading="lazy" decoding="async">':'<div class="cs-sinfoto">♫</div>'))+'<h3>'+csEsc(c.titulo)+'</h3>'+(c.artista?'<p>'+csEsc(c.artista)+'</p>':'')+'<small>'+csEsc(csLarga(fecha,true))+'</small>'+(enlace?'<a class="cs-archivo-boton" href="'+csEsc(enlace)+'" onclick="return abrirSpotify(this.href)">▶ Spotify</a>':'')+'</article>';
+      var foto=c.cartel||c.imagen,enlace=c.spotify||c.enlace,yt=csYoutubeId(c),destino=yt?("https://www.youtube.com/watch?v="+yt):enlace,fecha=csFecha(c.desde);
+      return '<article class="cs-archivo-card">'+(foto&&destino?'<a class="cs-archivo-imagen" href="'+csEsc(destino)+'" onclick="'+(yt?("return abrirYoutube('"+yt+"')"):"return abrirSpotify(this.href)")+'" aria-label="'+(yt?"Ver el vídeo de ":"Escuchar ")+csEsc(c.titulo)+' de '+csEsc(c.artista)+(yt?" y oírla entera":"")+'"><img src="'+csEsc(foto)+'" alt="Cartel de '+csEsc(c.titulo)+'" loading="lazy" decoding="async"></a>':(foto?'<img class="cs-archivo-imagen-sinlink" src="'+csEsc(foto)+'" alt="Cartel de '+csEsc(c.titulo)+'" loading="lazy" decoding="async">':'<div class="cs-sinfoto">♫</div>'))+'<h3>'+csEsc(c.titulo)+'</h3>'+(c.artista?'<p>'+csEsc(c.artista)+'</p>':'')+'<small>'+csEsc(csLarga(fecha,true))+'</small>'+(enlace?'<a class="cs-archivo-boton" href="'+csEsc(enlace)+'" target="_blank" rel="noopener">▶ Escucharla en Spotify</a>':'')+'</article>';
     }).join("")+'</div>';
   }else{
     archivoHTML='<div class="nota"><p>Aún no hay canciones anteriores. Cada semana iremos incorporando aquí sus carteles para que puedas volver a escucharlas.</p></div>';
@@ -467,6 +468,14 @@ function cerrarSpotify(ev){
   if(modal){modal.classList.remove("abierto");modal.setAttribute("aria-hidden","true");}
   if(player) player.src="about:blank";
   document.body.style.overflow="";
+}
+/* YouTube de la canción de la semana: suena entera sin cuenta.
+   Reserva si el reproductor flotante no está disponible; más abajo se
+   sustituye por la ventana flotante, como Spotify e iVoox. */
+function abrirYoutube(id){
+  if(!id) return false;
+  window.open("https://www.youtube.com/watch?v="+id,"_blank","noopener");
+  return false;
 }
 
 var FOTOS_PROGRAMAS=null, FOTOS_PEDIDAS=false;
@@ -1686,6 +1695,7 @@ function mostrarMensajeEnviado(){
       frame.title="Reproductor Spotify · Inconformistas FM";
       frame.removeAttribute("loading");
       frame.src="https://open.spotify.com/embed/"+m[1]+"/"+m[2]+"?utm_source=generator";
+      frame.style.aspectRatio="";
       frame.style.height="210px";
       frame.style.width="100%";
       modal.classList.add("abierto","cine-flotante");
@@ -1694,6 +1704,26 @@ function mostrarMensajeEnviado(){
       return false;
     }
     return typeof abrirSpotifyAnterior==="function"?abrirSpotifyAnterior(url):false;
+  };
+
+  /* YouTube también se abre en el mismo reproductor flotante, con el
+     dominio sin cookies de seguimiento hasta pulsar play y los vídeos
+     sugeridos al terminar limitados en lo posible (rel=0). */
+  window.abrirYoutube=function(id){
+    if(!id) return false;
+    frame.classList.remove("reproductor-ivoox","reproductor-spotify");
+    frame.classList.add("reproductor-youtube");
+    frame.title="Vídeo de YouTube · Inconformistas FM";
+    frame.removeAttribute("loading");
+    frame.setAttribute("allow","accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen");
+    frame.src="https://www.youtube-nocookie.com/embed/"+id+"?rel=0";
+    frame.style.width="100%";
+    frame.style.height="auto";
+    frame.style.aspectRatio="16/9";
+    modal.classList.add("abierto","cine-flotante");
+    modal.setAttribute("aria-hidden","false");
+    document.body.style.overflow="";
+    return false;
   };
 
   var moviendo=false, inicioX=0, inicioY=0, cajaX=0, cajaY=0;
