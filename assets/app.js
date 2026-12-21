@@ -1647,10 +1647,12 @@ function mostrarMensajeEnviado(){
   window.abrirIvoox=function(url){
     if(!url) return false;
     if(/archive\.org\/embed\//i.test(url)){
-      frame.classList.remove("reproductor-ivoox","reproductor-spotify");
+      frame.classList.remove("reproductor-ivoox","reproductor-spotify","reproductor-youtube");
+      modal.classList.remove("cine-video");
       frame.title="Reproductor de audio de Inconformistas FM";
       frame.removeAttribute("loading");
       frame.src=url;
+      frame.style.aspectRatio="";
       frame.style.height="96px";
       frame.style.width="100%";
       modal.classList.add("abierto","cine-flotante");
@@ -1662,7 +1664,9 @@ function mostrarMensajeEnviado(){
        compatibles con abrirIvoox) utilizan la misma ventana flotante. */
     var esIvoox=/player_ej_|(?:rf_|rf\/)/i.test(url);
     frame.classList.toggle("reproductor-ivoox",esIvoox);
-    frame.classList.remove("reproductor-spotify");
+    frame.classList.remove("reproductor-spotify","reproductor-youtube");
+    modal.classList.remove("cine-video");
+    frame.style.aspectRatio="";
     if(esIvoox) frame.style.height="210px";
     var resultado=typeof abrirAnterior==="function"?abrirAnterior(url):false;
     if(modal.classList.contains("abierto")){
@@ -1677,8 +1681,9 @@ function mostrarMensajeEnviado(){
   /* El fondo no cierra el reproductor: solo la X lo hace. */
   window.cerrarIvoox=function(ev){
     if(ev) return;
-    modal.classList.remove("abierto");
+    modal.classList.remove("abierto","cine-video");
     modal.setAttribute("aria-hidden","true");
+    frame.classList.remove("reproductor-youtube");
     frame.src="about:blank";
     document.body.style.overflow="";
   };
@@ -1690,7 +1695,8 @@ function mostrarMensajeEnviado(){
     var limpio=url.split(/[?#]/)[0].replace(/\/$/,"");
     var m=limpio.match(/open\.spotify\.com\/(episode|track|album|playlist|show|artist)\/([A-Za-z0-9]+)/i);
     if(m){
-      frame.classList.remove("reproductor-ivoox");
+      frame.classList.remove("reproductor-ivoox","reproductor-youtube");
+      modal.classList.remove("cine-video");
       frame.classList.add("reproductor-spotify");
       frame.title="Reproductor Spotify · Inconformistas FM";
       frame.removeAttribute("loading");
@@ -1723,8 +1729,16 @@ function mostrarMensajeEnviado(){
     frame.style.width="100%";
     frame.style.height="auto";
     frame.style.aspectRatio="16/9";
-    modal.classList.add("abierto","cine-flotante");
+    /* Cuadro de videoclip: la ventana crece solo para el vídeo. */
+    modal.classList.add("abierto","cine-flotante","cine-video");
     modal.setAttribute("aria-hidden","false");
+    /* Si la ventana estaba arrastrada a un rincón, que el cuadro
+       grande no se salga de la pantalla. */
+    if(caja.style.left){
+      var r=caja.getBoundingClientRect();
+      caja.style.left=Math.min(Math.max(8,r.left),Math.max(8,window.innerWidth-r.width-8))+"px";
+      caja.style.top=Math.min(Math.max(8,r.top),Math.max(8,window.innerHeight-r.height-8))+"px";
+    }
     document.body.style.overflow="";
     return false;
   };
