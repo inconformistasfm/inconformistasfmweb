@@ -1291,3 +1291,31 @@ ul.progs#lista li.pc:nth-child(3n){border-top-color:var(--mx-verde)}
   .v3-caras p{max-width:none}
   .rp-persona img{width:76px;height:76px}
 }
+
+/* v3 corrección tras capturas reales (2026-12-22): en anchos intermedios
+   (1024-1330, Chromebook incluido) la cabecera desbordaba y el botón
+   «En directo» se cortaba por la derecha. Se compacta solo ahí;
+   móvil y escritorio grande quedan como estaban. */
+@media (max-width:1420px){
+  .topin{padding:8px 12px;gap:8px}
+  .logo img{height:56px}
+  nav.menu{gap:2px}
+  nav.menu a{font-size:13.5px;padding:8px 9px}
+  .rp-directo{padding:12px 16px;font-size:14px;margin-left:4px}
+}
+@media (max-width:1180px){
+  .logo img{height:48px;padding:4px 9px}
+  nav.menu a{font-size:12.5px;padding:7px 7px}
+  .rp-directo{padding:10px 13px;font-size:13px}
+}
+@media (max-width:1020px){
+  .logo img{height:44px}
+  nav.menu a{font-size:12px;padding:6px 6px}
+  .rp-directo-txt{display:none}
+  .rp-directo{padding:10px 12px}
+}
+@media (max-width:920px){
+  .logo img{height:40px;padding:3px 7px}
+  nav.menu a{font-size:11.5px;padding:6px 5px}
+  .topin{gap:6px;padding:8px 10px}
+}
