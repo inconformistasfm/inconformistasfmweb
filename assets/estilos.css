@@ -844,49 +844,61 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
 }
 
 /* ---------- botón «En directo» en el menú (prueba 2026-12-22) ----------
-   Sustituye visualmente al enlace «Radio online» del menú, con el aspecto
-   del botón de la v3. El destino sigue siendo /radio/, como hasta ahora. */
+   Sustituye visualmente al enlace «Radio online» del menú, con el lenguaje
+   de los botones de la propia web (.btn.rosa, «Escucha», «Menú»): frambuesa
+   sólido, borde tinta de 3px y sombra dura desplazada, con el play en
+   turquesa como los botones de programa y el ecualizador en sol.
+   El destino sigue siendo /radio/, como hasta ahora. */
 nav.menu a.btn-directo-menu,
 a.btn-directo-cabecera{
   display:inline-flex;align-items:center;gap:8px;
-  background:linear-gradient(90deg,#ff5a3c,#f0435f 55%,#e83e6b);
-  color:#fff!important;font-weight:800;font-size:15px;line-height:1;
-  padding:11px 18px;border-radius:99px;border:0;
-  box-shadow:0 8px 20px rgba(240,67,95,.38);
+  background:var(--frambuesa);
+  color:#fff!important;font-family:"Karla",system-ui,sans-serif;
+  font-weight:700;font-size:15px;line-height:1;
+  padding:9px 16px;border-radius:99px;border:3px solid var(--tinta);
+  box-shadow:3px 3px 0 var(--tinta);
   text-decoration:none;white-space:nowrap;flex:0 0 auto;
+  transform:rotate(-1deg);
+  transition:transform .12s,box-shadow .12s,background .12s;
 }
 nav.menu a.btn-directo-menu:hover,
 a.btn-directo-cabecera:hover{
-  background:linear-gradient(90deg,#ff6a4c,#f65372 55%,#ef4a78);
-  color:#fff!important;transform:translateY(-1px);
+  background:var(--frambuesa);color:#fff!important;
+  transform:rotate(0deg) translate(2px,2px);box-shadow:1px 1px 0 var(--tinta);
 }
+/* En la propia página de radio se invierte a sol, como el hover del menú. */
 nav.menu a.btn-directo-menu.on,
-a.btn-directo-cabecera.on{box-shadow:0 0 0 3px var(--tinta),0 8px 20px rgba(240,67,95,.38)}
+a.btn-directo-cabecera.on{background:var(--sol);color:var(--tinta)!important}
 .btn-directo-menu .eq,.btn-directo-cabecera .eq{
   display:inline-flex;align-items:flex-end;gap:2px;height:14px}
 .btn-directo-menu .eq i,.btn-directo-cabecera .eq i{
-  display:block;width:3px;border-radius:2px;background:#fff;
+  display:block;width:3px;border-radius:2px;background:var(--sol);
   animation:directo-eq 1s ease-in-out infinite}
+.btn-directo-menu.on .eq i,.btn-directo-cabecera.on .eq i{background:var(--frambuesa)}
 .btn-directo-menu .eq i:nth-child(1),.btn-directo-cabecera .eq i:nth-child(1){height:7px}
 .btn-directo-menu .eq i:nth-child(2),.btn-directo-cabecera .eq i:nth-child(2){height:13px;animation-delay:.18s}
 .btn-directo-menu .eq i:nth-child(3),.btn-directo-cabecera .eq i:nth-child(3){height:9px;animation-delay:.36s}
 @keyframes directo-eq{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
-.btn-directo-menu .play,.btn-directo-cabecera .play{font-size:11px;line-height:1}
+.btn-directo-menu .play,.btn-directo-cabecera .play{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--turquesa);color:#fff;border:2px solid var(--tinta);
+  border-radius:99px;font-size:9px;line-height:1;padding:4px 7px 4px 8px}
 @media (prefers-reduced-motion:reduce){
   .btn-directo-menu .eq i,.btn-directo-cabecera .eq i{animation:none}
+  nav.menu a.btn-directo-menu,a.btn-directo-cabecera{transform:none;transition:none}
 }
 /* En escritorio el botón vive dentro del menú; el clon de cabecera se oculta. */
 a.btn-directo-cabecera{display:none}
 @media (max-width:860px){
   /* En móvil el menú está tras «Menú»: el botón queda visible en la cabecera,
      junto al botón de menú, y se oculta el duplicado dentro del menú abierto. */
-  a.btn-directo-cabecera{display:inline-flex;margin-left:auto;min-height:44px;padding:11px 15px;font-size:14px}
+  a.btn-directo-cabecera{display:inline-flex;margin-left:auto;min-height:44px;padding:9px 14px;font-size:14px}
   .burger{margin-left:0}
   nav.menu a.btn-directo-menu{display:none}
-  .logo{max-width:calc(100% - 215px)}
+  .logo{max-width:calc(100% - 225px)}
 }
 @media (max-width:420px){
-  a.btn-directo-cabecera{padding:10px 12px;font-size:13px;gap:6px}
+  a.btn-directo-cabecera{padding:8px 11px;font-size:13px;gap:6px}
   .burger{padding:8px 11px;font-size:14px}
-  .logo{max-width:calc(100% - 198px)}
+  .logo{max-width:calc(100% - 208px)}
 }
