@@ -2007,3 +2007,75 @@ function mostrarMensajeEnviado(){
   window.addEventListener("hashchange",function(){setTimeout(aplicar,60);});
   setInterval(aplicar,1200);
 })();
+
+
+
+/* ============================================================
+   PRUEBA V3 HÍBRIDA (2026-12-22, solo rama de prueba)
+   Titular con voz propia, caras reales arriba y dial claro.
+   Idempotente; no toca datos, fechas ni reproductores.
+   ============================================================ */
+(function(){
+  "use strict";
+  function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
+  function titular(){
+    var h1=document.querySelector(".hero-copy h1");
+    if(!h1||h1.dataset.v3)return;
+    var sub=h1.querySelector(".sub");
+    h1.dataset.v3="1";
+    h1.innerHTML='Entrevistas con música, cultura y <span class="v3-acento">mala leche buena</span>.';
+    if(sub){
+      sub.textContent="Con Juanma Hontoria y Aurora Sánchez, sin carnet y con mucha curiosidad. Sábados a las 19:30 en Radio Villalba, 107.4 FM. Desde 2010.";
+      h1.appendChild(sub);
+    }
+    var marca=document.querySelector(".hero-copy .marca-nombre");
+    if(marca)marca.textContent="Inconformistas FM · Collado Villalba";
+    var hola=document.querySelector(".hero .hola");
+    if(hola)hola.textContent="🎙️ Sábados 19:30 · Radio Villalba 107.4 FM";
+  }
+  function caras(){
+    var copy=document.querySelector(".hero-copy");
+    if(!copy||copy.querySelector(".v3-caras"))return;
+    var datos=copy.querySelector(".rp-hero-datos");
+    var bloque=el('<div class="v3-caras">'+
+      '<div class="v3-caras-fotos">'+
+      '<img src="/foto2.jpg" alt="Juanma Hontoria" width="78" height="78">'+
+      '<img src="/aurora.jpg" alt="Aurora Sánchez" width="78" height="78">'+
+      '<img src="/img/gavarnie.jpg" alt="Gavarnie, invitada del programa 285" width="78" height="78" loading="lazy">'+
+      '<img src="/img/villalon.jpg" alt="María Villalón, madrina de honor" width="78" height="78" loading="lazy">'+
+      '</div>'+
+      '<p>Juanma, Aurora y la gente que se sienta al otro lado del micro.'+
+      '<small>286 programas de entrevistas, música, cine y poesía.</small></p></div>');
+    if(datos&&datos.parentNode===copy)copy.insertBefore(bloque,datos);
+    else copy.appendChild(bloque);
+  }
+  function dialClaro(){
+    var radio=document.querySelector(".hero-aside .radio");
+    if(!radio||radio.dataset.v3)return;
+    radio.dataset.v3="1";
+    var top=radio.querySelector(".radiotop");
+    if(top){
+      var b=top.querySelector("b"); if(b)b.textContent="Radio Villalba · 107.4 FM";
+      var s=top.querySelector("span:not(.luz)");
+      if(s)s.textContent="Aquí suena Inconformistas FM";
+    }
+    var freq=radio.querySelector("#freq");
+    if(freq)freq.innerHTML='107.4<small>FM</small>';
+    var estado=radio.querySelector("#estado");
+    if(estado){estado.textContent="Dale al botón rosa y escúchanos en directo.";estado.classList.add("sintonizado");}
+    var aguja=radio.querySelector("#aguja");
+    if(aguja)aguja.style.left="97%";
+    var dial=radio.querySelector("#dial");
+    if(dial)dial.value="1074";
+    var nota=radio.querySelector(".pistanota");
+    if(nota)nota.textContent="El dial es un juego: arrástralo hasta el 107.4 y también suena.";
+    var luz=radio.querySelector("#luz");
+    if(luz)luz.classList.add("on");
+  }
+  function aplicar(){try{titular();caras();dialClaro();}catch(e){}}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",aplicar);
+  else aplicar();
+  window.addEventListener("load",aplicar);
+  window.addEventListener("hashchange",function(){setTimeout(aplicar,60);});
+  setInterval(aplicar,1200);
+})();

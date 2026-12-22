@@ -1164,3 +1164,130 @@ nav.menu{margin-left:auto}
 .cs-actual-cartel{display:inline-block;max-width:min(420px,100%)}
 .cs-actual-cartel img{width:100%;height:auto;display:block}
 .cs-archivo-card{padding:18px;text-align:center}
+
+
+
+/* ============================================================
+   PRUEBA V3 HÍBRIDA (2026-12-22, solo rama de prueba)
+   Moderna como la v2, pero cálida y con alma Inconformistas:
+   fondo ciruela cálido, logo protagonista, fotos reales arriba,
+   titular con voz propia y dial que no confunde.
+   Solo presentación: datos, URLs y reproductores intactos.
+   main no se toca nunca; aprobar la prueba no es publicarla.
+   ============================================================ */
+:root{
+  --mx-bg:#1a0f1e; --mx-bg2:#241228; --mx-card:rgba(255,214,170,.07);
+  --mx-card2:rgba(255,214,170,.13); --mx-borde:rgba(255,196,61,.22);
+  --mx-txt:#fff8ec; --mx-suave:#e3cdb8;
+}
+body{
+  background:
+    radial-gradient(62rem 36rem at 6% -8%,rgba(255,166,0,.34),transparent 62%),
+    radial-gradient(54rem 32rem at 98% 2%,rgba(46,224,111,.26),transparent 62%),
+    radial-gradient(58rem 38rem at 50% 42%,rgba(255,59,48,.24),transparent 64%),
+    radial-gradient(40rem 26rem at 12% 78%,rgba(240,67,95,.18),transparent 62%),
+    linear-gradient(180deg,var(--mx-bg2),var(--mx-bg) 48%);
+  background-attachment:fixed;
+}
+h1,h2{font-family:"Fraunces","Karla",Georgia,serif;font-weight:900;letter-spacing:-.015em}
+h2{line-height:1.02}
+p{color:var(--mx-suave)}
+
+/* cabecera: logo protagonista, sin ahogarse en pastilla pequeña */
+header.top{background:rgba(36,18,40,.82);border-color:rgba(255,196,61,.35);
+  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.04) inset}
+.topin{min-height:86px;padding:10px 16px}
+.logo img{height:66px;width:auto;padding:5px 12px;border-radius:18px;
+  background:linear-gradient(120deg,#fff8ec,#ffe9c4);
+  box-shadow:0 10px 26px rgba(255,166,0,.35);border:2px solid rgba(255,196,61,.55)}
+nav.menu a{font-size:15px}
+.rp-directo{padding:15px 22px;font-size:15.5px}
+
+/* hero equilibrado, sin hueco vacío */
+.hero{padding-top:44px}
+.hero-top{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:30px;align-items:center}
+.hero-copy h1{font-size:clamp(46px,5.6vw,82px);line-height:1.0;max-width:11.5ch}
+.hero-copy h1 .v3-acento{
+  background:linear-gradient(92deg,var(--mx-amarillo),var(--mx-rosa) 55%,var(--mx-verde));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-copy h1 .sub{max-width:38ch;margin-top:20px}
+.hola{background:var(--mx-amarillo);color:#2a1602;border:0;font-weight:800;
+  transform:rotate(-1.2deg);box-shadow:0 10px 24px rgba(255,166,0,.35)}
+.marca-nombre{font-size:17px;padding:9px 22px;transform:rotate(-.6deg)}
+.cancion-mini,.hero-aside .radio{
+  background:linear-gradient(165deg,rgba(255,214,170,.16),rgba(255,214,170,.05));
+  border-color:rgba(255,196,61,.32)}
+.cancion-mini{transform:rotate(-.7deg)}
+.hero-aside .radio{transform:rotate(.6deg)}
+@media (prefers-reduced-motion:reduce){.cancion-mini,.hero-aside .radio,.hola,.marca-nombre{transform:none}}
+
+/* caras reales arriba: Juanma, Aurora e invitadas, foto tal cual */
+.v3-caras{display:flex;align-items:center;gap:16px;margin-top:30px;flex-wrap:wrap}
+.v3-caras-fotos{display:flex;align-items:center}
+.v3-caras-fotos img{width:78px;height:78px;object-fit:cover;border-radius:24px;
+  border:3px solid #fff8ec;box-shadow:0 14px 30px rgba(0,0,0,.45);background:#3a1f3f}
+.v3-caras-fotos img:nth-child(1){transform:rotate(-4deg)}
+.v3-caras-fotos img:nth-child(2){transform:rotate(3deg);margin-left:-16px}
+.v3-caras-fotos img:nth-child(3){transform:rotate(-2deg);margin-left:-16px}
+.v3-caras-fotos img:nth-child(4){transform:rotate(4deg);margin-left:-16px}
+.v3-caras p{margin:0;font-weight:700;color:var(--mx-txt);max-width:30ch;line-height:1.4}
+.v3-caras p small{display:block;color:var(--mx-suave);font-weight:600}
+
+/* dial claro: esto es 107.4 y el directo suena con el botón */
+.radiotop b{font-size:19px}
+.radiotop span{color:#ffd97a;font-weight:700}
+.freq{color:var(--mx-amarillo)}
+.estado{font-weight:700;color:#ffe9b8}
+.pistanota{font-weight:600}
+
+/* tarjetas con color, no plantilla fría */
+.anuncio-especial{
+  background:linear-gradient(150deg,rgba(255,166,0,.16),rgba(240,67,95,.14) 55%,rgba(46,224,111,.12))!important;
+  border-color:rgba(255,196,61,.4)!important}
+.cifras div,.cifras .cifra-enlace{border-top:5px solid var(--mx-amarillo)}
+.cifras div:nth-child(2),.cifras .cifra-enlace{border-top-color:var(--mx-rosa)}
+.cifras div:nth-child(3){border-top-color:var(--mx-verde)}
+.rp-escuchanos a:nth-child(1){background:linear-gradient(140deg,rgba(255,59,48,.5),rgba(240,67,95,.35))}
+.rp-escuchanos a:nth-child(2){background:linear-gradient(140deg,rgba(255,166,0,.45),rgba(255,196,61,.3));color:#2a1602}
+.rp-escuchanos a:nth-child(3){background:linear-gradient(140deg,rgba(46,224,111,.45),rgba(18,179,166,.32));color:#06231f}
+.rp-escuchanos a:nth-child(4){background:linear-gradient(140deg,rgba(255,59,48,.42),rgba(255,166,0,.32))}
+.rp-escuchanos a:nth-child(5){background:linear-gradient(140deg,rgba(240,67,95,.48),rgba(255,196,61,.3))}
+.rp-puerta:nth-child(1){background:linear-gradient(155deg,rgba(255,166,0,.30),rgba(255,214,170,.06))}
+.rp-puerta:nth-child(2){background:linear-gradient(155deg,rgba(46,224,111,.28),rgba(255,214,170,.06))}
+.rp-puerta:nth-child(3){background:linear-gradient(155deg,rgba(240,67,95,.30),rgba(255,214,170,.06))}
+.rp-puerta:nth-child(4){background:linear-gradient(155deg,rgba(18,179,166,.30),rgba(255,214,170,.06))}
+.rp-puerta p{color:#f0ddc8}
+.rp-franja{background:linear-gradient(120deg,rgba(255,166,0,.34),rgba(240,67,95,.32) 52%,rgba(46,224,111,.30));
+  border-color:rgba(255,196,61,.4)}
+.rp-persona{background:rgba(26,15,30,.62);border-color:rgba(255,248,236,.35)}
+.rp-persona img{width:88px;height:88px;border-radius:26px;border:3px solid #fff8ec}
+.rp-persona small{color:#ffe9b8}
+ul.progs#lista li.pc{border-top:5px solid var(--mx-amarillo)}
+ul.progs#lista li.pc:nth-child(3n+2){border-top-color:var(--mx-rosa)}
+ul.progs#lista li.pc:nth-child(3n){border-top-color:var(--mx-verde)}
+.cs-actual{background:linear-gradient(160deg,rgba(255,166,0,.18),rgba(240,67,95,.14) 55%,rgba(46,224,111,.14));
+  border-color:rgba(255,196,61,.4)}
+.ficha{border-color:rgba(255,196,61,.3)}
+.rp-pie img{width:240px;padding:6px 12px;border:2px solid rgba(255,196,61,.5);
+  background:linear-gradient(120deg,#fff8ec,#ffe9c4)}
+.mx-player-logo{width:56px;height:56px;border-radius:16px;padding:4px;
+  background:linear-gradient(120deg,#fff8ec,#ffe9c4);border:2px solid rgba(255,196,61,.55)}
+#radioPersistente{background:rgba(36,18,40,.92);border-color:rgba(255,196,61,.4)}
+.mx-bottomnav{background:rgba(36,18,40,.94)!important;border-color:rgba(255,196,61,.35)!important}
+
+@media (max-width:1080px){
+  .hero-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .logo img{height:56px}
+}
+@media (max-width:860px){
+  .topin{min-height:72px}
+  .logo img{height:54px;padding:4px 9px;border-radius:15px}
+  .rp-directo{padding:12px 16px}
+  .hero{padding-top:28px}
+  .hero-top{grid-template-columns:1fr;gap:24px}
+  .hero-copy h1{font-size:clamp(42px,12.5vw,60px);max-width:none}
+  .cancion-mini,.hero-aside .radio{transform:none}
+  .v3-caras-fotos img{width:64px;height:64px;border-radius:20px}
+  .v3-caras p{max-width:none}
+  .rp-persona img{width:76px;height:76px}
+}
