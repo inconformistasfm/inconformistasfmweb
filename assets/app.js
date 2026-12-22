@@ -1806,3 +1806,32 @@ function mostrarMensajeEnviado(){
   window.addEventListener("hashchange",function(){setTimeout(gestionarLazo25N,100);});
   window.setInterval(gestionarLazo25N,1000);
 })();
+
+/* ---------- botón «En directo» en el menú (prueba 2026-12-22) ----------
+   El enlace «Radio online» del menú pasa a verse como el botón de la v3,
+   pero conserva exactamente su destino actual: /radio/. */
+(function(){
+  var enlace=document.querySelector('nav.menu a[href="/radio/"]');
+  if(!enlace) return;
+  var interior='<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>'+
+    '<span>En directo</span><span class="play" aria-hidden="true">&#9654;</span>';
+  enlace.classList.add("btn-directo-menu");
+  enlace.innerHTML=interior;
+  enlace.setAttribute("aria-label","En directo: Radio online");
+  /* Clon visible en la cabecera en móvil, donde el menú está plegado. */
+  var cabecera=document.querySelector(".topin");
+  var burger=document.getElementById("burger");
+  if(cabecera&&burger&&!cabecera.querySelector(".btn-directo-cabecera")){
+    var clon=document.createElement("a");
+    clon.className="btn-directo-cabecera";
+    clon.href="/radio/";
+    clon.innerHTML=interior;
+    clon.setAttribute("aria-label","En directo: Radio online");
+    cabecera.insertBefore(clon,burger);
+    var sincronizar=function(){clon.classList.toggle("on",enlace.classList.contains("on"));};
+    sincronizar();
+    if(window.MutationObserver){
+      new MutationObserver(sincronizar).observe(enlace,{attributes:true,attributeFilter:["class"]});
+    }
+  }
+})();
