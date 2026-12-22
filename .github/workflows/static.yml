@@ -10,11 +10,11 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-  # Re-deploy after the photo updater or the sitemap updater finish
-  workflow_run:
-    workflows: ["Actualizar fotos", "Actualizar sitemap"]
-    types: [completed]
-    branches: ["main"]
+  # Sin workflow_run: cuando "Actualizar fotos" guarda cambios en main,
+  # ese push ya dispara este despliegue. Escuchar también el fin de aquel
+  # workflow causaba dos despliegues a la vez (y el error de paquetes
+  # duplicados de diciembre). El workflow del sitemap nunca escribe en
+  # main, así que tampoco necesita disparar despliegues.
 
 permissions:
   contents: read
@@ -27,8 +27,6 @@ concurrency:
 
 jobs:
   deploy:
-    # Only deploy for workflow_run events when the photo updater succeeded
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

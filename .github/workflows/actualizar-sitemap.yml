@@ -78,10 +78,29 @@ jobs:
           existente=$(gh pr list --base main --head auto/sitemap-programas --state open --json number,url --jq '.[0] // empty')
           if [ -n "$existente" ]; then
             echo "Ya existe un pull request abierto para auto/sitemap-programas: $existente"
-          else
-            gh pr create --base main --head auto/sitemap-programas \
+          elif ! salida=$(gh pr create --base main --head auto/sitemap-programas \
               --title "Actualizar fichas de programa y sitemap" \
-              --body "Generado automáticamente al alcanzar un programa su fecha de publicación. Revisar y fusionar manualmente; esta automatización nunca escribe en main."
+              --body "Generado automáticamente al alcanzar un programa su fecha de publicación. Revisar y fusionar manualmente; esta automatización nunca escribe en main." 2>&1); then
+            echo "$salida"
+            # El ajuste del repositorio puede no permitir a Actions crear
+            # pull requests. Eso no es un fallo de la generación: la rama
+            # ya está subida y se deja el enlace para abrirlo a mano.
+            # Cualquier otro error sí tumba la ejecución.
+            if echo "$salida" | grep -qiE "not permitted|permission|resource not accessible"; then
+              echo "::warning::GitHub no permite a Actions crear el pull request. La rama auto/sitemap-programas está subida; ábrelo a mano desde el resumen de esta ejecución."
+              {
+                echo "### Sitemap y fichas actualizados en una rama"
+                echo ""
+                echo "GitHub no permite a Actions crear el pull request automáticamente."
+                echo "Revisa y abre la propuesta a mano: https://github.com/${{ github.repository }}/compare/main...auto/sitemap-programas?expand=1"
+                echo ""
+                echo "Esta automatización nunca escribe en main."
+              } >> "$GITHUB_STEP_SUMMARY"
+            else
+              exit 1
+            fi
+          else
+            echo "$salida"
           fi
   validar:
     # Ejecución manual: valida la rama seleccionada sin modificar ninguna rama.

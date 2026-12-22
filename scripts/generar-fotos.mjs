@@ -2,6 +2,7 @@
 // Se ejecuta solo con GitHub Actions cuando subes fotos a "galeria/" o "fotos-programas/".
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import sharp from 'sharp';
 
 const EXT = /\.(jpe?g|png|webp|gif|avif)$/i;
@@ -34,9 +35,24 @@ if (fs.existsSync('fotos-programas')) {
 const todas = [...manifiesto.galeria, ...Object.values(manifiesto.programas).flat()];
 const esperadas = new Set();
 
+// Huellas de los originales ya optimizados: si una foto se sustituye por otra
+// con el mismo nombre, su huella cambia y la versión WebP se regenera.
+// Los originales nunca se tocan. El archivo de huellas vive en optimizadas/
+// y se guarda en el repositorio junto a las versiones ligeras.
+const FICHERO_HUELLAS = `${OPT}/huellas.json`;
+let huellas = {};
+try { huellas = JSON.parse(fs.readFileSync(FICHERO_HUELLAS, 'utf8')); } catch (e) { /* primera vez */ }
+const huellasNuevas = {};
+esperadas.add(FICHERO_HUELLAS);
+
+const huellaDe = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+
 async function crear(origen, destino, ancho, calidad) {
   esperadas.add(destino);
-  if (fs.existsSync(destino)) return;
+  const huella = huellaDe(origen);
+  huellasNuevas[destino] = huella;
+  const existia = fs.existsSync(destino);
+  if (existia && huellas[destino] === huella) return; // ya está al día
   fs.mkdirSync(path.dirname(destino), { recursive: true });
   try {
     await sharp(origen, { failOn: 'none' })
@@ -44,7 +60,7 @@ async function crear(origen, destino, ancho, calidad) {
       .resize({ width: ancho, withoutEnlargement: true })
       .webp({ quality: calidad })
       .toFile(destino);
-    console.log('creada', destino);
+    console.log(existia ? 'regenerada' : 'creada', destino);
   } catch (e) {
     console.warn('No se pudo optimizar', origen, e.message);
   }
@@ -66,5 +82,7 @@ for (const f of todas) {
   }
 })(OPT);
 
+fs.mkdirSync(OPT, { recursive: true });
+fs.writeFileSync(FICHERO_HUELLAS, JSON.stringify(huellasNuevas, null, 1) + '\n');
 fs.writeFileSync('fotos.json', JSON.stringify(manifiesto, null, 1) + '\n');
 console.log(`fotos.json: ${manifiesto.galeria.length} en galeria, ${Object.keys(manifiesto.programas).length} programas con fotos`);

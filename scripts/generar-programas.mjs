@@ -15,6 +15,11 @@ const IVOOX = 'https://www.ivoox.com/podcast-inconformistas-fm_sq_f166496_1.html
 const IMG_DEFECTO = WEB + '/img/compartir.jpg';
 const MAX_OG = 600 * 1024; // las fotos más pesadas no se usan como imagen al compartir
 const SECCIONES = ['', 'programas/', 'noticias/', 'equipo/', 'galeria/', 'cancion-de-la-semana/', 'radio/', 'contacto/', 'madrinas/'];
+// Fichas especiales hechas a mano: el generador NO las sobrescribe ni las borra nunca.
+// Para proteger otra ficha en el futuro, añade su número a esta lista.
+// Si una ficha protegida lleva "noindex" en su HTML, tampoco entra en el sitemap
+// hasta que se le quite el noindex a mano en su propio archivo.
+const FICHAS_PROTEGIDAS = new Set([286]);
 const ponerHoy = process.argv.includes('--hoy');
 const ahora = new Date();
 
@@ -91,9 +96,11 @@ function pagina(p, anterior, siguiente) {
   b.push(`<button type="button" class="btn blanco" data-t="${esc('Programa ' + n + ': ' + titulo)}" data-u="${esc(url)}" onclick="return compartirPrograma(this)">↗ Compartir</button>`);
 
   const fecha = (desde && !isNaN(desde)) ? ` Publicado el ${fechaLarga(desde)}.` : '';
+  // No enlazar a programas que aún no han llegado a su fecha de publicación.
+  const esPendiente = q => { const d = q && q.desde ? new Date(q.desde) : null; return !!(d && !isNaN(d) && d > ahora); };
   const nav = [];
-  if (anterior) nav.push(`<a href="/programa/${anterior.n}/">← Programa ${anterior.n}</a>`);
-  if (siguiente) nav.push(`<a href="/programa/${siguiente.n}/">Programa ${siguiente.n} →</a>`);
+  if (anterior && !esPendiente(anterior)) nav.push(`<a href="/programa/${anterior.n}/">← Programa ${anterior.n}</a>`);
+  if (siguiente && !esPendiente(siguiente)) nav.push(`<a href="/programa/${siguiente.n}/">Programa ${siguiente.n} →</a>`);
 
   const main = `<main id="main"><section class="seccion"><div class="wrap ficha">
 <p class="ficha-migas"><a href="/programas/">← Todos los programas</a></p>
@@ -148,15 +155,25 @@ ${cabezaFinal}
 // ---- escribir páginas
 const hechas = new Set();
 const indexables = [];
-let nuevas = 0, cambiadas = 0;
+let nuevas = 0, cambiadas = 0, protegidas = 0;
 lista.forEach((p, i) => {
   const siguiente = lista[i - 1] || null; // la lista va de mayor a menor
   const anterior = lista[i + 1] || null;
   const r = pagina(p, anterior, siguiente);
   const dir = `programa/${p.n}`;
-  fs.mkdirSync(dir, { recursive: true });
   const f = `${dir}/index.html`;
   const previo = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null;
+  if (FICHAS_PROTEGIDAS.has(p.n) && previo !== null) {
+    // Ficha especial: se respeta tal cual está, sin sobrescribirla.
+    protegidas++;
+    hechas.add(String(p.n));
+    // Solo entra en el sitemap si su propio HTML no dice noindex.
+    if (r.indexable && !/name="robots"[^>]*noindex|noindex[^>]*name="robots"/i.test(previo)) {
+      indexables.push({ n: p.n, desde: r.desde });
+    }
+    return;
+  }
+  fs.mkdirSync(dir, { recursive: true });
   if (previo !== r.html) { fs.writeFileSync(f, r.html); previo === null ? nuevas++ : cambiadas++; }
   hechas.add(String(p.n));
   if (r.indexable) indexables.push({ n: p.n, desde: r.desde });
@@ -166,7 +183,7 @@ lista.forEach((p, i) => {
 let borradas = 0;
 if (fs.existsSync('programa')) {
   for (const d of fs.readdirSync('programa')) {
-    if (/^\d+$/.test(d) && !hechas.has(d)) { fs.rmSync(`programa/${d}`, { recursive: true, force: true }); borradas++; }
+    if (/^\d+$/.test(d) && !hechas.has(d) && !FICHAS_PROTEGIDAS.has(Number(d))) { fs.rmSync(`programa/${d}`, { recursive: true, force: true }); borradas++; }
   }
 }
 
@@ -190,5 +207,5 @@ const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://ww
   .concat(['</urlset>', '']).join('\n');
 fs.writeFileSync('sitemap.xml', xml);
 
-console.log(`Programas: ${lista.length} (${indexables.length} para Google, ${lista.length - indexables.length} pendientes de fecha). ` +
-  `Páginas nuevas: ${nuevas}, modificadas: ${cambiadas}, borradas: ${borradas}. Sitemap: ${filas.length} direcciones.`);
+console.log(`Programas: ${lista.length} (${indexables.length} para Google, ${lista.length - indexables.length} fuera del sitemap por fecha o noindex). ` +
+  `Páginas nuevas: ${nuevas}, modificadas: ${cambiadas}, borradas: ${borradas}, protegidas respetadas: ${protegidas}. Sitemap: ${filas.length} direcciones.`);
