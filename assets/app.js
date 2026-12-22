@@ -1806,3 +1806,172 @@ function mostrarMensajeEnviado(){
   window.addEventListener("hashchange",function(){setTimeout(gestionarLazo25N,100);});
   window.setInterval(gestionarLazo25N,1000);
 })();
+
+
+/* ============================================================
+   PRUEBA RADIO PROFESIONAL (2026-12-22, rama de prueba)
+   Reordena la presentación sin tocar datos ni reproductores:
+   franja superior, menú uniforme, botón de directo, bloques de
+   portada con contenido real y pie completo. Idempotente.
+   ============================================================ */
+(function(){
+  "use strict";
+  var NAV=[["Inicio","/"],["Programas","/programas/"],["Canción de la semana","/cancion-de-la-semana/"],
+    ["Noticias","/noticias/"],["Equipo","/equipo/"],["Galería","/galeria/"],["Madrinas","/madrinas/"],
+    ["Radio online","/radio/"],["Contacto","/contacto/"]];
+  function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
+  function rutaActual(){
+    var p=location.pathname.replace(/^\/+|\/+$/g,"").split("/")[0];
+    if(!p)return "/";
+    if(p==="programa"||p==="fotosprograma")return "/programas/";
+    return "/"+p+"/";
+  }
+  function cabecera(){
+    var header=document.querySelector("header.top");
+    if(!header)return;
+    if(!document.querySelector(".rp-topbar")){
+      var bar=el('<div class="rp-topbar"><div class="wrap">'+
+        '<span class="rp-horario">📻 Radio Villalba <b>107.4 FM</b> · Sábados a las 19:30 · Collado Villalba</span>'+
+        '<nav aria-label="Enlaces rápidos">'+
+        '<a href="https://www.instagram.com/inconformistasfm/" target="_blank" rel="noopener">Instagram</a>'+
+        '<a href="https://twitter.com/Inconformistas_" target="_blank" rel="noopener">X</a>'+
+        '<a href="https://www.ivoox.com/podcast-inconformistas-fm_sq_f166496_1.html" target="_blank" rel="noopener">iVoox</a>'+
+        '<a href="https://open.spotify.com/show/033ZIDvFkeMDc9u050J6yr" target="_blank" rel="noopener">Spotify</a>'+
+        '<a href="https://www.youtube.com/user/Inconformistasfm" target="_blank" rel="noopener">YouTube</a>'+
+        '</nav></div></div>');
+      header.parentNode.insertBefore(bar,header);
+    }
+    var menu=document.getElementById("menu");
+    if(menu&&!menu.dataset.rp){
+      menu.dataset.rp="1";
+      menu.innerHTML=NAV.map(function(n){
+        return '<a href="'+n[1]+'"'+(n[1]===rutaActual()?' class="on" aria-current="page"':'')+'>'+n[0]+'</a>';
+      }).join("");
+    }
+    var topin=header.querySelector(".topin");
+    if(topin&&!topin.querySelector(".rp-directo")){
+      var b=el('<a class="rp-directo" href="/radio/" aria-label="Escuchar Radio Villalba en directo"><span class="rp-punto" aria-hidden="true"></span><span class="rp-directo-txt">En directo</span><span aria-hidden="true">▶</span></a>');
+      b.addEventListener("click",function(ev){
+        if(typeof window.iniciarRadio==="function"){ev.preventDefault();window.iniciarRadio();}
+      });
+      topin.appendChild(b);
+    }
+  }
+  function pie(){
+    var footer=document.querySelector("footer .wrap");
+    if(!footer||footer.querySelector(".rp-pie"))return;
+    var pie=el('<div class="rp-pie">'+
+      '<div><img src="/img/logo.png" alt="Inconformistas FM" width="180" height="64">'+
+      '<p>Entrevistas, música, cine, poesía y cultura con humor y sin censura. Con Juanma Hontoria y Aurora Sánchez, desde 2010 en Radio Villalba.</p></div>'+
+      '<div><h3>Escúchanos</h3><ul>'+
+      '<li><a href="/radio/">Radio online en directo</a></li>'+
+      '<li><a href="/programas/">Todos los programas</a></li>'+
+      '<li><a href="https://www.ivoox.com/podcast-inconformistas-fm_sq_f166496_1.html" target="_blank" rel="noopener">iVoox</a></li>'+
+      '<li><a href="https://open.spotify.com/show/033ZIDvFkeMDc9u050J6yr" target="_blank" rel="noopener">Spotify</a></li></ul></div>'+
+      '<div><h3>Secciones</h3><ul>'+
+      '<li><a href="/cancion-de-la-semana/">La canción de la semana</a></li>'+
+      '<li><a href="/noticias/">Noticias de Collado Villalba</a></li>'+
+      '<li><a href="/equipo/">Equipo</a></li>'+
+      '<li><a href="/madrinas/">Madrinas</a></li>'+
+      '<li><a href="/galeria/">Galería</a></li></ul></div>'+
+      '<div><h3>Contacto</h3><ul>'+
+      '<li><a href="/contacto/">Escríbenos</a></li>'+
+      '<li><a href="mailto:inconformistas.radiovillalba@gmail.com">inconformistas.radiovillalba@gmail.com</a></li>'+
+      '<li><a href="https://www.instagram.com/inconformistasfm/" target="_blank" rel="noopener">Instagram</a></li>'+
+      '<li><a href="https://twitter.com/Inconformistas_" target="_blank" rel="noopener">X / Twitter</a></li>'+
+      '<li><a href="https://www.youtube.com/user/Inconformistasfm" target="_blank" rel="noopener">YouTube</a></li></ul></div>'+
+      '</div>');
+    footer.insertBefore(pie,footer.firstChild);
+  }
+  function portada(){
+    var hero=document.querySelector(".hero");
+    if(!hero)return;
+    var copy=hero.querySelector(".hero-copy");
+    if(copy&&!copy.querySelector(".rp-hero-acciones")){
+      var total=(window.PROGRAMAS||[]).length;
+      copy.appendChild(el('<div class="rp-hero-acciones">'+
+        '<a class="btn rosa" href="/radio/" id="rpBtnDirecto">▶ Escuchar en directo</a>'+
+        '<a class="btn blanco" href="/programas/">Últimos programas</a></div>'));
+      copy.appendChild(el('<div class="rp-hero-datos">'+
+        '<div><b>'+(total||286)+'</b><small>programas emitidos</small></div>'+
+        '<div><b>107.4 FM</b><small>sábados · 19:30</small></div>'+
+        '<div><b>2010</b><small>en antena desde</small></div></div>'));
+      var bd=document.getElementById("rpBtnDirecto");
+      if(bd)bd.addEventListener("click",function(ev){
+        if(typeof window.iniciarRadio==="function"){ev.preventDefault();window.iniciarRadio();}
+      });
+    }
+    var wrap=hero.querySelector(".wrap");
+    if(!wrap||document.getElementById("rpBloques"))return;
+    var blogH2=null;
+    wrap.querySelectorAll("h2").forEach(function(h){
+      if(/Lo último en el blog/i.test(h.textContent))blogH2=h;
+    });
+    var bloques=el('<div id="rpBloques">'+
+      '<div class="rp-seccion"><span class="rp-kicker">La radio, a tu manera</span>'+
+      '<div class="rp-cabecera"><h2>Escúchanos donde quieras</h2>'+
+      '<a class="rp-ver-todo" href="/radio/">Ir a la radio online →</a></div>'+
+      '<p>En directo los sábados a las 19:30 en Radio Villalba, y cuando quieras en el archivo de programas, iVoox y Spotify.</p>'+
+      '<div class="rp-escuchanos">'+
+      '<a href="/radio/">▶ Directo 107.4 FM</a>'+
+      '<a href="https://www.ivoox.com/podcast-inconformistas-fm_sq_f166496_1.html" target="_blank" rel="noopener">🎧 iVoox</a>'+
+      '<a href="https://open.spotify.com/show/033ZIDvFkeMDc9u050J6yr" target="_blank" rel="noopener">🎵 Spotify</a>'+
+      '<a href="https://www.youtube.com/user/Inconformistasfm" target="_blank" rel="noopener">📺 YouTube</a>'+
+      '<a href="https://www.instagram.com/inconformistasfm/" target="_blank" rel="noopener">📷 Instagram</a>'+
+      '</div></div>'+
+      '<div class="rp-seccion"><span class="rp-kicker">Secciones</span><h2>Todo Inconformistas FM</h2></div>'+
+      '<div class="rp-puertas">'+
+      '<a class="rp-puerta" href="/programas/"><span class="rp-ico" aria-hidden="true">🎙️</span><h3>Programas y entrevistas</h3><p>El archivo completo desde 2010, con buscador por artista, tema o número.</p></a>'+
+      '<a class="rp-puerta" href="/cancion-de-la-semana/"><span class="rp-ico" aria-hidden="true">🎵</span><h3>La canción de la semana</h3><p>Cada semana una canción, con su videoclip y enlace a Spotify.</p></a>'+
+      '<a class="rp-puerta" href="/noticias/"><span class="rp-ico" aria-hidden="true">📰</span><h3>Noticias de Villalba</h3><p>La actualidad de Collado Villalba recogida de otros medios.</p></a>'+
+      '<a class="rp-puerta" href="/galeria/"><span class="rp-ico" aria-hidden="true">📷</span><h3>Galería</h3><p>Fotos del estudio, los conciertos y los actos del programa.</p></a>'+
+      '</div>'+
+      '<div class="rp-franja"><div><span class="rp-kicker">Al micrófono</span>'+
+      '<h2>Juanma y Aurora, sábado a sábado</h2>'+
+      '<p>Entrevistas, música, cine, poesía y cultura con humor y sin censura, desde el Centro Cultural Peñalba de Collado Villalba.</p>'+
+      '<div class="acciones"><a class="btn" href="/equipo/">Conoce al equipo</a>'+
+      '<a class="btn blanco" href="/contacto/">Propón una entrevista</a></div></div>'+
+      '<div class="rp-equipo">'+
+      '<a class="rp-persona" href="/equipo/"><img src="/foto2.jpg" alt="Juanma Hontoria" width="76" height="76" loading="lazy"><span><b>Juanma Hontoria</b><small>Director y locutor</small></span></a>'+
+      '<a class="rp-persona" href="/equipo/"><img src="/aurora.jpg" alt="Aurora Sánchez" width="76" height="76" loading="lazy"><span><b>Aurora Sánchez</b><small>Locutora · actualidad y cultura</small></span></a>'+
+      '</div></div>'+
+      '</div>');
+    if(blogH2&&blogH2.parentNode===wrap)wrap.insertBefore(bloques,blogH2);
+    else wrap.appendChild(bloques);
+  }
+  function programas(){
+    var q=document.getElementById("q");
+    if(!q||document.getElementById("rpChips"))return;
+    q.setAttribute("aria-label","Buscar programas por artista, tema, número o fecha");
+    var chips=el('<div class="rp-escuchanos" id="rpChips" aria-label="Búsquedas rápidas"></div>');
+    ["Entrevista","Especial","Rock","Eurovisión","Halloween",""].forEach(function(t){
+      var a=document.createElement("a");
+      a.href="#";a.textContent=t||"Todos";
+      a.addEventListener("click",function(ev){
+        ev.preventDefault();q.value=t;
+        q.dispatchEvent(new Event("input",{bubbles:true}));q.focus();
+      });
+      chips.appendChild(a);
+    });
+    var buscador=q.closest(".buscador")||q.parentNode;
+    buscador.parentNode.insertBefore(chips,buscador.nextSibling);
+  }
+  function titulares(){
+    if(rutaActual()==="/")return;
+    var main=document.getElementById("main");
+    if(!main||main.querySelector(".rp-kicker"))return;
+    var h=main.querySelector("h1,h2");
+    if(!h)return;
+    var k=document.createElement("span");
+    k.className="rp-kicker";k.textContent="Inconformistas FM · Radio Villalba 107.4 FM";
+    h.parentNode.insertBefore(k,h);
+  }
+  function aplicar(){
+    try{cabecera();pie();portada();programas();titulares();}catch(e){}
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",aplicar);
+  else aplicar();
+  window.addEventListener("load",aplicar);
+  window.addEventListener("hashchange",function(){setTimeout(aplicar,60);});
+  setInterval(aplicar,1200);
+})();
