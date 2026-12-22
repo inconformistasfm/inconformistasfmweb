@@ -1286,6 +1286,28 @@ pintar();
     'Sábado 19 de diciembre · 19:30 · Radio Villalba 107.4 FM y en inconformistasfm.es'
   ];
   var ESTILO_P = 'margin:0 0 8px;color:var(--suave);font-size:13px;line-height:1.45';
+
+  function appMovil(){
+    if(!document.querySelector(".mx-bottomnav")){
+      var ruta=rutaActual();
+      var items=[["Inicio","/","⌂"],["Programas","/programas/","🎙️"],["Directo","/radio/","▶"],["Canción","/cancion-de-la-semana/","🎵"],["Contacto","/contacto/","✉️"]];
+      var nav=el('<nav class="mx-bottomnav" aria-label="Navegación principal móvil">'+items.map(function(n){
+        var clase=(n[0]==="Directo"?"mx-play":(n[1]===ruta?"on":""));
+        return '<a href="'+n[1]+'"'+(clase?' class="'+clase+'"':'')+(n[1]===ruta?' aria-current="page"':'')+'><span class="mx-ico" aria-hidden="true">'+n[2]+'</span>'+n[0]+'</a>';
+      }).join("")+'</nav>');
+      var play=nav.querySelector(".mx-play");
+      play.addEventListener("click",function(ev){
+        if(typeof window.iniciarRadio==="function"){ev.preventDefault();window.iniciarRadio();}
+      });
+      document.body.appendChild(nav);
+    }
+    var bar=document.querySelector(".radioPersistenteBar");
+    if(bar&&!bar.querySelector(".mx-player-logo")){
+      var img=document.createElement("img");
+      img.className="mx-player-logo";img.src="/img/logo.png";img.alt="";img.width=46;img.height=46;
+      bar.insertBefore(img,bar.firstChild);
+    }
+  }
   function aplicar(){
     var principal=document.querySelector('.anuncio-rock');
     if(!principal) return;
@@ -1809,10 +1831,10 @@ function mostrarMensajeEnviado(){
 
 
 /* ============================================================
-   PRUEBA RADIO PROFESIONAL (2026-12-22, rama de prueba)
-   Reordena la presentación sin tocar datos ni reproductores:
-   franja superior, menú uniforme, botón de directo, bloques de
-   portada con contenido real y pie completo. Idempotente.
+   PRUEBA V2 MODERNA (2026-12-22, rama de prueba)
+   Plataforma de audio actual sin tocar datos ni reproductores:
+   cabecera de cristal, botón de directo con ecualizador, bloques
+   de portada, navegación inferior móvil y pie limpio. Idempotente.
    ============================================================ */
 (function(){
   "use strict";
@@ -1829,18 +1851,6 @@ function mostrarMensajeEnviado(){
   function cabecera(){
     var header=document.querySelector("header.top");
     if(!header)return;
-    if(!document.querySelector(".rp-topbar")){
-      var bar=el('<div class="rp-topbar"><div class="wrap">'+
-        '<span class="rp-horario">📻 Radio Villalba <b>107.4 FM</b> · Sábados a las 19:30 · Collado Villalba</span>'+
-        '<nav aria-label="Enlaces rápidos">'+
-        '<a href="https://www.instagram.com/inconformistasfm/" target="_blank" rel="noopener">Instagram</a>'+
-        '<a href="https://twitter.com/Inconformistas_" target="_blank" rel="noopener">X</a>'+
-        '<a href="https://www.ivoox.com/podcast-inconformistas-fm_sq_f166496_1.html" target="_blank" rel="noopener">iVoox</a>'+
-        '<a href="https://open.spotify.com/show/033ZIDvFkeMDc9u050J6yr" target="_blank" rel="noopener">Spotify</a>'+
-        '<a href="https://www.youtube.com/user/Inconformistasfm" target="_blank" rel="noopener">YouTube</a>'+
-        '</nav></div></div>');
-      header.parentNode.insertBefore(bar,header);
-    }
     var menu=document.getElementById("menu");
     if(menu&&!menu.dataset.rp){
       menu.dataset.rp="1";
@@ -1850,7 +1860,7 @@ function mostrarMensajeEnviado(){
     }
     var topin=header.querySelector(".topin");
     if(topin&&!topin.querySelector(".rp-directo")){
-      var b=el('<a class="rp-directo" href="/radio/" aria-label="Escuchar Radio Villalba en directo"><span class="rp-punto" aria-hidden="true"></span><span class="rp-directo-txt">En directo</span><span aria-hidden="true">▶</span></a>');
+      var b=el('<a class="rp-directo" href="/radio/" aria-label="Escuchar Radio Villalba en directo"><span class="mx-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="rp-directo-txt">En directo</span><span aria-hidden="true">▶</span></a>');
       b.addEventListener("click",function(ev){
         if(typeof window.iniciarRadio==="function"){ev.preventDefault();window.iniciarRadio();}
       });
@@ -1908,7 +1918,7 @@ function mostrarMensajeEnviado(){
       if(/Lo último en el blog/i.test(h.textContent))blogH2=h;
     });
     var bloques=el('<div id="rpBloques">'+
-      '<div class="rp-seccion"><span class="rp-kicker">La radio, a tu manera</span>'+
+      '<div class="rp-seccion"><span class="rp-kicker">Dale al play</span>'+
       '<div class="rp-cabecera"><h2>Escúchanos donde quieras</h2>'+
       '<a class="rp-ver-todo" href="/radio/">Ir a la radio online →</a></div>'+
       '<p>En directo los sábados a las 19:30 en Radio Villalba, y cuando quieras en el archivo de programas, iVoox y Spotify.</p>'+
@@ -1919,7 +1929,7 @@ function mostrarMensajeEnviado(){
       '<a href="https://www.youtube.com/user/Inconformistasfm" target="_blank" rel="noopener">📺 YouTube</a>'+
       '<a href="https://www.instagram.com/inconformistasfm/" target="_blank" rel="noopener">📷 Instagram</a>'+
       '</div></div>'+
-      '<div class="rp-seccion"><span class="rp-kicker">Secciones</span><h2>Todo Inconformistas FM</h2></div>'+
+      '<div class="rp-seccion"><span class="rp-kicker">Explora</span><h2>Todo Inconformistas FM</h2></div>'+
       '<div class="rp-puertas">'+
       '<a class="rp-puerta" href="/programas/"><span class="rp-ico" aria-hidden="true">🎙️</span><h3>Programas y entrevistas</h3><p>El archivo completo desde 2010, con buscador por artista, tema o número.</p></a>'+
       '<a class="rp-puerta" href="/cancion-de-la-semana/"><span class="rp-ico" aria-hidden="true">🎵</span><h3>La canción de la semana</h3><p>Cada semana una canción, con su videoclip y enlace a Spotify.</p></a>'+
@@ -1966,8 +1976,30 @@ function mostrarMensajeEnviado(){
     k.className="rp-kicker";k.textContent="Inconformistas FM · Radio Villalba 107.4 FM";
     h.parentNode.insertBefore(k,h);
   }
+
+  function appMovil(){
+    if(!document.querySelector(".mx-bottomnav")){
+      var ruta=rutaActual();
+      var items=[["Inicio","/","⌂"],["Programas","/programas/","🎙️"],["Directo","/radio/","▶"],["Canción","/cancion-de-la-semana/","🎵"],["Contacto","/contacto/","✉️"]];
+      var nav=el('<nav class="mx-bottomnav" aria-label="Navegación principal móvil">'+items.map(function(n){
+        var clase=(n[0]==="Directo"?"mx-play":(n[1]===ruta?"on":""));
+        return '<a href="'+n[1]+'"'+(clase?' class="'+clase+'"':'')+(n[1]===ruta?' aria-current="page"':'')+'><span class="mx-ico" aria-hidden="true">'+n[2]+'</span>'+n[0]+'</a>';
+      }).join("")+'</nav>');
+      var play=nav.querySelector(".mx-play");
+      play.addEventListener("click",function(ev){
+        if(typeof window.iniciarRadio==="function"){ev.preventDefault();window.iniciarRadio();}
+      });
+      document.body.appendChild(nav);
+    }
+    var bar=document.querySelector(".radioPersistenteBar");
+    if(bar&&!bar.querySelector(".mx-player-logo")){
+      var img=document.createElement("img");
+      img.className="mx-player-logo";img.src="/img/logo.png";img.alt="";img.width=46;img.height=46;
+      bar.insertBefore(img,bar.firstChild);
+    }
+  }
   function aplicar(){
-    try{cabecera();pie();portada();programas();titulares();}catch(e){}
+    try{cabecera();pie();portada();programas();titulares();appMovil();}catch(e){}
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",aplicar);
   else aplicar();
