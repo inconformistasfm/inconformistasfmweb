@@ -503,7 +503,7 @@ var ENTREVISTAS_TOP=[
   {id:"merche",nombre:"Merche",foto:FOTO_MERCHE,programas:[177,102]},
   {id:"los-inhumanos",nombre:"Los Inhumanos",foto:"/img/los-inhumanos-top.jpg",programas:[66]},
   {id:"ismael-beiro",nombre:"Ismael Beiro",foto:"",programas:[47]},
-  {id:"lucia-perez",nombre:"Lucía Pérez",foto:"",programas:[254,29]},
+  {id:"lucia-perez",nombre:"Lucía Pérez",foto:"/img/lucia-perez-top.jpg",programas:[254,29]},
   {id:"auryn",nombre:"Auryn",foto:"",programas:[38]},
   {id:"blas-canto",nombre:"Blas Cantó",foto:"",programas:[],pendiente:true},
   {id:"nacho-campillo",nombre:"Nacho Campillo",foto:"/fotos-programas/245/foto01.jpg",programas:[245]},
