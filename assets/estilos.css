@@ -950,3 +950,27 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
 .cuenta-atras span{color:var(--suave);font-weight:700}
 @media(max-width:760px){.directo-ojos{width:150px;height:60px}.directo-tarjeta{padding:22px 16px 24px}}
 @media(prefers-reduced-motion:reduce){.directo-punto,.directo-ondas span{animation:none}}
+
+/* Radio online: botón de chat llamativo y chat incrustado */
+.directo-chat-btn{display:block;width:min(540px,100%);margin:18px auto 0;background:linear-gradient(135deg,var(--frambuesa),#ff4d6d);color:#fff;border:3px solid #fff;border-radius:20px;box-shadow:0 0 0 3px var(--frambuesa),0 10px 24px rgba(255,77,109,.45);font-size:clamp(21px,4.5vw,28px);font-weight:900;line-height:1.15;padding:17px 20px;cursor:pointer;animation:directoChatPulso 1.8s ease-in-out infinite}
+.directo-chat-btn span{display:block;margin-top:5px;font-size:14px;font-weight:700;opacity:.92}
+.directo-chat-btn:hover{color:#fff;filter:brightness(1.06)}
+@keyframes directoChatPulso{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.radio-chat{max-width:760px;margin:18px auto 0;background:#fff;border:3px solid var(--tinta);border-radius:20px;box-shadow:var(--dura);overflow:hidden;text-align:left}
+.radio-chat[hidden]{display:none}
+.radio-chat-cab{background:var(--frambuesa);color:#fff;padding:14px 16px;font-weight:900;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.radio-chat-cab small{font-size:11px;letter-spacing:.06em;white-space:nowrap}
+.radio-chat-lista{height:320px;overflow-y:auto;padding:14px;background:#faf6f9}
+.radio-chat-msg{display:flex;gap:8px;margin:0 0 11px}
+.radio-chat-avatar{width:32px;height:32px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;flex:0 0 32px;font-size:16px}
+.radio-chat-burbuja{background:#fff;border:1px solid #e7dce5;border-radius:4px 13px 13px 13px;padding:7px 10px;line-height:1.3;min-width:0}
+.radio-chat-nombre{font-size:11px;font-weight:900;color:var(--tinta);margin-bottom:2px}
+.radio-chat-texto{font-size:14px;overflow-wrap:anywhere}
+.radio-chat-tiempo{font-size:9px;opacity:.5;margin-top:3px}
+.radio-chat-form{padding:12px;border-top:1px solid #e7dce5;background:#fff}
+.radio-chat-form input{width:100%;box-sizing:border-box;border:1.5px solid #d9ccd7;border-radius:10px;padding:10px;margin-bottom:8px;font:inherit;font-size:14px}
+.radio-chat-fila{display:flex;gap:8px}
+.radio-chat-fila input{margin:0;flex:1;min-width:0}
+.radio-chat-fila button{border:0;border-radius:10px;background:var(--frambuesa);color:#fff;font-weight:900;font-size:15px;padding:0 18px;cursor:pointer}
+@media(max-width:760px){.directo-chat-btn{padding:16px 14px}.radio-chat-lista{height:280px}.radio-chat-cab{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.directo-chat-btn{animation:none}}
