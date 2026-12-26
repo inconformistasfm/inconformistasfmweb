@@ -522,69 +522,60 @@ var ENTREVISTAS_TOP=[
 ];
 var PROGRAMAS_BAREI_SIN_FOTO=[135,117,104,86,61];
 var PROGS_VISTA="todos", PROGS_TOP_ABIERTO=null;
-var PROGS_PROGRAMA_ABIERTO=null, PROGS_FOTOS_ABIERTAS=null;
 function fotosDePrograma(n){
   return (typeof FOTOS_PROGRAMAS!=="undefined" && FOTOS_PROGRAMAS && FOTOS_PROGRAMAS[String(n)])||[];
 }
-function alternarPrograma(n){
-  PROGS_PROGRAMA_ABIERTO=(PROGS_PROGRAMA_ABIERTO===n?null:n);
-  if(PROGS_PROGRAMA_ABIERTO!==n) PROGS_FOTOS_ABIERTAS=null;
-  var q=document.getElementById("q");
-  pintarProgramas(q?q.value:"");
-  return false;
-}
-function alternarFotosPrograma(n){
-  PROGS_FOTOS_ABIERTAS=(PROGS_FOTOS_ABIERTAS===n?null:n);
-  var q=document.getElementById("q");
-  pintarProgramas(q?q.value:"");
-  return false;
-}
-/* Reproductor incrustado según la fuente guardada de cada programa.
-   Solo se crea al desplegar el programa, para no cargar nada al entrar. */
-function reproductorProgramaHTML(p){
-  var titulo=esc(p[1]);
-  if(p[2]){
-    if(/archive\.org\/embed\//i.test(p[2])){
-      return '<iframe class="prog-reproductor archive" src="'+esc(p[2])+'" title="Escuchar '+titulo+'" loading="lazy" allowfullscreen></iframe>';
-    }
-    var id=(p[2].match(/player_ej_(\d+)/i)||p[2].match(/(?:rf_|rf\/)(\d+)/i)||[])[1];
-    if(id){
-      var src=/player_ej_/i.test(p[2])?p[2]:"https://www.ivoox.com/player_ej_"+id+"_6_1.html";
-      return '<iframe class="prog-reproductor ivoox" src="'+esc(src)+'" title="Escuchar '+titulo+' en iVoox" loading="lazy" allowfullscreen></iframe>';
-    }
-  }
-  if(p[5]){
-    var m=String(p[5]).split(/[?#]/)[0].match(/open\.spotify\.com\/(episode|track|album|playlist|show|artist)\/([A-Za-z0-9]+)/i);
-    if(m) return '<iframe class="prog-reproductor spotify" src="https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'?utm_source=generator" title="Escuchar '+titulo+' en Spotify" loading="lazy" allowfullscreen></iframe>';
-  }
-  if(p[3] && /\.(mp3|m4a|ogg|wav)(\?|#|$)/i.test(p[3])){
-    return '<audio class="prog-reproductor audio" controls preload="none" src="'+esc(p[3])+'" aria-label="Escuchar '+titulo+'"></audio>';
-  }
-  if(p[3]){
-    return '<p class="prog-sin-audio">El audio antiguo está en el archivo externo: <a href="'+esc(p[3])+'" target="_blank" rel="noopener">▶ Escuchar archivo</a></p>';
-  }
-  if(p[2]||p[5]){
-    var enlace=p[2]||p[5];
-    return '<p class="prog-sin-audio"><a href="'+esc(enlace)+'" target="_blank" rel="noopener">▶ Escuchar programa</a></p>';
-  }
-  return '<p class="prog-sin-audio">Audio por localizar</p>';
-}
-function detalleProgramaHTML(p,contexto){
-  var fotos=fotosDePrograma(p[0]);
-  var fotosAbiertas=PROGS_FOTOS_ABIERTAS===p[0];
-  var html='<div class="prog-detalle" id="'+contexto+'-detalle-'+p[0]+'">'+
-    '<div class="prog-detalle-botones">'+
-      '<a class="prog-detalle-btn" href="/programa/'+encodeURIComponent(p[0])+'/">📄 Ficha</a>'+
-      (fotos.length?'<button type="button" class="prog-detalle-btn" aria-expanded="'+fotosAbiertas+'" aria-controls="'+contexto+'-fotos-'+p[0]+'" onclick="return alternarFotosPrograma('+p[0]+')">📷 Fotos ('+fotos.length+')</button>':'')+
-    '</div>';
-  if(fotos.length && fotosAbiertas){
-    html+='<div class="prog-fotos" id="'+contexto+'-fotos-'+p[0]+'">'+fotos.map(function(f,i){
+/* Galería en ventana modal: solo se crea al pulsar «Fotos». */
+function abrirFotosPrograma(n){
+  var fotos=fotosDePrograma(n);
+  if(!fotos.length) return false;
+  cerrarFotosPrograma();
+  var fondo=document.createElement("div");
+  fondo.className="fotos-modal";
+  fondo.id="fotosModal";
+  fondo.setAttribute("role","dialog");
+  fondo.setAttribute("aria-modal","true");
+  fondo.setAttribute("aria-label","Fotos del programa "+n);
+  fondo.innerHTML='<div class="fotos-modal-caja"><button type="button" class="fotos-modal-cerrar" aria-label="Cerrar fotos" onclick="return cerrarFotosPrograma()">×</button>'+
+    '<h3>📷 Fotos del programa '+n+'</h3><div class="prog-fotos">'+fotos.map(function(f,i){
       var grande=esAbs(f)?f:"/"+rutaFoto(f);
-      return '<a href="'+esc(grande)+'" target="_blank" rel="noopener"><img src="'+esc(grande)+'" alt="Foto '+(i+1)+' del programa '+p[0]+'" loading="lazy" decoding="async"></a>';
-    }).join("")+'</div>';
-  }
-  html+=reproductorProgramaHTML(p)+'</div>';
-  return html;
+      return '<a href="'+esc(grande)+'" target="_blank" rel="noopener"><img src="'+esc(grande)+'" alt="Foto '+(i+1)+' del programa '+n+'" loading="lazy" decoding="async"></a>';
+    }).join("")+'</div></div>';
+  fondo.addEventListener("click",function(e){if(e.target===fondo) cerrarFotosPrograma();});
+  document.body.appendChild(fondo);
+  document.body.style.overflow="hidden";
+  var cerrar=fondo.querySelector(".fotos-modal-cerrar");
+  if(cerrar) cerrar.focus();
+  return false;
+}
+function cerrarFotosPrograma(){
+  var fondo=document.getElementById("fotosModal");
+  if(fondo && fondo.parentNode) fondo.parentNode.removeChild(fondo);
+  document.body.style.overflow="";
+  return false;
+}
+document.addEventListener("keydown",function(e){if(e.key==="Escape") cerrarFotosPrograma();});
+/* Reproductor en la ventana flotante existente; solo carga al pulsar
+   «Reproducir». El audio antiguo externo se abre en pestaña nueva. */
+function reproducirPrograma(n){
+  var p=P.filter(function(x){return x[0]===n;})[0];
+  if(!p) return false;
+  if(p[2] && (/archive\.org\/embed\//i.test(p[2]) || /player_ej_\d+|(?:rf_|rf\/)\d+/i.test(p[2]))) return abrirIvoox(p[2]);
+  if(p[5] && /open\.spotify\.com\/(episode|track|album|playlist|show|artist)\//i.test(p[5])) return abrirSpotify(p[5]);
+  var enlace=p[3]||p[2]||p[5];
+  if(enlace) window.open(enlace,"_blank","noopener");
+  return false;
+}
+/* Tres botones directos por programa, sin desplegable:
+   Ficha, Fotos (solo si hay) y Reproducir. */
+function botonesProgramaHTML(p){
+  var fotos=fotosDePrograma(p[0]);
+  var hayAudio=!!(p[2]||p[3]||p[5]);
+  return '<div class="prog-botones">'+
+    '<a class="prog-btn" href="/programa/'+encodeURIComponent(p[0])+'/">📄 Ficha</a>'+
+    (fotos.length?'<button type="button" class="prog-btn" onclick="return abrirFotosPrograma('+p[0]+')">📷 Fotos ('+fotos.length+')</button>':'')+
+    (hayAudio?'<button type="button" class="prog-btn reproducir" onclick="return reproducirPrograma('+p[0]+')">▶ Reproducir</button>':'<button type="button" class="prog-btn" disabled aria-disabled="true">Audio por localizar</button>')+
+  '</div>';
 }
 function esEntrevistaPrograma(p){return PROGRAMAS_NO_ENTREVISTA.indexOf(p[0])===-1;}
 function normalizarBusqueda(t){
@@ -594,7 +585,6 @@ function normalizarBusqueda(t){
 }
 function cambiarVistaProgramas(vista){
   PROGS_VISTA=vista;
-  PROGS_PROGRAMA_ABIERTO=null; PROGS_FOTOS_ABIERTAS=null;
   if(vista!=="top") PROGS_TOP_ABIERTO=null;
   var q=document.getElementById("q");
   pintarProgramas(q?q.value:"");
@@ -602,7 +592,6 @@ function cambiarVistaProgramas(vista){
 }
 function abrirTopPrograma(id){
   PROGS_TOP_ABIERTO=(PROGS_TOP_ABIERTO===id?null:id);
-  PROGS_PROGRAMA_ABIERTO=null; PROGS_FOTOS_ABIERTAS=null;
   var q=document.getElementById("q");
   pintarProgramas(q?q.value:"");
   return false;
@@ -649,9 +638,8 @@ function pintarTopProgramas(f,cont,lista,top){
       '<h3>'+esc(abierto.artista.nombre)+'</h3>'+
       (abierto.artista.pendiente ? '<p>Estamos localizando su programa en el archivo para enlazarlo aquí sin equivocarnos.</p>' :
         '<ul class="top-programas">'+abierto.coincidentes.map(function(p){
-          var abiertoProg=PROGS_PROGRAMA_ABIERTO===p[0];
-          return '<li class="top-programa'+(abiertoProg?' abierto':'')+'"><button type="button" class="top-programa-cab" aria-expanded="'+abiertoProg+'" aria-controls="top-detalle-'+p[0]+'" onclick="return alternarPrograma('+p[0]+')"><span class="top-num">Nº '+p[0]+'</span><span class="top-programa-titulo">'+esc(p[1])+'</span><span class="top-programa-flecha" aria-hidden="true">'+(abiertoProg?'Cerrar ↑':'Abrir ↓')+'</span></button>'+
-            (abiertoProg?detalleProgramaHTML(p,"top"):'')+'</li>';
+          return '<li class="top-programa"><div class="top-programa-cab"><span class="top-num">Nº '+p[0]+'</span><span class="top-programa-titulo">'+esc(p[1])+'</span></div>'+
+            botonesProgramaHTML(p)+'</li>';
         }).join("")+'</ul>')+
     '</section>' : '');
   }).join("")+'</div>'+(abierto?'':'<div id="top-panel"></div>');
@@ -745,14 +733,7 @@ function pintarProgramas(f){
   res=res.slice(0,PROGS_LIMITE);
   var hayLogo=logoProgramas();
   lista.innerHTML=res.map(function(p){
-    var directo=p[2], viejo=p[3], blogDest=p[4] || enlaceBlogPrograma(p[1]);
-    var hrefEsc=directo?esc(directo):IVOOX;
-    var accion=directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"';
-    var chip='<a class="play canal escuchar" href="'+hrefEsc+'"'+accion+'>▶ Escuchar ahora</a>';
-    var extra=viejo?' <a class="play canal sec" href="'+esc(viejo)+'" target="_blank" rel="noopener">Archivo</a>':'';
-    if(p[5]) extra+=' <a class="play canal sec" href="'+esc(p[5])+'" onclick="return abrirSpotify(this.getAttribute(\'href\'))">▶ Spotify</a>';
-    extra+=' <a class="play canal sec" href="/programa/'+encodeURIComponent(p[0])+'/">📄 Ficha</a>';
-    if(fotosDePrograma(p[0]).length) extra+=' <a class="play canal sec" href="/fotosprograma/?programa='+encodeURIComponent(p[0])+'">📷 Fotos</a>';
+    var directo=p[2], blogDest=p[4] || enlaceBlogPrograma(p[1]);
     var cartel=(p[0]===275 && !f)?'<li class="cartel-temporada" style="justify-content:center;text-align:center;background:var(--sol);box-shadow:var(--dura);padding:16px 18px;font-family:\'Fraunces\',serif;font-weight:900;font-size:22px;letter-spacing:.5px;color:var(--tinta)">🎙️ Nueva temporada</li>':'';
     var fotos=(FOTOS_PROGRAMAS&&FOTOS_PROGRAMAS[String(p[0])])||[];
     var urlCompartir=(function(){
@@ -760,12 +741,10 @@ function pintarProgramas(f){
       return p[4]||blogDest||IVOOX;
     })();
     var btnCompartir=' <button type="button" class="play canal sec" data-t="'+esc("Programa "+p[0]+": "+p[1])+'" data-u="'+esc(urlCompartir)+'" onclick="return compartirPrograma(this)">↗ Compartir</button>';
-    extra+=btnCompartir;
     var portada=fotos.filter(function(x){return /(^|\/)portada[^\/]*$/i.test(String(x));})[0]||fotos[0];
     var fotoBarei=!fotos.length && FOTOS_PROGRAMAS!==null && PROGRAMAS_BAREI_SIN_FOTO.indexOf(p[0])>-1;
     var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMin(portada))+'" alt="Foto del programa '+esc(p[0])+'" loading="lazy" decoding="async">':(fotoBarei?'<img class="pc-foto" src="/img/barei-top.jpg" alt="Foto de Barei" loading="lazy" decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>'));
-    var abiertoProg=PROGS_PROGRAMA_ABIERTO===p[0];
-    return cartel+'<li class="pc'+(abiertoProg?' abierto':'')+'"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><button type="button" class="pc-titulo" aria-expanded="'+abiertoProg+'" aria-controls="lista-detalle-'+p[0]+'" onclick="return alternarPrograma('+p[0]+')" title="Abrir ficha, fotos y reproductor">'+esc(p[1])+' <span aria-hidden="true">'+(abiertoProg?'↑':'↓')+'</span></button></span></div><div class="pc-botones">'+chip+'<div class="pc-sec">'+extra+'</div></div>'+(abiertoProg?detalleProgramaHTML(p,"lista"):'')+'</li>';
+    return cartel+'<li class="pc"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><span class="pc-titulo">'+esc(p[1])+'</span></span></div><div class="pc-botones">'+botonesProgramaHTML(p)+'<div class="pc-sec">'+btnCompartir+'</div></div></li>';
   }).join("")+(total>res.length?'<li class="pc-mas"><button type="button" class="btn blanco" onclick="verMasProgramas()">Ver más programas ('+(total-res.length)+' restantes)</button></li>':'');
   if(total>res.length) cont.textContent+=" · mostrando "+res.length;
   lista.querySelectorAll("img.pc-foto").forEach(function(img){conRespaldo(img,img.getAttribute("data-f"));});
