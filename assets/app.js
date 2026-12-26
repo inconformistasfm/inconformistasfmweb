@@ -566,7 +566,7 @@ function reproducirPrograma(n){
   if(enlace) window.open(enlace,"_blank","noopener");
   return false;
 }
-/* Tres botones directos por programa, sin desplegable:
+/* Solo panel Top: tres botones directos por programa, sin desplegable:
    Ficha, Fotos (solo si hay) y Reproducir. */
 function botonesProgramaHTML(p){
   var fotos=fotosDePrograma(p[0]);
@@ -733,7 +733,17 @@ function pintarProgramas(f){
   res=res.slice(0,PROGS_LIMITE);
   var hayLogo=logoProgramas();
   lista.innerHTML=res.map(function(p){
-    var directo=p[2], blogDest=p[4] || enlaceBlogPrograma(p[1]);
+    /* Todos / Solo entrevistas: tarjeta como la web publicada.
+       Foto, título, «▶ Escuchar ahora» grande y debajo
+       Ficha, Fotos y Compartir. No sustituir por la fila de Top. */
+    var directo=p[2], viejo=p[3], blogDest=p[4] || enlaceBlogPrograma(p[1]);
+    var hrefEsc=directo?esc(directo):IVOOX;
+    var accion=directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"';
+    var chip='<a class="play canal escuchar" href="'+hrefEsc+'"'+accion+'>▶ Escuchar ahora</a>';
+    var extra=viejo?' <a class="play canal sec" href="'+esc(viejo)+'" target="_blank" rel="noopener">Archivo</a>':'';
+    if(p[5]) extra+=' <a class="play canal sec" href="'+esc(p[5])+'" onclick="return abrirSpotify(this.getAttribute(\'href\'))">▶ Spotify</a>';
+    extra+=' <a class="play canal sec" href="/programa/'+encodeURIComponent(p[0])+'/">📄 Ficha</a>';
+    extra+=' <a class="play canal sec" href="/fotosprograma/?programa='+encodeURIComponent(p[0])+'">📷 Fotos</a>';
     var cartel=(p[0]===275 && !f)?'<li class="cartel-temporada" style="justify-content:center;text-align:center;background:var(--sol);box-shadow:var(--dura);padding:16px 18px;font-family:\'Fraunces\',serif;font-weight:900;font-size:22px;letter-spacing:.5px;color:var(--tinta)">🎙️ Nueva temporada</li>':'';
     var fotos=(FOTOS_PROGRAMAS&&FOTOS_PROGRAMAS[String(p[0])])||[];
     var urlCompartir=(function(){
@@ -741,10 +751,11 @@ function pintarProgramas(f){
       return p[4]||blogDest||IVOOX;
     })();
     var btnCompartir=' <button type="button" class="play canal sec" data-t="'+esc("Programa "+p[0]+": "+p[1])+'" data-u="'+esc(urlCompartir)+'" onclick="return compartirPrograma(this)">↗ Compartir</button>';
+    extra+=btnCompartir;
     var portada=fotos.filter(function(x){return /(^|\/)portada[^\/]*$/i.test(String(x));})[0]||fotos[0];
     var fotoBarei=!fotos.length && FOTOS_PROGRAMAS!==null && PROGRAMAS_BAREI_SIN_FOTO.indexOf(p[0])>-1;
     var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMin(portada))+'" alt="Foto del programa '+esc(p[0])+'" loading="lazy" decoding="async">':(fotoBarei?'<img class="pc-foto" src="/img/barei-top.jpg" alt="Foto de Barei" loading="lazy" decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>'));
-    return cartel+'<li class="pc"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><span class="pc-titulo">'+esc(p[1])+'</span></span></div><div class="pc-botones">'+botonesProgramaHTML(p)+'<div class="pc-sec">'+btnCompartir+'</div></div></li>';
+    return cartel+'<li class="pc"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><a class="blog-programa" href="/programa/'+p[0]+'/" title="Abrir ficha del programa">'+esc(p[1])+'</a></span></div><div class="pc-botones">'+chip+'<div class="pc-sec">'+extra+'</div></div></li>';
   }).join("")+(total>res.length?'<li class="pc-mas"><button type="button" class="btn blanco" onclick="verMasProgramas()">Ver más programas ('+(total-res.length)+' restantes)</button></li>':'');
   if(total>res.length) cont.textContent+=" · mostrando "+res.length;
   lista.querySelectorAll("img.pc-foto").forEach(function(img){conRespaldo(img,img.getAttribute("data-f"));});
