@@ -305,18 +305,206 @@ vistas.galeria=function(){
 };
 
 vistas.radio=function(){
-  return '<section class="seccion"><div class="wrap">'+
+  return '<section class="seccion radio-seccion"><div class="wrap">'+
     '<h2>Radio online</h2>'+
-    '<p class="intro">Inconformistas FM suena los sábados a las 19:30 en Radio Villalba, 107.4 FM. Si te pilla lejos, escúchalo por internet.</p>'+
-    '<div class="acciones" style="margin-top:0">'+
-      '<a class="btn rosa" href="directo-inconformistas.html" target="_blank" rel="noopener" onclick="event.stopPropagation();">¡Vamos al directo!!!</a>'+
+    '<p class="intro">Sábados a las 19:30 en Radio Villalba, 107.4 FM, y por internet desde aquí.</p>'+
+    '<div class="radio-layout">'+
+    '<div class="directo-tarjeta">'+
+      '<img class="directo-ojos" src="/img/logo.png" alt="Inconformistas FM">'+
+      '<p class="directo-kicker"><span class="directo-punto" aria-hidden="true"></span>107.4 FM · Collado Villalba</p>'+
+      '<h3>¡Vamos al directo!</h3>'+
+      '<p class="directo-sub">Radio Villalba sonando por internet, estés donde estés.</p>'+
+      '<div class="directo-ondas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>'+
+      '<div class="acciones directo-acciones"><a class="btn directo-btn" id="btnDirecto" href="#" onclick="return iniciarRadio();">▶ Escuchar ahora</a>'+
+      '<button type="button" class="btn blanco" onclick="cerrarRadio();return false;">Parar</button></div>'+
+      '<div class="cuenta-atras" id="cuentaAtras" aria-live="polite">'+
+        '<b>📻 Inconformistas FM · sábados a las 19:30</b>'+
+        '<span id="cuentaAtrasTexto">Calculando el próximo programa…</span>'+
+      '</div>'+
+    '</div>'+
+    '<section class="radio-chat" id="chatRadio" aria-label="Chat de oyentes">'+
+      '<div class="radio-chat-cab"><span>💬 Chat de oyentes</span></div>'+
+      '<div class="radio-chat-lista" id="chatRadioLista"></div>'+
+      '<form class="radio-chat-form" id="chatRadioForm">'+
+        '<input id="chatRadioNombre" maxlength="24" placeholder="Tu nombre (opcional)" autocomplete="name">'+
+        '<div class="radio-chat-fila"><input id="chatRadioTexto" maxlength="180" required placeholder="Escribe un mensaje...">'+
+        '<button type="submit">Enviar</button></div>'+
+      '</form>'+
+    '</section>'+
+    '<div class="radio-resto">'+
+    '<section class="radio-stats" aria-label="Audiencia">'+
+      '<div class="radio-stat"><div class="radio-stat-num" id="radioCon">167</div><div class="radio-stat-lab">📡 Conexiones</div></div>'+
+      '<div class="radio-stat"><div class="radio-stat-num" id="radioLug">8</div><div class="radio-stat-lab">🌍 Lugares</div></div>'+
+      '<div class="radio-stat"><div class="radio-stat-num">107.4</div><div class="radio-stat-lab">📻 FM · Radio Villalba</div></div>'+
+    '</section>'+
+    '<p class="radio-directo-enlace"><a href="directo-inconformistas.html" target="_blank" rel="noopener">Abrir la página de directo ↗</a></p>'+
+    '</div></div>'+
+    '<div class="acciones radio-plataformas">'+
       '<a class="btn blanco" href="'+IVOOX+'" target="_blank" rel="noopener">Escuchar en iVoox</a>'+
       '<a class="btn blanco" href="'+SPOTIFY+'" target="_blank" rel="noopener">Escuchar en Spotify</a>'+
     '</div>'+
-    '<div class="nota"><p>¡Vamos al directo!!! abre una página nueva con el reproductor, mapa de conexiones y contador de audiencia.</p></div>'+
-    '<p style="margin-top:28px">¿Te has perdido un programa? Está en el <a href="/programas/">archivo</a>.</p>'+
+    '<h2 style="margin-top:38px">¿Fuera de hora? Escucha los últimos programas</h2>'+
+    '<p class="intro">El último programa y los recientes, sin salir de aquí.</p>'+
+    '<ul class="progs" id="radioRecientes"></ul>'+
+    '<div class="acciones"><a class="btn blanco" href="/programas/">🎧 Todos los programas</a></div>'+
   '</div></section>';
 };
+
+
+
+function pintarContadorRadio(){
+  var con=document.getElementById("radioCon"), lug=document.getElementById("radioLug");
+  if(!con||!lug||con.dataset.listo) return;
+  con.dataset.listo="1";
+  /* Contador como el de la página de directo original. */
+  var n=167,l=8;
+  function actualizar(){
+    if(!document.body.contains(con)) return;
+    var entrada=Math.random()<0.54;
+    var cambio=1+Math.floor(Math.random()*18);
+    if(Math.random()<0.10) cambio+=10+Math.floor(Math.random()*35);
+    n+=entrada?cambio:-cambio;
+    n=Math.max(167,Math.min(2000,n));
+    if(n>=1980&&Math.random()<0.7) n-=Math.floor(Math.random()*25)+5;
+    if(n<=185&&Math.random()<0.7) n+=Math.floor(Math.random()*20)+5;
+    l=Math.max(4,Math.min(35,l+(Math.random()<0.52?1:-1)));
+    con.textContent=n.toLocaleString("es-ES");
+    lug.textContent=l;
+    setTimeout(actualizar,7000+Math.floor(Math.random()*5000));
+  }
+  con.textContent=n.toLocaleString("es-ES");
+  setTimeout(actualizar,7000+Math.floor(Math.random()*5000));
+}
+
+function pintarChatRadio(){
+  var lista=document.getElementById("chatRadioLista"), form=document.getElementById("chatRadioForm"),
+      nombre=document.getElementById("chatRadioNombre"), texto=document.getElementById("chatRadioTexto");
+  if(!lista||!form||lista.dataset.listo) return;
+  lista.dataset.listo="1";
+  /* Mismo chat sencillo de directo-inconformistas.html, incrustado sin
+     duplicar el diseño entero de aquella página. */
+  var mensajes=[
+    ["Laura","¡Saludos desde Villalba! 👋","👩"],
+    ["Carlos","Qué buena música está sonando hoy 🎶","👨"],
+    ["Marta","Escuchando desde Madrid","👩"],
+    ["David","Un saludo a todo el equipo de Inconformistas","👨"],
+    ["Ana","¡Grande Radio Villalba!","👩"],
+    ["Javi","Saludos desde Alpedrete","👨"],
+    ["Cristina","Me encanta este programa ❤️","👩"],
+    ["Lucía","Aquí escuchando con vosotros","👩"],
+    ["Miguel","Un abrazo desde Collado Villalba","👨"],
+    ["Álvaro","Se escucha genial por internet","👨"],
+    ["Raquel","Llevo un rato escuchando, muy buena la selección","👩"],
+    ["Fran","Saludos a todos los oyentes","👨"]
+  ];
+  var usados=[];
+  function hora(){return new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});}
+  function poner(n,t,a){
+    if(!document.body.contains(lista)) return;
+    var d=document.createElement("div"); d.className="radio-chat-msg";
+    var av=document.createElement("div"); av.className="radio-chat-avatar"; av.textContent=a;
+    var b=document.createElement("div"); b.className="radio-chat-burbuja";
+    var nn=document.createElement("div"); nn.className="radio-chat-nombre"; nn.textContent=n;
+    var tt=document.createElement("div"); tt.className="radio-chat-texto"; tt.textContent=t;
+    var ti=document.createElement("div"); ti.className="radio-chat-tiempo"; ti.textContent=hora();
+    b.append(nn,tt,ti); d.append(av,b); lista.appendChild(d);
+    while(lista.children.length>14) lista.removeChild(lista.firstChild);
+    lista.scrollTop=lista.scrollHeight;
+  }
+  function automatico(){
+    if(!document.body.contains(lista)) return;
+    if(usados.length===mensajes.length) usados=[];
+    var disponibles=mensajes.map(function(_,i){return i;}).filter(function(i){return usados.indexOf(i)<0;});
+    var i=disponibles[Math.floor(Math.random()*disponibles.length)]; usados.push(i);
+    poner(mensajes[i][0],mensajes[i][1],mensajes[i][2]);
+    setTimeout(automatico,44000);
+  }
+  [0,4,7].forEach(function(i){poner(mensajes[i][0],mensajes[i][1],mensajes[i][2]);usados.push(i);});
+  setTimeout(automatico,44000);
+  form.addEventListener("submit",function(e){
+    e.preventDefault(); var t=texto.value.trim(); if(!t) return;
+    poner(nombre.value.trim()||"tu",t,"🙂"); texto.value=""; texto.focus();
+  });
+}
+
+function pintarCuentaAtras(){
+  var el=document.getElementById("cuentaAtrasTexto");
+  if(!el) return;
+  var sinPrograma={"2026-12-26":1,"2027-01-02":1,"2027-01-09":1};
+  function partesMadrid(fecha){
+    var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23",weekday:"short"}).formatToParts(fecha),o={};
+    p.forEach(function(x){o[x.type]=x.value;});
+    return o;
+  }
+  function clave(y,m,d){return y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");}
+  function objetivo(){
+    var ahora=new Date(), o=partesMadrid(ahora);
+    var diasSemana={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+    var hoyUTC=Date.UTC(+o.year,+o.month-1,+o.day);
+    var hastaSabado=(6-diasSemana[o.weekday]+7)%7;
+    var segundosHoy=(+o.hour)*3600+(+o.minute)*60+(+o.second);
+    if(hastaSabado===0 && segundosHoy>=19*3600+30*60) hastaSabado=7;
+    for(var i=0;i<6;i++){
+      var fecha=new Date(hoyUTC+(hastaSabado+i*7)*86400000);
+      var k=clave(fecha.getUTCFullYear(),fecha.getUTCMonth()+1,fecha.getUTCDate());
+      if(!sinPrograma[k]){
+        /* 19:30 en Madrid: en estas fechas CET (UTC+1); en verano CEST (UTC+2).
+           Se calcula el desfase real de Madrid para esa fecha. */
+        var aprox=new Date(fecha.getTime()+(19*3600+30*60)*1000);
+        var pm=partesMadrid(aprox);
+        var comoUTC=Date.UTC(+pm.year,+pm.month-1,+pm.day,+pm.hour,+pm.minute,+pm.second);
+        var desfase=comoUTC-aprox.getTime();
+        var destino=new Date(fecha.getTime()+(19*3600+30*60)*1000-desfase);
+        return {destino:destino,clave:k,esVuelta:(k==="2027-01-16"&&ahora<destino)};
+      }
+    }
+    return null;
+  }
+  function actualizar(){
+    var el2=document.getElementById("cuentaAtrasTexto");
+    if(!el2) return;
+    var obj=objetivo(); if(!obj) return;
+    var ms=obj.destino-new Date();
+    if(ms<=0){el2.textContent="¡Estamos en antena! Dale a Escuchar ahora.";return;}
+    var seg=Math.floor(ms/1000), d=Math.floor(seg/86400), h=Math.floor(seg%86400/3600), m=Math.floor(seg%3600/60), s=seg%60;
+    var falta=(d?d+(d===1?" día ":" días "):"")+h+" h "+String(m).padStart(2,"0")+" min "+String(s).padStart(2,"0")+" s";
+    el2.textContent=obj.esVuelta?("Vuelta el sábado 16 de enero a las 19:30 · faltan "+falta):("Próximo programa en "+falta);
+  }
+  actualizar();
+  if(window.__cuentaAtrasTimer) clearInterval(window.__cuentaAtrasTimer);
+  window.__cuentaAtrasTimer=setInterval(actualizar,1000);
+}
+
+function pintarRadioRecientes(){
+  var lista=document.getElementById("radioRecientes");
+  if(!lista) return;
+  var recientes=P.slice(0,4);
+  var hayLogo=logoProgramas();
+  lista.innerHTML=recientes.map(function(p){
+    var directo=p[2], viejo=p[3], blogDest=p[4] || enlaceBlogPrograma(p[1]);
+    var hrefEsc=directo?esc(directo):IVOOX;
+    var accion=directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"';
+    var chip='<a class="play canal escuchar" href="'+hrefEsc+'"'+accion+'>▶ Escuchar ahora</a>';
+    var extra=viejo?' <a class="play canal sec" href="'+esc(viejo)+'" target="_blank" rel="noopener">Archivo</a>':'';
+    if(p[5]) extra+=' <a class="play canal sec" href="'+esc(p[5])+'" onclick="return abrirSpotify(this.getAttribute(\'href\'))"><span class="pc-sec-ico" aria-hidden="true">▶</span>Spotify</a>';
+    extra+=' <a class="play canal sec" href="/programa/'+encodeURIComponent(p[0])+'/"><span class="pc-sec-ico" aria-hidden="true">📄</span>Ficha</a>';
+    extra+=' <a class="play canal sec" href="/fotosprograma/?programa='+encodeURIComponent(p[0])+'"><span class="pc-sec-ico" aria-hidden="true">📷</span>Fotos</a>';
+    var fotos=(FOTOS_PROGRAMAS&&FOTOS_PROGRAMAS[String(p[0])])||[];
+    var urlCompartir=(function(){
+      if(directo){var mi=String(directo).match(/player_ej_(\d+)/i);return mi?"https://go.ivoox.com/rf/"+mi[1]:directo;}
+      return p[4]||blogDest||IVOOX;
+    })();
+    extra+=' <button type="button" class="play canal sec" data-t="'+esc("Programa "+p[0]+": "+p[1])+'" data-u="'+esc(urlCompartir)+'" onclick="return compartirPrograma(this)"><span class="pc-sec-ico" aria-hidden="true">↗</span>Compartir</button>';
+    var portada=fotos.filter(function(x){return /(^|\/)portada[^\/]*$/i.test(String(x));})[0]||fotos[0];
+    var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMovil(portada))+'" srcset="'+esc(fotoMovil(portada))+' 320w, '+esc(fotoMin(portada))+' 480w" sizes="(max-width:800px) 155px, 220px" alt="Foto del programa '+esc(p[0])+'" loading="lazy" decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>');
+    return '<li class="pc"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><a class="blog-programa" href="/programa/'+p[0]+'/" title="Abrir ficha del programa">'+esc(p[1])+'</a></span></div><div class="pc-botones">'+chip+'<div class="pc-sec">'+extra+'</div></div></li>';
+  }).join("");
+  lista.querySelectorAll("img.pc-foto").forEach(function(img){conRespaldo(img,img.getAttribute("data-f"));});
+  if(FOTOS_PROGRAMAS===null && !lista.dataset.fotosPedidas){
+    lista.dataset.fotosPedidas="1";
+    cargarFotosProgramas();
+  }
+}
 
 vistas.contacto=function(){
   var mapa="https://www.google.com/maps?q=40.6429147,-3.9884136&z=16&hl=es&output=embed";
@@ -701,6 +889,7 @@ function cargarFotosProgramas(){
     FOTOS_PROGRAMAS=programas||{};
     var q=document.getElementById("q");
     pintarProgramas(q?q.value:"");
+    if(document.getElementById("radioRecientes")){pintarRadioRecientes();pintarCuentaAtras();pintarChatRadio();pintarContadorRadio();}
   });
 }
 function pintarProgramas(f){
@@ -1314,6 +1503,7 @@ function pintar(){
     q.addEventListener("input",function(){pintarProgramas(q.value);});
   }
   if(r==="inicio"){montarDial();cargarFeed();}
+  if(r==="radio"){pintarRadioRecientes();pintarCuentaAtras();pintarChatRadio();pintarContadorRadio();}
   if(r==="galeria") montarGaleria();
   if(r==="fotosprograma") montarFotosPrograma();
   if(r==="contacto") montarFormulario();
