@@ -299,8 +299,8 @@ vistas.galeria=function(){
     '<div class="galeria-miniaturas" id="galMiniaturas"></div>'+
     '<div class="enlaces">'+
       '<a href="https://inconformistasfm.blogspot.com/p/galeria.html" target="_blank" rel="noopener">Galería del blog<small>Todas las fotos publicadas allí</small></a>'+
-      '<a href="https://www.youtube.com/user/Inconformistasfm" target="_blank" rel="noopener">Canal de YouTube<small>Entrevistas en vídeo</small></a>'+
-      '<a href="https://www.facebook.com/profile.php?id=100001375665552" target="_blank" rel="noopener">Facebook<small>El día a día del programa</small></a>'+
+      '<a class="con-ico" href="https://www.youtube.com/user/Inconformistasfm" target="_blank" rel="noopener" aria-label="Canal de YouTube de Inconformistas FM"><span class="red-ico youtube" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 8.2v7.6c0 .8.9 1.3 1.6.9l6-3.8c.6-.4.6-1.4 0-1.8l-6-3.8c-.7-.4-1.6.1-1.6.9z" fill="#fff"/></svg></span><span>Canal de YouTube<small>Entrevistas en vídeo</small></span></a>'+
+      '<a class="con-ico" href="https://www.facebook.com/inconformistas.fm" target="_blank" rel="noopener" aria-label="Página de Facebook de Inconformistas FM"><span class="red-ico facebook" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.2 20.5v-6.8h2.3l.35-2.7h-2.65V9.3c0-.78.22-1.31 1.34-1.31h1.43V5.6c-.25-.03-1.1-.11-2.08-.11-2.06 0-3.47 1.26-3.47 3.56V11H9.1v2.7h2.32v6.8z" fill="#fff"/></svg></span><span>Facebook<small>El día a día del programa</small></span></a>'+
     '</div>'+
     '<div class="nota"><p>¿Tienes fotos de algún programa o concierto? Mándanoslas y las publicamos: <a href="mailto:inconformistas.radiovillalba@gmail.com">inconformistas.radiovillalba@gmail.com</a></p></div>'+
   '</div></section>';
@@ -349,9 +349,11 @@ vistas.contacto=function(){
       '</div></div>'+
     '<div class="ficha"><h3>Síguenos</h3>'+
       '<div class="enlaces">'+
-        '<a href="http://twitter.com/Inconformistas_" target="_blank" rel="noopener">X / Twitter<small>@Inconformistas_</small></a>'+
-        '<a href="https://www.facebook.com/profile.php?id=100001375665552" target="_blank" rel="noopener">Facebook<small>Inconformistas FM</small></a>'+
-        '<a href="https://www.youtube.com/user/Inconformistasfm" target="_blank" rel="noopener">YouTube<small>Entrevistas en vídeo</small></a>'+
+        '<a class="con-ico" href="https://www.instagram.com/inconformistasfm/" target="_blank" rel="noopener" aria-label="Instagram de Inconformistas FM (@inconformistasfm)"><span class="red-ico instagram" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="17.2" cy="6.8" r="1.4" fill="#fff"/></svg></span><span>Instagram<small>@inconformistasfm</small></span></a>'+
+        '<a class="con-ico" href="https://www.tiktok.com/@inconformistasfm" target="_blank" rel="noopener" aria-label="TikTok de Inconformistas FM (@inconformistasfm)"><span class="red-ico tiktok" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 4v9.6a3.9 3.9 0 1 1-3.2-3.8" fill="none" stroke="#25F4EE" stroke-width="2.4" stroke-linecap="round" transform="translate(-.7 .5)"/><path d="M14.5 4v9.6a3.9 3.9 0 1 1-3.2-3.8" fill="none" stroke="#FE2C55" stroke-width="2.4" stroke-linecap="round" transform="translate(.7 -.5)"/><path d="M14.5 4v9.6a3.9 3.9 0 1 1-3.2-3.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M14.5 4c.4 2.3 1.9 3.9 4.3 4.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span><span>TikTok<small>@inconformistasfm</small></span></a>'+
+        '<a class="con-ico" href="https://x.com/Inconformistas_" target="_blank" rel="noopener" aria-label="Inconformistas FM en X (@Inconformistas_)"><span class="red-ico x" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3.5h3.7l4.1 5.6 4.8-5.6h3.4l-6.5 7.5 6.9 9.5h-3.7l-4.5-6.2-5.3 6.2H3.5l7-8.1z" fill="#fff"/></svg></span><span>X<small>@Inconformistas_</small></span></a>'+
+        '<a class="con-ico" href="https://www.facebook.com/inconformistas.fm" target="_blank" rel="noopener" aria-label="Página de Facebook de Inconformistas FM"><span class="red-ico facebook" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.2 20.5v-6.8h2.3l.35-2.7h-2.65V9.3c0-.78.22-1.31 1.34-1.31h1.43V5.6c-.25-.03-1.1-.11-2.08-.11-2.06 0-3.47 1.26-3.47 3.56V11H9.1v2.7h2.32v6.8z" fill="#fff"/></svg></span><span>Facebook<small>Inconformistas FM</small></span></a>'+
+        '<a class="con-ico" href="https://www.youtube.com/user/Inconformistasfm" target="_blank" rel="noopener" aria-label="Canal de YouTube de Inconformistas FM"><span class="red-ico youtube" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 8.2v7.6c0 .8.9 1.3 1.6.9l6-3.8c.6-.4.6-1.4 0-1.8l-6-3.8c-.7-.4-1.6.1-1.6.9z" fill="#fff"/></svg></span><span>YouTube<small>Entrevistas en vídeo</small></span></a>'+
         '<a href="'+BLOG+'" target="_blank" rel="noopener">Blog antiguo<small>Todo el histórico en Blogger</small></a>'+
       '</div></div>'+
   '</div></section>';
@@ -508,7 +510,8 @@ var ENTREVISTAS_TOP=[
   {id:"blas-canto",nombre:"Blas Cantó",foto:"/img/blas-canto-top.jpg",programas:[],pendiente:true},
   {id:"nacho-campillo",nombre:"Nacho Campillo",foto:"/fotos-programas/245/foto01.jpg",programas:[245]},
   {id:"eduardo-gomez",nombre:"Eduardo Gómez",foto:"/img/eduardo-gomez-top.jpg",programas:[70]},
-  {id:"alberto-comesana",nombre:"Alberto Comesaña",foto:"/img/alberto-comesana-top.jpg",programas:[],pendiente:true}
+  {id:"alberto-comesana",nombre:"Alberto Comesaña",foto:"/img/alberto-comesana-top.jpg",programas:[],pendiente:true},
+  {id:"natalia",nombre:"Natalia",foto:"/img/natalia.jpg",programas:[11]}
 ];
 var PROGS_VISTA="todos", PROGS_TOP_ABIERTO=null;
 function esEntrevistaPrograma(p){return PROGRAMAS_NO_ENTREVISTA.indexOf(p[0])===-1;}

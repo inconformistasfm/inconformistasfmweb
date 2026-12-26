@@ -244,8 +244,31 @@
   footer{border-top:3px solid var(--tinta);background:var(--uva);color:#fff;padding:32px 0 44px;margin-top:20px}
   footer a{color:#fff;font-weight:700}
   footer a:hover{color:var(--sol)}
-  footer .fin{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:14px}
+  footer .fin{display:flex;gap:10px 8px;flex-wrap:wrap;align-items:flex-start;margin-bottom:16px}
   footer small{opacity:.8}
+  /* logos de aplicaciones en el pie, con nombre pequeño */
+  .red-enlace{display:flex;flex-direction:column;align-items:center;gap:6px;width:72px;min-height:76px;
+    padding:4px 2px;border-radius:16px;text-decoration:none;text-align:center}
+  .red-enlace:hover{color:var(--sol)}
+  .red-enlace:focus-visible{outline:3px solid var(--sol);outline-offset:3px}
+  .red-nombre{font-size:11px;line-height:1.15;font-weight:800}
+  .red-ico{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;flex:0 0 auto;
+    border:3px solid var(--tinta);border-radius:50%;box-shadow:3px 3px 0 var(--tinta);text-decoration:none;
+    transition:transform .12s,box-shadow .12s}
+  .red-ico svg{width:26px;height:26px;display:block}
+  .red-enlace:hover .red-ico,.enlaces a.con-ico:hover .red-ico{transform:translate(2px,2px) rotate(-3deg);box-shadow:1px 1px 0 var(--tinta)}
+  .red-ico.blog{background:#FF5722}
+  .red-ico.facebook{background:#1877F2}
+  .red-ico.instagram{background:linear-gradient(45deg,#FEDA75,#FA7E1E 30%,#D62976 55%,#962FBF 80%,#4F5BD5)}
+  .red-ico.x{background:#000}
+  .red-ico.tiktok{background:#000}
+  .red-ico.ivoox{background:#F39200}
+  .red-ico.youtube{background:#FF0000}
+  .red-ico.spotify{background:#1DB954}
+  .red-ico.correo{background:var(--turquesa)}
+  .enlaces a.con-ico{display:flex;align-items:center;gap:16px}
+  .enlaces a.con-ico .red-ico{width:52px;height:52px}
+  .enlaces a.con-ico .red-ico svg{width:28px;height:28px}
 
   @media (max-width:860px){
     .cifras{grid-template-columns:1fr}
@@ -522,7 +545,8 @@
     .sintonizador-escala{margin-left:4px;margin-right:4px}
 
     footer{padding:26px 0 34px}
-    footer .fin{flex-direction:column;gap:8px}
+    footer .fin{flex-direction:row;gap:12px 4px}
+    .red-enlace{width:calc(25% - 3px);min-width:64px}
   }
 
   @media (max-width: 420px){
