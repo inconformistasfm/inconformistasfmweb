@@ -974,3 +974,28 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
 .radio-chat-fila button{border:0;border-radius:10px;background:var(--frambuesa);color:#fff;font-weight:900;font-size:15px;padding:0 18px;cursor:pointer}
 @media(max-width:760px){.directo-chat-btn{padding:16px 14px}.radio-chat-lista{height:280px}.radio-chat-cab{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.directo-chat-btn{animation:none}}
+
+/* Radio online de un vistazo: lo principal cabe en la primera pantalla */
+.radio-seccion{padding-top:16px}
+.radio-seccion h2{font-size:clamp(28px,4vw,38px);margin-bottom:4px}
+.radio-seccion .intro{font-size:16px;margin-bottom:14px}
+.radio-seccion .directo-tarjeta{margin-top:0;padding:16px 18px 18px}
+.radio-seccion .directo-ojos{width:128px;height:50px;margin-bottom:6px}
+.radio-seccion .directo-tarjeta h3{font-size:clamp(24px,4vw,34px);margin:4px 0 0}
+.radio-seccion .directo-ondas{height:20px;margin:8px 0 2px}
+.radio-seccion .directo-acciones{margin-top:6px;gap:10px}
+.radio-seccion .directo-btn{font-size:clamp(19px,3.4vw,24px);padding:12px 28px}
+.radio-seccion .directo-chat-btn{margin-top:12px;padding:12px 16px;font-size:clamp(19px,3.8vw,25px)}
+.radio-seccion .directo-chat-btn span{margin-top:2px;font-size:13px}
+.directo-oyentes-btn{display:block;width:min(540px,100%);margin:12px auto 0;background:var(--sol);color:var(--tinta);border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 3px var(--sol);font-size:clamp(16px,3.4vw,20px);font-weight:900;line-height:1.2;padding:12px 16px;text-align:center}
+.directo-oyentes-btn:hover{color:var(--tinta);filter:brightness(1.05)}
+.radio-seccion .cuenta-atras{margin-top:14px;padding:10px 14px;border:0;box-shadow:none;border-radius:14px;color:var(--tinta)}
+.radio-seccion .cuenta-atras b{font-size:16px}
+.radio-seccion .cuenta-atras span{font-size:15px}
+.radio-plataformas{justify-content:center;margin-top:16px}
+@media(max-width:760px){
+  .radio-seccion{padding-top:12px}
+  .radio-seccion .directo-tarjeta{padding:14px 14px 16px}
+  .radio-seccion .directo-ojos{width:112px;height:44px}
+  .radio-seccion .directo-acciones .btn{padding:11px 20px}
+}

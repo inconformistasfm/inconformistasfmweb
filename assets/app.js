@@ -305,18 +305,22 @@ vistas.galeria=function(){
 };
 
 vistas.radio=function(){
-  return '<section class="seccion"><div class="wrap">'+
+  return '<section class="seccion radio-seccion"><div class="wrap">'+
     '<h2>Radio online</h2>'+
-    '<p class="intro">Inconformistas FM suena los sábados a las 19:30 en Radio Villalba, 107.4 FM. Si te pilla lejos, escúchalo por internet.</p>'+
+    '<p class="intro">Sábados a las 19:30 en Radio Villalba, 107.4 FM, y por internet desde aquí.</p>'+
     '<div class="directo-tarjeta">'+
       '<img class="directo-ojos" src="/img/logo.png" alt="Inconformistas FM">'+
       '<p class="directo-kicker"><span class="directo-punto" aria-hidden="true"></span>107.4 FM · Collado Villalba</p>'+
       '<h3>Radio Villalba en directo</h3>'+
-      '<p class="directo-sub">Un toque y a escuchar. Sin sintonizar nada.</p>'+
       '<div class="directo-ondas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>'+
       '<div class="acciones directo-acciones"><a class="btn directo-btn" id="btnDirecto" href="#" onclick="return iniciarRadio();">▶ Escuchar ahora</a>'+
       '<button type="button" class="btn blanco" onclick="cerrarRadio();return false;">Parar</button></div>'+
-      '<button type="button" class="btn directo-chat-btn" id="btnChatRadio" aria-expanded="false" aria-controls="chatRadio" onclick="return alternarChatRadio();">💬 Entra al chat de oyentes<span>Comenta el directo aquí mismo</span></button>'+
+      '<button type="button" class="btn directo-chat-btn" id="btnChatRadio" aria-expanded="false" aria-controls="chatRadio" onclick="return alternarChatRadio();">💬 Abrir el chat de oyentes<span>Se abre aquí debajo, sin salir de la página</span></button>'+
+      '<a class="btn directo-oyentes-btn" href="directo-inconformistas.html" target="_blank" rel="noopener">👥 Página de directo: oyentes, mapa y contador ↗</a>'+
+      '<div class="cuenta-atras" id="cuentaAtras" aria-live="polite">'+
+        '<b>📻 Inconformistas FM · sábados a las 19:30</b>'+
+        '<span id="cuentaAtrasTexto">Calculando el próximo programa…</span>'+
+      '</div>'+
     '</div>'+
     '<section class="radio-chat" id="chatRadio" aria-label="Chat de oyentes" hidden>'+
       '<div class="radio-chat-cab"><span>💬 Chat de oyentes</span><small>● EN DIRECTO</small></div>'+
@@ -327,15 +331,10 @@ vistas.radio=function(){
         '<button type="submit">Enviar</button></div>'+
       '</form>'+
     '</section>'+
-    '<div class="cuenta-atras" id="cuentaAtras" aria-live="polite">'+
-      '<b>📻 Inconformistas FM · sábados a las 19:30</b>'+
-      '<span id="cuentaAtrasTexto">Calculando el próximo programa…</span>'+
-    '</div>'+
-    '<div class="acciones" style="margin-top:18px">'+
+    '<div class="acciones radio-plataformas">'+
       '<a class="btn blanco" href="'+IVOOX+'" target="_blank" rel="noopener">Escuchar en iVoox</a>'+
       '<a class="btn blanco" href="'+SPOTIFY+'" target="_blank" rel="noopener">Escuchar en Spotify</a>'+
     '</div>'+
-    '<div class="nota"><p>¿Quieres la página completa del directo, con mapa de conexiones y contador de audiencia? <a href="directo-inconformistas.html" target="_blank" rel="noopener">Ábrela en una pestaña nueva</a>.</p></div>'+
     '<h2 style="margin-top:38px">¿Fuera de hora? Escucha los últimos programas</h2>'+
     '<p class="intro">El último programa y los recientes, sin salir de aquí.</p>'+
     '<ul class="progs" id="radioRecientes"></ul>'+
@@ -349,7 +348,7 @@ function alternarChatRadio(){
   var abrir=chat.hidden;
   chat.hidden=!abrir;
   btn.setAttribute("aria-expanded",abrir?"true":"false");
-  btn.innerHTML=abrir?'💬 Cerrar el chat de oyentes<span>El directo sigue sonando</span>':'💬 Entra al chat de oyentes<span>Comenta el directo aquí mismo</span>';
+  btn.innerHTML=abrir?'💬 Cerrar el chat de oyentes<span>El directo sigue sonando</span>':'💬 Abrir el chat de oyentes<span>Se abre aquí debajo, sin salir de la página</span>';
   if(abrir){
     var lista=document.getElementById("chatRadioLista");
     if(lista) lista.scrollTop=lista.scrollHeight;
