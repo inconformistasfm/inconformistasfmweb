@@ -308,15 +308,63 @@ vistas.radio=function(){
   return '<section class="seccion"><div class="wrap">'+
     '<h2>Radio online</h2>'+
     '<p class="intro">Inconformistas FM suena los sábados a las 19:30 en Radio Villalba, 107.4 FM. Si te pilla lejos, escúchalo por internet.</p>'+
-    '<div class="acciones" style="margin-top:0">'+
-      '<a class="btn rosa" href="directo-inconformistas.html" target="_blank" rel="noopener" onclick="event.stopPropagation();">¡Vamos al directo!!!</a>'+
+    '<div class="radio radio-online-dial">'+
+      '<div class="radiotop"><span class="luz" id="luz"></span><b>Sintoniza el dial</b><span>mueve la ruedecita hasta el 107.4</span></div>'+
+      '<div class="radiobody">'+
+        '<img class="radio-ojos" src="/img/logo.png" alt="Inconformistas FM">'+
+        '<div class="pantalla"><span class="freq" id="freq">88.0<small>FM</small></span></div>'+
+        '<p class="estado" id="estado">Solo se oye ruido\u2026 sigue girando.</p>'+
+        '<div class="pista">'+
+          '<div class="rayas"></div><div class="marca74"></div><div class="aguja" id="aguja" style="left:0%"></div>'+
+          '<input class="dial" id="dial" type="range" min="880" max="1080" step="1" value="880" aria-label="Dial de 88.0 a 108.0 FM">'+
+        '</div>'+
+        '<p class="pistanota">Arrástralo con el ratón, con el dedo o con las flechas del teclado. Al llegar al 107.4 suena Radio Villalba en directo.</p>'+
+        '<div class="acciones"><a class="btn rosa" id="btnDirecto" href="#" onclick="return iniciarRadio();">Escuchar en directo</a>'+
+        '<button type="button" class="btn blanco" onclick="cerrarRadio();return false;">Parar</button></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="acciones" style="margin-top:22px">'+
+      '<a class="btn blanco" href="directo-inconformistas.html" target="_blank" rel="noopener" onclick="event.stopPropagation();">¡Vamos al directo!!!</a>'+
       '<a class="btn blanco" href="'+IVOOX+'" target="_blank" rel="noopener">Escuchar en iVoox</a>'+
       '<a class="btn blanco" href="'+SPOTIFY+'" target="_blank" rel="noopener">Escuchar en Spotify</a>'+
     '</div>'+
-    '<div class="nota"><p>¡Vamos al directo!!! abre una página nueva con el reproductor, mapa de conexiones y contador de audiencia.</p></div>'+
-    '<p style="margin-top:28px">¿Te has perdido un programa? Está en el <a href="/programas/">archivo</a>.</p>'+
+    '<h2 style="margin-top:38px">¿Fuera de hora? Escucha los últimos programas</h2>'+
+    '<p class="intro">El último programa y los recientes, sin salir de aquí.</p>'+
+    '<ul class="progs" id="radioRecientes"></ul>'+
+    '<div class="acciones"><a class="btn blanco" href="/programas/">🎧 Todos los programas</a></div>'+
   '</div></section>';
 };
+
+function pintarRadioRecientes(){
+  var lista=document.getElementById("radioRecientes");
+  if(!lista) return;
+  var recientes=P.slice(0,4);
+  var hayLogo=logoProgramas();
+  lista.innerHTML=recientes.map(function(p){
+    var directo=p[2], viejo=p[3], blogDest=p[4] || enlaceBlogPrograma(p[1]);
+    var hrefEsc=directo?esc(directo):IVOOX;
+    var accion=directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"';
+    var chip='<a class="play canal escuchar" href="'+hrefEsc+'"'+accion+'>▶ Escuchar ahora</a>';
+    var extra=viejo?' <a class="play canal sec" href="'+esc(viejo)+'" target="_blank" rel="noopener">Archivo</a>':'';
+    if(p[5]) extra+=' <a class="play canal sec" href="'+esc(p[5])+'" onclick="return abrirSpotify(this.getAttribute(\'href\'))"><span class="pc-sec-ico" aria-hidden="true">▶</span>Spotify</a>';
+    extra+=' <a class="play canal sec" href="/programa/'+encodeURIComponent(p[0])+'/"><span class="pc-sec-ico" aria-hidden="true">📄</span>Ficha</a>';
+    extra+=' <a class="play canal sec" href="/fotosprograma/?programa='+encodeURIComponent(p[0])+'"><span class="pc-sec-ico" aria-hidden="true">📷</span>Fotos</a>';
+    var fotos=(FOTOS_PROGRAMAS&&FOTOS_PROGRAMAS[String(p[0])])||[];
+    var urlCompartir=(function(){
+      if(directo){var mi=String(directo).match(/player_ej_(\d+)/i);return mi?"https://go.ivoox.com/rf/"+mi[1]:directo;}
+      return p[4]||blogDest||IVOOX;
+    })();
+    extra+=' <button type="button" class="play canal sec" data-t="'+esc("Programa "+p[0]+": "+p[1])+'" data-u="'+esc(urlCompartir)+'" onclick="return compartirPrograma(this)"><span class="pc-sec-ico" aria-hidden="true">↗</span>Compartir</button>';
+    var portada=fotos.filter(function(x){return /(^|\/)portada[^\/]*$/i.test(String(x));})[0]||fotos[0];
+    var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMovil(portada))+'" srcset="'+esc(fotoMovil(portada))+' 320w, '+esc(fotoMin(portada))+' 480w" sizes="(max-width:800px) 155px, 220px" alt="Foto del programa '+esc(p[0])+'" loading="lazy" decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>');
+    return '<li class="pc"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><a class="blog-programa" href="/programa/'+p[0]+'/" title="Abrir ficha del programa">'+esc(p[1])+'</a></span></div><div class="pc-botones">'+chip+'<div class="pc-sec">'+extra+'</div></div></li>';
+  }).join("");
+  lista.querySelectorAll("img.pc-foto").forEach(function(img){conRespaldo(img,img.getAttribute("data-f"));});
+  if(FOTOS_PROGRAMAS===null && !lista.dataset.fotosPedidas){
+    lista.dataset.fotosPedidas="1";
+    cargarFotosProgramas();
+  }
+}
 
 vistas.contacto=function(){
   var mapa="https://www.google.com/maps?q=40.6429147,-3.9884136&z=16&hl=es&output=embed";
@@ -701,6 +749,7 @@ function cargarFotosProgramas(){
     FOTOS_PROGRAMAS=programas||{};
     var q=document.getElementById("q");
     pintarProgramas(q?q.value:"");
+    if(document.getElementById("radioRecientes")) pintarRadioRecientes();
   });
 }
 function pintarProgramas(f){
@@ -1314,6 +1363,7 @@ function pintar(){
     q.addEventListener("input",function(){pintarProgramas(q.value);});
   }
   if(r==="inicio"){montarDial();cargarFeed();}
+  if(r==="radio"){montarDial();pintarRadioRecientes();}
   if(r==="galeria") montarGaleria();
   if(r==="fotosprograma") montarFotosPrograma();
   if(r==="contacto") montarFormulario();

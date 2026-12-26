@@ -930,3 +930,12 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
 .hero-aside .cm-escucha:hover{
   transform:translateY(-2px);
 }
+
+/* Radio online: dial protagonista y ojos que se encienden al sintonizar */
+.radio-online-dial{max-width:760px;margin:26px auto 8px}
+.radio-online-dial .radiobody{text-align:center}
+.radio-ojos{width:150px;max-width:45%;height:auto;margin:4px auto 8px;display:block;filter:grayscale(1);opacity:.45;transition:filter .3s,opacity .3s}
+.radio-online-dial:has(.luz.on) .radio-ojos{filter:drop-shadow(0 0 14px rgba(255,196,61,.75));opacity:1}
+.radio-online-dial .pantalla{justify-content:center}
+.radio-online-dial .acciones{justify-content:center}
+@media(max-width:760px){.radio-ojos{width:120px}}
