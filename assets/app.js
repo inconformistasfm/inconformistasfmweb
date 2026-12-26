@@ -1463,10 +1463,10 @@ pintar();
   var TITULO = "Entrevista a Juanma Hontoria por una IA";
   var ALT_FOTO = "Cartel de Muse IA entrevista a Juanma Hontoria, locutor de Inconformistas FM, sábado 19 de diciembre a las 19:30 en Radio Villalba 107.4 FM";
   var PARRAFOS = [
-    'Este sábado 19 de diciembre, en Inconformistas FM, se cambian los papeles: hoy demostramos que una IA puede ser locutora.',
+    'En Inconformistas FM, se cambian los papeles: hoy demostramos que una IA puede ser locutora.',
     'Muse, la inteligencia artificial de Meta, entrevista a Juanma Hontoria, nuestro locutor y director, que pasa al otro lado del micrófono para contarnos todo sobre el programa: cómo nació, qué se cuece cada sábado en Radio Villalba y qué hace un inconformista cuando se apaga el piloto rojo. Y también nos habla de su otra vida, la de escritor de poesía.',
     'El que pregunta siempre, preguntado por una máquina. A ver qué sale de ahí.',
-    'Sábado 19 de diciembre · 19:30 · Radio Villalba 107.4 FM y en inconformistasfm.es'
+    '19:30 · Radio Villalba 107.4 FM y en inconformistasfm.es'
   ];
   var ESTILO_P = 'margin:0 0 8px;color:var(--suave);font-size:13px;line-height:1.45';
   function aplicar(){
