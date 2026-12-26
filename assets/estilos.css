@@ -178,6 +178,35 @@
   @media(max-width:800px){ul.progs#lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:520px){ul.progs#lista{grid-template-columns:minmax(0,1fr);gap:14px}#lista .pc-foto,#lista .pc-sinfoto{height:200px}}
 
+
+  /* ---------- organización de programas: filtros y Top ---------- */
+  .filtros-programas{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+  .filtro-programa{font-family:"Karla",system-ui,sans-serif;font-weight:800;font-size:16px;color:var(--tinta);background:var(--papel);border:3px solid var(--tinta);border-radius:99px;padding:10px 20px;cursor:pointer;box-shadow:3px 3px 0 var(--tinta);transition:transform .12s,box-shadow .12s,background .12s,color .12s}
+  .filtro-programa:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--tinta);background:var(--sol)}
+  .filtro-programa.activa{background:var(--frambuesa);color:#fff}
+  .top-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:4px 0 22px}
+  .top-card{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;padding:12px;text-align:left;font-family:"Karla",system-ui,sans-serif;color:var(--tinta);background:var(--papel);border:3px solid var(--tinta);border-radius:22px;box-shadow:var(--dura);cursor:pointer;transition:transform .12s,box-shadow .12s}
+  .top-card:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--tinta)}
+  .top-card.abierta{background:#FFF4DE;outline:3px solid var(--turquesa);outline-offset:2px}
+  .top-media{position:relative;display:block;overflow:hidden;border-radius:16px;border:2px solid var(--tinta);background:linear-gradient(135deg,var(--uva),var(--frambuesa));aspect-ratio:4/3}
+  .top-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
+  .top-iniciales{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-family:"Fraunces",Georgia,serif;font-size:clamp(42px,7vw,72px);font-weight:900;color:#fff;letter-spacing:.04em;text-shadow:3px 3px 0 rgba(43,27,61,.45)}
+  .top-estrella{position:absolute;right:8px;top:8px;background:var(--sol);border:2px solid var(--tinta);border-radius:99px;padding:2px 7px;font-size:14px;line-height:1.3}
+  .top-nombre{font-family:"Fraunces",Georgia,serif;font-size:21px;font-weight:900;line-height:1.08;overflow-wrap:anywhere}
+  .top-cuenta{font-weight:700;color:var(--suave);font-size:14px}
+  .top-accion{margin-top:auto;font-weight:800;color:var(--uva);font-size:14px}
+  .top-panel{grid-column:1/-1;background:var(--papel);border:3px solid var(--tinta);border-radius:22px;box-shadow:var(--dura);padding:20px;margin:0 0 24px}
+  .top-panel h3{margin-bottom:12px}
+  .top-panel p{margin:0;color:var(--suave);font-weight:600}
+  ul.top-programas{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  ul.top-programas li{display:flex;align-items:center;gap:12px;min-width:0;background:var(--nata);border:2px solid var(--tinta);border-radius:14px;padding:10px 12px}
+  ul.top-programas li>a:first-of-type{flex:1;min-width:0;color:var(--tinta);font-weight:800;text-decoration:none;overflow-wrap:anywhere}
+  ul.top-programas li>a:first-of-type:hover{color:var(--uva);text-decoration:underline}
+  .top-num{flex:none;background:var(--sol);border:2px solid var(--tinta);border-radius:99px;padding:2px 9px;font-family:"Fraunces",Georgia,serif;font-weight:900;font-size:13px}
+  @media(max-width:1000px){.top-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:700px){.top-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.top-card{padding:9px;border-radius:18px}.top-nombre{font-size:18px}.filtro-programa{flex:1 1 auto;padding:10px 12px;font-size:15px}}
+  @media(max-width:360px){.top-grid{grid-template-columns:minmax(0,1fr)}.top-media{aspect-ratio:16/9}ul.top-programas li{align-items:flex-start;flex-wrap:wrap}ul.top-programas li>a:first-of-type{flex-basis:calc(100% - 86px)}}
+
   /* ---------- enlaces ---------- */
   .enlaces{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
   .enlaces a{display:block;background:var(--papel);border:3px solid var(--tinta);border-radius:18px;padding:16px 18px;

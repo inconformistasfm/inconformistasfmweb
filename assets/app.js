@@ -218,8 +218,14 @@ vistas.programas=function(){
   return '<section class="seccion"><div class="wrap">'+
     '<h2>Programas</h2>'+
     '<p class="intro">Todas las entrevistas emitidas desde que empezó el programa. Busca por artista, grupo, asociación o fecha y escúchalo en iVoox.</p>'+
-    '<div class="buscador"><input id="q" type="search" placeholder="🔍  Barei, Chenoa, Eurovisión, 2015…" autocomplete="off"></div>'+
-    '<p class="contador" id="contador"></p>'+
+    '<div class="filtros-programas" role="group" aria-label="Filtrar programas">'+
+      '<button type="button" class="filtro-programa" data-vista="todos" aria-pressed="true" onclick="return cambiarVistaProgramas(\'todos\')">Todos</button>'+
+      '<button type="button" class="filtro-programa" data-vista="entrevistas" aria-pressed="false" onclick="return cambiarVistaProgramas(\'entrevistas\')">Solo entrevistas</button>'+
+      '<button type="button" class="filtro-programa" data-vista="top" aria-pressed="false" onclick="return cambiarVistaProgramas(\'top\')">⭐ Entrevistas top</button>'+
+    '</div>'+
+    '<div class="buscador"><input id="q" type="search" placeholder="🔍  Barei, Chenoa, Eurovisión, 2015…" autocomplete="off" aria-label="Buscar programas"></div>'+
+    '<p class="contador" id="contador" aria-live="polite"></p>'+
+    '<div id="topProgramas"></div>'+
     '<ul class="progs" id="lista"></ul>'+
     '<div class="nota"><p>Los programas que aún no tienen audio subido llevan al canal del programa en <a href="'+IVOOX+'" target="_blank" rel="noopener">iVoox</a>. Los más antiguos conservan su enlace original de archivo.</p></div>'+
   '</div></section>';
@@ -478,6 +484,99 @@ function abrirYoutube(id){
   return false;
 }
 
+
+/* ---------- organización de programas (rama organizacion-programas) ----------
+   Clasificación mantenible:
+   - Por defecto, un programa con invitado, grupo, asociación o proyecto en
+     el título se considera entrevista, aunque el título no diga «entrevista».
+   - PROGRAMAS_NO_ENTREVISTA recoge a mano los especiales, temas, fechas sin
+     invitado identificado y programas de equipo/opinión conocidos.
+   - Para corregir un caso basta mover su número a esa lista o sacarlo de ella.
+   - ENTREVISTAS_TOP agrupa por artista los números de programa confirmados
+     en datos/programas.js. Blas Cantó y Alberto Comesaña quedan pendientes
+     de vincular: no aparecen literalmente en los títulos actuales. */
+var PROGRAMAS_NO_ENTREVISTA=[1,2,3,4,5,6,7,8,10,13,18,19,20,22,25,26,27,33,37,40,41,43,46,51,71,92,101,105,109,112,115,116,151,153,154,156,157,164,165,176,186,187,200,227,244,250,256,266,267,268,275,278,279,280,283,284];
+var ENTREVISTAS_TOP=[
+  {id:"chenoa",nombre:"Chenoa",foto:FOTO_CHENOA,programas:[133]},
+  {id:"maria-villalon",nombre:"María Villalón",foto:FOTO_VILLALON,programas:[74,49,45,38,14,9]},
+  {id:"barei",nombre:"Barei",foto:FOTO_BAREI,programas:[188,135,117,104,86,61]},
+  {id:"merche",nombre:"Merche",foto:FOTO_MERCHE,programas:[177,102]},
+  {id:"los-inhumanos",nombre:"Los Inhumanos",foto:"",programas:[66]},
+  {id:"ismael-beiro",nombre:"Ismael Beiro",foto:"",programas:[47]},
+  {id:"lucia-perez",nombre:"Lucía Pérez",foto:"",programas:[254,29]},
+  {id:"auryn",nombre:"Auryn",foto:"",programas:[38]},
+  {id:"blas-canto",nombre:"Blas Cantó",foto:"",programas:[],pendiente:true},
+  {id:"nacho-campillo",nombre:"Nacho Campillo",foto:"/fotos-programas/245/foto01.jpg",programas:[245]},
+  {id:"eduardo-gomez",nombre:"Eduardo Gómez",foto:"",programas:[70]},
+  {id:"alberto-comesana",nombre:"Alberto Comesaña",foto:"",programas:[],pendiente:true}
+];
+var PROGS_VISTA="todos", PROGS_TOP_ABIERTO=null;
+function esEntrevistaPrograma(p){return PROGRAMAS_NO_ENTREVISTA.indexOf(p[0])===-1;}
+function normalizarBusqueda(t){
+  t=String(t||"").toLowerCase();
+  try{t=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"");}catch(e){}
+  return t;
+}
+function cambiarVistaProgramas(vista){
+  PROGS_VISTA=vista;
+  if(vista!=="top") PROGS_TOP_ABIERTO=null;
+  var q=document.getElementById("q");
+  pintarProgramas(q?q.value:"");
+  return false;
+}
+function abrirTopPrograma(id){
+  PROGS_TOP_ABIERTO=(PROGS_TOP_ABIERTO===id?null:id);
+  var q=document.getElementById("q");
+  pintarProgramas(q?q.value:"");
+  return false;
+}
+function inicialesTop(nombre){
+  return nombre.split(/\s+/).filter(Boolean).slice(0,2).map(function(x){return x.charAt(0);}).join("").toUpperCase();
+}
+function pintarTopProgramas(f,cont,lista,top){
+  var consulta=normalizarBusqueda(f);
+  var visibles=ENTREVISTAS_TOP.map(function(artista){
+    var programas=artista.programas.map(function(n){
+      return P.filter(function(p){return p[0]===n;})[0];
+    }).filter(Boolean);
+    var coincideArtista=!consulta || normalizarBusqueda(artista.nombre).indexOf(consulta)>-1;
+    var coincidentes=programas.filter(function(p){
+      return coincideArtista || normalizarBusqueda(p[1]+" "+p[0]).indexOf(consulta)>-1;
+    });
+    return {artista:artista,programas:programas,coincidentes:coincidentes,visible:coincideArtista || coincidentes.length>0};
+  });
+  var hayArtistaCoincidente=consulta && visibles.some(function(x){return normalizarBusqueda(x.artista.nombre).indexOf(consulta)>-1;});
+  if(hayArtistaCoincidente) visibles=visibles.filter(function(x){return normalizarBusqueda(x.artista.nombre).indexOf(consulta)>-1;});
+  visibles=visibles.filter(function(x){return x.visible;});
+  var totalProgramas=visibles.reduce(function(t,x){return t+x.coincidentes.length;},0);
+  cont.textContent=consulta ? ((visibles.length===1?"1 artista top":visibles.length+" artistas top")+" · "+totalProgramas+" programas encontrados") : (ENTREVISTAS_TOP.length+" entrevistas top · pulsa una foto para ver sus programas");
+  lista.innerHTML="";
+  lista.hidden=true;
+  if(!visibles.length){
+    top.innerHTML='<div class="vacio">No hay ninguna entrevista top con ese nombre. Prueba con otra palabra.</div>';
+    return;
+  }
+  var abierto=visibles.filter(function(x){return x.artista.id===PROGS_TOP_ABIERTO;})[0];
+  top.innerHTML='<div class="top-grid">'+visibles.map(function(x){
+    var a=x.artista, estaAbierto=PROGS_TOP_ABIERTO===a.id;
+    var media=a.foto ? '<img src="'+esc(a.foto)+'" alt="Foto de '+esc(a.nombre)+'" loading="lazy" decoding="async">' : '<span class="top-iniciales" aria-hidden="true">'+esc(inicialesTop(a.nombre))+'</span>';
+    var cuenta=a.pendiente ? 'Programa por localizar' : (x.programas.length===1?'1 programa':x.programas.length+' programas');
+    var tarjeta='<button type="button" class="top-card'+(estaAbierto?' abierta':'')+'" aria-expanded="'+estaAbierto+'" aria-controls="top-panel" onclick="return abrirTopPrograma(\''+a.id+'\')">'+
+      '<span class="top-media">'+media+'<span class="top-estrella" aria-hidden="true">⭐</span></span>'+
+      '<span class="top-nombre">'+esc(a.nombre)+'</span>'+
+      '<span class="top-cuenta">'+cuenta+'</span>'+
+      '<span class="top-accion">'+(estaAbierto?'Cerrar ↑':'Ver programas ↓')+'</span>'+
+    '</button>';
+    return tarjeta+(estaAbierto && abierto ? '<section class="top-panel" id="top-panel" aria-label="Programas de '+esc(abierto.artista.nombre)+'">'+
+      '<h3>'+esc(abierto.artista.nombre)+'</h3>'+
+      (abierto.artista.pendiente ? '<p>Estamos localizando su programa en el archivo para enlazarlo aquí sin equivocarnos.</p>' :
+        '<ul class="top-programas">'+abierto.coincidentes.map(function(p){
+          return '<li><span class="top-num">Nº '+p[0]+'</span><a href="/programa/'+encodeURIComponent(p[0])+'/">'+esc(p[1])+'</a><a class="play canal sec" href="/programa/'+encodeURIComponent(p[0])+'/">📄 Ficha</a></li>';
+        }).join("")+'</ul>')+
+    '</section>' : '');
+  }).join("")+'</div>'+(abierto?'':'<div id="top-panel"></div>');
+}
+
 var FOTOS_PROGRAMAS=null, FOTOS_PEDIDAS=false;
 var PROGS_LOTE=60, PROGS_LIMITE=PROGS_LOTE, PROGS_ULTIMO_FILTRO=null;
 var LOGO_PROGS=null;
@@ -513,10 +612,19 @@ function verMasProgramas(){
   pintarProgramas(q?q.value:"");
 }
 function pintarProgramas(f){
-  var lista=document.getElementById("lista"),cont=document.getElementById("contador");
+  var lista=document.getElementById("lista"),cont=document.getElementById("contador"),top=document.getElementById("topProgramas");
   if(!lista) return;
   f=(f||"").trim().toLowerCase();
-  if(PROGS_ULTIMO_FILTRO!==f){PROGS_LIMITE=PROGS_LOTE;PROGS_ULTIMO_FILTRO=f;}
+  document.querySelectorAll(".filtro-programa").forEach(function(b){
+    var activo=b.getAttribute("data-vista")===PROGS_VISTA;
+    b.classList.toggle("activa",activo);
+    b.setAttribute("aria-pressed",activo?"true":"false");
+  });
+  if(PROGS_VISTA==="top" && top){pintarTopProgramas(f,cont,lista,top);return;}
+  if(top) top.innerHTML="";
+  lista.hidden=false;
+  var claveFiltro=PROGS_VISTA+"|"+f;
+  if(PROGS_ULTIMO_FILTRO!==claveFiltro){PROGS_LIMITE=PROGS_LOTE;PROGS_ULTIMO_FILTRO=claveFiltro;}
   var ahora=new Date();
   var mostrarEsther=ahora >= new Date("2026-10-03T20:30:00");
   var mostrarDecada=ahora >= new Date("2026-10-10T20:30:00");
@@ -525,9 +633,10 @@ function pintarProgramas(f){
     if(p[0]===276 && !mostrarEsther) return false;
     if(p[0]===277 && !mostrarDecada) return false;
     if(p[0]===278 && !mostrarLorca) return false;
-    return !f || (p[1]+" "+p[0]).toLowerCase().indexOf(f)>-1;
+    if(PROGS_VISTA==="entrevistas" && !esEntrevistaPrograma(p)) return false;
+    return !f || normalizarBusqueda(p[1]+" "+p[0]).indexOf(normalizarBusqueda(f))>-1;
   });
-  cont.textContent = f ? (res.length===1?"1 programa encontrado":res.length+" programas encontrados") : P.length+" programas en el archivo";
+  cont.textContent = f ? (res.length===1?"1 programa encontrado":res.length+" programas encontrados") : (PROGS_VISTA==="entrevistas" ? res.length+" entrevistas en el archivo" : P.length+" programas en el archivo");
   if(!res.length){lista.innerHTML='<li class="vacio">No hay ningún programa con ese nombre. Prueba con otra palabra.</li>';return;}
   var total=res.length;
   res=res.slice(0,PROGS_LIMITE);
