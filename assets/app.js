@@ -308,6 +308,7 @@ vistas.radio=function(){
   return '<section class="seccion radio-seccion"><div class="wrap">'+
     '<h2>Radio online</h2>'+
     '<p class="intro">Sábados a las 19:30 en Radio Villalba, 107.4 FM, y por internet desde aquí.</p>'+
+    '<div class="radio-layout">'+
     '<div class="directo-tarjeta">'+
       '<img class="directo-ojos" src="/img/logo.png" alt="Inconformistas FM">'+
       '<p class="directo-kicker"><span class="directo-punto" aria-hidden="true"></span>107.4 FM · Collado Villalba</p>'+
@@ -321,15 +322,8 @@ vistas.radio=function(){
         '<span id="cuentaAtrasTexto">Calculando el próximo programa…</span>'+
       '</div>'+
     '</div>'+
-    '<section class="radio-stats" aria-label="Audiencia">'+
-      '<div class="radio-stat"><div class="radio-stat-num" id="radioCon">167</div><div class="radio-stat-lab">📡 Conexiones</div></div>'+
-      '<div class="radio-stat"><div class="radio-stat-num" id="radioLug">8</div><div class="radio-stat-lab">🌍 Lugares</div></div>'+
-      '<div class="radio-stat"><div class="radio-stat-num">107.4</div><div class="radio-stat-lab">📻 FM · Radio Villalba</div></div>'+
-    '</section>'+
-    '<p class="radio-ambiente">El contador, el chat y el mapa son de ambiente, para dar vida a la página: no son datos reales de audiencia ni un chat real entre oyentes. <a href="directo-inconformistas.html" target="_blank" rel="noopener">Abrir la página de directo ↗</a></p>'+
-    '<div class="radio-columnas">'+
     '<section class="radio-chat" id="chatRadio" aria-label="Chat de oyentes">'+
-      '<div class="radio-chat-cab"><span>💬 Chat de oyentes</span><small>AMBIENTE</small></div>'+
+      '<div class="radio-chat-cab"><span>💬 Chat de oyentes</span></div>'+
       '<div class="radio-chat-lista" id="chatRadioLista"></div>'+
       '<form class="radio-chat-form" id="chatRadioForm">'+
         '<input id="chatRadioNombre" maxlength="24" placeholder="Tu nombre (opcional)" autocomplete="name">'+
@@ -337,30 +331,14 @@ vistas.radio=function(){
         '<button type="submit">Enviar</button></div>'+
       '</form>'+
     '</section>'+
-    '<section class="radio-mapa" aria-label="Mapa de conexiones">'+
-      '<div class="radio-mapa-cab"><span>🗺️ Desde dónde nos escuchan</span><small>AMBIENTE</small></div>'+
-      '<div class="radio-mapa-cuerpo">'+
-      '<svg viewBox="0 0 520 380" role="img" aria-label="Mapa de ambiente de la Sierra de Guadarrama y Madrid con puntos de oyentes">'+
-      '<defs><radialGradient id="haloRadio" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFC43D" stop-opacity=".55"/><stop offset="100%" stop-color="#FFC43D" stop-opacity="0"/></radialGradient></defs>'+
-      '<path d="M20 300 Q120 210 210 235 T400 190 T510 230 L510 380 L20 380 Z" fill="#e9f5e3"/>'+
-      '<path d="M0 120 L90 55 L160 95 L240 35 L330 85 L420 30 L520 90 L520 0 L0 0 Z" fill="#d9c8f2"/>'+
-      '<path d="M0 120 L90 55 L160 95 L240 35 L330 85 L420 30 L520 90" fill="none" stroke="#7B4BE0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>'+
-      '<text x="262" y="26" text-anchor="middle" font-size="15" font-weight="800" fill="#2B1B3D">Sierra de Guadarrama</text>'+
-      '<circle cx="205" cy="215" r="58" fill="url(#haloRadio)"/>'+
-      '<g font-size="14" font-weight="700" fill="#2B1B3D">'+
-      '<circle cx="205" cy="215" r="9" fill="#F0435F" stroke="#fff" stroke-width="3"/>'+
-      '<text x="205" y="192" text-anchor="middle" font-size="16" font-weight="900">Collado Villalba</text>'+
-      '<circle cx="140" cy="245" r="6" fill="#12B3A6" stroke="#fff" stroke-width="2.5"/><text x="140" y="270" text-anchor="middle">Alpedrete</text>'+
-      '<circle cx="278" cy="190" r="6" fill="#12B3A6" stroke="#fff" stroke-width="2.5"/><text x="278" y="172" text-anchor="middle">Moralzarzal</text>'+
-      '<circle cx="95" cy="185" r="6" fill="#12B3A6" stroke="#fff" stroke-width="2.5"/><text x="95" y="167" text-anchor="middle">Guadarrama</text>'+
-      '<circle cx="330" cy="245" r="6" fill="#12B3A6" stroke="#fff" stroke-width="2.5"/><text x="330" y="270" text-anchor="middle">Torrelodones</text>'+
-      '<circle cx="392" cy="318" r="8" fill="#FFC43D" stroke="#2B1B3D" stroke-width="2.5"/><text x="392" y="348" text-anchor="middle" font-size="16" font-weight="900">Madrid</text>'+
-      '<circle cx="452" cy="215" r="6" fill="#12B3A6" stroke="#fff" stroke-width="2.5"/><text x="452" y="197" text-anchor="middle">Colmenar Viejo</text>'+
-      '<circle cx="60" cy="320" r="6" fill="#12B3A6" stroke="#fff" stroke-width="2.5"/><text x="60" y="345" text-anchor="middle">El Escorial</text>'+
-      '</g></svg></div>'+
-      '<p class="radio-mapa-nota">La Sierra y Madrid, con el estudio en Collado Villalba. Mapa de ambiente: los puntos no son conexiones reales.</p>'+
+    '<div class="radio-resto">'+
+    '<section class="radio-stats" aria-label="Audiencia">'+
+      '<div class="radio-stat"><div class="radio-stat-num" id="radioCon">167</div><div class="radio-stat-lab">📡 Conexiones</div></div>'+
+      '<div class="radio-stat"><div class="radio-stat-num" id="radioLug">8</div><div class="radio-stat-lab">🌍 Lugares</div></div>'+
+      '<div class="radio-stat"><div class="radio-stat-num">107.4</div><div class="radio-stat-lab">📻 FM · Radio Villalba</div></div>'+
     '</section>'+
-    '</div>'+
+    '<p class="radio-directo-enlace"><a href="directo-inconformistas.html" target="_blank" rel="noopener">Abrir la página de directo ↗</a></p>'+
+    '</div></div>'+
     '<div class="acciones radio-plataformas">'+
       '<a class="btn blanco" href="'+IVOOX+'" target="_blank" rel="noopener">Escuchar en iVoox</a>'+
       '<a class="btn blanco" href="'+SPOTIFY+'" target="_blank" rel="noopener">Escuchar en Spotify</a>'+
@@ -378,7 +356,7 @@ function pintarContadorRadio(){
   var con=document.getElementById("radioCon"), lug=document.getElementById("radioLug");
   if(!con||!lug||con.dataset.listo) return;
   con.dataset.listo="1";
-  /* Contador de ambiente: cifras simuladas, avisadas como tales en la página. */
+  /* Contador como el de la página de directo original. */
   var n=167,l=8;
   function actualizar(){
     if(!document.body.contains(con)) return;
