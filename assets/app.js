@@ -217,17 +217,15 @@ vistas.noticias=function(){return '<section class="seccion"><div class="wrap"><h
 vistas.programas=function(){
   return '<section class="seccion"><div class="wrap">'+
     '<h2>Programas</h2>'+
-    '<p class="intro">Todas las entrevistas emitidas desde que empezó el programa. Busca por artista, grupo, asociación o fecha y escúchalo en iVoox.</p>'+
     '<div class="filtros-programas" role="group" aria-label="Filtrar programas">'+
-      '<button type="button" class="filtro-programa" data-vista="todos" aria-pressed="true" onclick="return cambiarVistaProgramas(\'todos\')">Todos</button>'+
+      '<button type="button" class="filtro-programa activa" data-vista="todos" aria-pressed="true" onclick="return cambiarVistaProgramas(\'todos\')">Todos</button>'+
       '<button type="button" class="filtro-programa" data-vista="entrevistas" aria-pressed="false" onclick="return cambiarVistaProgramas(\'entrevistas\')">Solo entrevistas</button>'+
       '<button type="button" class="filtro-programa" data-vista="top" aria-pressed="false" onclick="return cambiarVistaProgramas(\'top\')">⭐ Entrevistas top</button>'+
     '</div>'+
-    '<div class="buscador"><input id="q" type="search" placeholder="🔍  Barei, Chenoa, Eurovisión, 2015…" autocomplete="off" aria-label="Buscar programas"></div>'+
+    '<div class="buscador"><input id="q" type="search" placeholder="🔍  Buscar programa" autocomplete="off" aria-label="Buscar programa"></div>'+
     '<p class="contador" id="contador" aria-live="polite"></p>'+
     '<div id="topProgramas"></div>'+
     '<ul class="progs" id="lista"></ul>'+
-    '<div class="nota"><p>Los programas que aún no tienen audio subido llevan al canal del programa en <a href="'+IVOOX+'" target="_blank" rel="noopener">iVoox</a>. Los más antiguos conservan su enlace original de archivo.</p></div>'+
   '</div></section>';
 };
 
