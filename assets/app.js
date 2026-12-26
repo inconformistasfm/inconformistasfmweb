@@ -219,8 +219,8 @@ vistas.programas=function(){
     '<h2>Programas</h2>'+
     '<div class="filtros-programas" role="group" aria-label="Filtrar programas">'+
       '<button type="button" class="filtro-programa activa" data-vista="todos" aria-pressed="true" onclick="return cambiarVistaProgramas(\'todos\')">Todos</button>'+
-      '<button type="button" class="filtro-programa" data-vista="entrevistas" aria-pressed="false" onclick="return cambiarVistaProgramas(\'entrevistas\')">Solo entrevistas</button>'+
-      '<button type="button" class="filtro-programa" data-vista="top" aria-pressed="false" onclick="return cambiarVistaProgramas(\'top\')">⭐ Entrevistas top</button>'+
+      '<button type="button" class="filtro-programa" data-vista="entrevistas" aria-pressed="false" aria-label="Solo entrevistas" onclick="return cambiarVistaProgramas(\'entrevistas\')"><span class="etiqueta-larga">Solo entrevistas</span><span class="etiqueta-corta">Entrevistas</span></button>'+
+      '<button type="button" class="filtro-programa" data-vista="top" aria-pressed="false" aria-label="Entrevistas top" onclick="return cambiarVistaProgramas(\'top\')"><span class="etiqueta-larga">⭐ Entrevistas top</span><span class="etiqueta-corta">⭐ Top</span></button>'+
     '</div>'+
     '<div class="buscador"><input id="q" type="search" placeholder="🔍  Buscar programa" autocomplete="off" aria-label="Buscar programa"></div>'+
     '<p class="contador" id="contador" aria-live="polite"></p>'+
@@ -496,7 +496,10 @@ function abrirYoutube(id){
      en datos/programas.js. Blas Cantó y Alberto Comesaña quedan pendientes
      de vincular: no aparecen literalmente en los títulos actuales.
    - Juanma pidió excluir de las tarjetas Top el 177 de Merche y el 254 de
-     Lucía Pérez; siguen en Todos y en Solo entrevistas. Natalia va quinta. */
+     Lucía Pérez; siguen en Todos y en Solo entrevistas. Natalia va quinta.
+   - Sidonie, La Década Prodigiosa, Gata Cattana y Varry Brava van al final.
+   - Los programas de Barei sin foto propia usan su foto Top en la tarjeta;
+     nunca sustituyen una foto real existente. */
 var PROGRAMAS_NO_ENTREVISTA=[1,2,3,4,5,6,7,8,10,13,18,19,20,22,25,26,27,33,37,40,41,43,46,51,71,92,101,105,109,112,115,116,151,153,154,156,157,164,165,176,186,187,200,227,244,250,256,266,267,268,275,278,279,280,283,284];
 var ENTREVISTAS_TOP=[
   {id:"chenoa",nombre:"Chenoa",foto:FOTO_CHENOA,programas:[133]},
@@ -511,8 +514,13 @@ var ENTREVISTAS_TOP=[
   {id:"blas-canto",nombre:"Blas Cantó",foto:"/img/blas-canto-top.jpg",programas:[],pendiente:true},
   {id:"nacho-campillo",nombre:"Nacho Campillo",foto:"/fotos-programas/245/foto01.jpg",programas:[245]},
   {id:"eduardo-gomez",nombre:"Eduardo Gómez",foto:"/img/eduardo-gomez-top.jpg",programas:[70]},
-  {id:"alberto-comesana",nombre:"Alberto Comesaña",foto:"/img/alberto-comesana-top.jpg",programas:[],pendiente:true}
+  {id:"alberto-comesana",nombre:"Alberto Comesaña",foto:"/img/alberto-comesana-top.jpg",programas:[],pendiente:true},
+  {id:"sidonie",nombre:"Sidonie",foto:"/img/sidonie-top.jpg",programas:[257]},
+  {id:"la-decada-prodigiosa",nombre:"La Década Prodigiosa",foto:"/img/la-decada-prodigiosa-top.jpg",programas:[277]},
+  {id:"gata-cattana",nombre:"Gata Cattana",foto:"/img/gata-cattana-top.jpg",programas:[206]},
+  {id:"varry-brava",nombre:"Varry Brava",foto:"/img/varry-brava-top.jpg",programas:[108,66]}
 ];
+var PROGRAMAS_BAREI_SIN_FOTO=[135,117,104,86,61];
 var PROGS_VISTA="todos", PROGS_TOP_ABIERTO=null;
 function esEntrevistaPrograma(p){return PROGRAMAS_NO_ENTREVISTA.indexOf(p[0])===-1;}
 function normalizarBusqueda(t){
@@ -662,7 +670,8 @@ function pintarProgramas(f){
     var btnCompartir=' <button type="button" class="play canal sec" data-t="'+esc("Programa "+p[0]+": "+p[1])+'" data-u="'+esc(urlCompartir)+'" onclick="return compartirPrograma(this)">↗ Compartir</button>';
     extra+=btnCompartir;
     var portada=fotos.filter(function(x){return /(^|\/)portada[^\/]*$/i.test(String(x));})[0]||fotos[0];
-    var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMin(portada))+'" alt="Foto del programa '+esc(p[0])+'" loading="lazy" decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>');
+    var fotoBarei=!fotos.length && FOTOS_PROGRAMAS!==null && PROGRAMAS_BAREI_SIN_FOTO.indexOf(p[0])>-1;
+    var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMin(portada))+'" alt="Foto del programa '+esc(p[0])+'" loading="lazy" decoding="async">':(fotoBarei?'<img class="pc-foto" src="/img/barei-top.jpg" alt="Foto de Barei" loading="lazy" decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>'));
     return cartel+'<li class="pc"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><a class="blog-programa" href="/programa/'+p[0]+'/" title="Abrir ficha del programa">'+esc(p[1])+'</a></span></div><div class="pc-botones">'+chip+'<div class="pc-sec">'+extra+'</div></div></li>';
   }).join("")+(total>res.length?'<li class="pc-mas"><button type="button" class="btn blanco" onclick="verMasProgramas()">Ver más programas ('+(total-res.length)+' restantes)</button></li>':'');
   if(total>res.length) cont.textContent+=" · mostrando "+res.length;

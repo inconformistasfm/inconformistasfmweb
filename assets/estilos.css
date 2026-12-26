@@ -184,6 +184,7 @@
   .filtro-programa{font-family:"Karla",system-ui,sans-serif;font-weight:800;font-size:16px;color:var(--tinta);background:var(--papel);border:3px solid var(--tinta);border-radius:99px;padding:10px 20px;cursor:pointer;box-shadow:3px 3px 0 var(--tinta);transition:transform .12s,box-shadow .12s,background .12s,color .12s}
   .filtro-programa:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--tinta);background:var(--sol)}
   .filtro-programa.activa{background:var(--frambuesa);color:#fff}
+  .filtro-programa .etiqueta-corta{display:none}
   .top-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:4px 0 22px}
   .top-card{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;padding:12px;text-align:left;font-family:"Karla",system-ui,sans-serif;color:var(--tinta);background:var(--papel);border:3px solid var(--tinta);border-radius:22px;box-shadow:var(--dura);cursor:pointer;transition:transform .12s,box-shadow .12s}
   .top-card:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--tinta)}
@@ -205,7 +206,7 @@
   .top-num{flex:none;background:var(--sol);border:2px solid var(--tinta);border-radius:99px;padding:2px 9px;font-family:"Fraunces",Georgia,serif;font-weight:900;font-size:13px}
   @media(max-width:1250px){.top-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
   @media(max-width:1000px){.top-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  @media(max-width:700px){.top-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.top-card{padding:9px;border-radius:18px}.top-nombre{font-size:18px}.filtro-programa{flex:1 1 auto;padding:10px 12px;font-size:15px}}
+  @media(max-width:700px){.top-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.top-card{padding:9px;border-radius:18px}.top-nombre{font-size:18px}.filtros-programas{flex-wrap:nowrap;gap:6px;margin-bottom:12px}.filtro-programa{flex:1 1 0;min-width:0;padding:7px 6px;font-size:14px;border-width:2px;box-shadow:2px 2px 0 var(--tinta);white-space:nowrap}.filtro-programa .etiqueta-larga{display:none}.filtro-programa .etiqueta-corta{display:inline}}
   @media(max-width:360px){.top-grid{grid-template-columns:minmax(0,1fr)}.top-media{aspect-ratio:16/9}ul.top-programas li{align-items:flex-start;flex-wrap:wrap}ul.top-programas li>a:first-of-type{flex-basis:calc(100% - 86px)}}
 
   /* ---------- enlaces ---------- */
