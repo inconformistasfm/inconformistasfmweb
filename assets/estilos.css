@@ -164,6 +164,7 @@
   #lista .pc-botones{flex-direction:column;align-items:stretch}
   #lista .pc-botones .escuchar{text-align:center;font-size:13px;padding:8px 12px}
   #lista .pc-sec{display:flex;flex-wrap:wrap;gap:6px}
+  #lista .pc-sec-ico{margin-right:4px}
   #lista .pc-botones .play.sec{background:transparent;color:var(--suave);border:1.5px solid rgba(43,27,61,.35);font-size:11px;padding:3px 9px}
   #lista .pc-botones .play.sec:hover{background:var(--frambuesa);color:#fff;border-color:var(--tinta)}
   ul.progs#lista li.pc-mas{grid-column:1/-1;display:block;text-align:center;background:none;border:0;padding:6px 0}
@@ -176,7 +177,18 @@
   @media(max-width:1250px){ul.progs#lista{grid-template-columns:repeat(4,minmax(0,1fr))}}
   @media(max-width:1000px){ul.progs#lista{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media(max-width:800px){ul.progs#lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:520px){ul.progs#lista{grid-template-columns:minmax(0,1fr);gap:14px}#lista .pc-foto,#lista .pc-sinfoto{height:200px}}
+  /* móvil: Todos y Solo entrevistas en dos columnas; PC y Top sin cambios */
+  @media(max-width:520px){
+    ul.progs#lista{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    ul.progs#lista li.pc{gap:8px;padding:8px}
+    #lista .pc-foto,#lista .pc-sinfoto{height:130px}
+    #lista .pc-cab .t a{font-size:13.5px}
+    #lista .pc-botones{gap:7px}
+    #lista .pc-botones .escuchar{font-size:12.5px;padding:9px 4px}
+    #lista .pc-sec{display:grid;grid-template-columns:.9fr .9fr 1.55fr;gap:5px;align-items:center}
+    #lista .pc-botones .play.sec{display:inline-flex;align-items:center;justify-content:center;min-width:0;height:34px;min-height:34px;max-height:34px;padding:0 2px;border-width:1.5px;font-size:12px;line-height:1;text-align:center;align-self:center;flex:none;overflow:hidden}
+    #lista .pc-sec-ico{display:none}
+  }
 
 
   /* ---------- organización de programas: filtros y Top ---------- */
@@ -564,9 +576,12 @@
     .sintonizador-cabecera{gap:10px;margin-bottom:12px}
     .sintonizador-escala{margin-left:4px;margin-right:4px}
 
-    footer{padding:26px 0 34px}
-    footer .fin{flex-direction:row;gap:12px 4px}
-    .red-enlace{width:calc(25% - 3px);min-width:64px}
+    footer{padding:24px 0 30px}
+    footer .fin{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 4px}
+    footer .red-enlace{width:auto;min-width:0;min-height:0;gap:5px;padding:2px 1px}
+    footer .red-ico{width:40px;height:40px;border-width:2.5px;box-shadow:2px 2px 0 var(--tinta)}
+    footer .red-ico svg{width:21px;height:21px}
+    footer .red-nombre{font-size:11px}
   }
 
   @media (max-width: 420px){
