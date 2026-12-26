@@ -322,9 +322,11 @@ vistas.radio=function(){
       '<span id="cuentaAtrasTexto">Calculando el próximo programa…</span>'+
     '</div>'+
     '<div class="acciones" style="margin-top:18px">'+
+      '<a class="btn rosa" href="directo-inconformistas.html" target="_blank" rel="noopener" onclick="event.stopPropagation();">💬 Directo con chat</a>'+
       '<a class="btn blanco" href="'+IVOOX+'" target="_blank" rel="noopener">Escuchar en iVoox</a>'+
       '<a class="btn blanco" href="'+SPOTIFY+'" target="_blank" rel="noopener">Escuchar en Spotify</a>'+
     '</div>'+
+    '<div class="nota"><p>💬 Directo con chat abre una página nueva con el reproductor, chat de oyentes, mapa de conexiones y contador de audiencia.</p></div>'+
     '<h2 style="margin-top:38px">¿Fuera de hora? Escucha los últimos programas</h2>'+
     '<p class="intro">El último programa y los recientes, sin salir de aquí.</p>'+
     '<ul class="progs" id="radioRecientes"></ul>'+
