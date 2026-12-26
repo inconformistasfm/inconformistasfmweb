@@ -496,22 +496,24 @@ function abrirYoutube(id){
    - Para corregir un caso basta mover su número a esa lista o sacarlo de ella.
    - ENTREVISTAS_TOP agrupa por artista los números de programa confirmados
      en datos/programas.js. Blas Cantó y Alberto Comesaña quedan pendientes
-     de vincular: no aparecen literalmente en los títulos actuales. */
+     de vincular: no aparecen literalmente en los títulos actuales.
+   - Juanma pidió excluir de las tarjetas Top el 177 de Merche y el 254 de
+     Lucía Pérez; siguen en Todos y en Solo entrevistas. Natalia va quinta. */
 var PROGRAMAS_NO_ENTREVISTA=[1,2,3,4,5,6,7,8,10,13,18,19,20,22,25,26,27,33,37,40,41,43,46,51,71,92,101,105,109,112,115,116,151,153,154,156,157,164,165,176,186,187,200,227,244,250,256,266,267,268,275,278,279,280,283,284];
 var ENTREVISTAS_TOP=[
   {id:"chenoa",nombre:"Chenoa",foto:FOTO_CHENOA,programas:[133]},
   {id:"maria-villalon",nombre:"María Villalón",foto:FOTO_VILLALON,programas:[74,49,45,38,14,9]},
   {id:"barei",nombre:"Barei",foto:"/img/barei-top.jpg",programas:[188,135,117,104,86,61]},
-  {id:"merche",nombre:"Merche",foto:FOTO_MERCHE,programas:[177,102]},
+  {id:"merche",nombre:"Merche",foto:FOTO_MERCHE,programas:[102]},
+  {id:"natalia",nombre:"Natalia",foto:"/img/natalia.jpg",programas:[11]},
   {id:"los-inhumanos",nombre:"Los Inhumanos",foto:"/img/los-inhumanos-top.jpg",programas:[66]},
   {id:"ismael-beiro",nombre:"Ismael Beiro",foto:"/img/ismael-beiro-top.jpg",programas:[47]},
-  {id:"lucia-perez",nombre:"Lucía Pérez",foto:"/img/lucia-perez-top.jpg",programas:[254,29]},
+  {id:"lucia-perez",nombre:"Lucía Pérez",foto:"/img/lucia-perez-top.jpg",programas:[29]},
   {id:"auryn",nombre:"Auryn",foto:"/img/auryn-top.jpg",programas:[38]},
   {id:"blas-canto",nombre:"Blas Cantó",foto:"/img/blas-canto-top.jpg",programas:[],pendiente:true},
   {id:"nacho-campillo",nombre:"Nacho Campillo",foto:"/fotos-programas/245/foto01.jpg",programas:[245]},
   {id:"eduardo-gomez",nombre:"Eduardo Gómez",foto:"/img/eduardo-gomez-top.jpg",programas:[70]},
-  {id:"alberto-comesana",nombre:"Alberto Comesaña",foto:"/img/alberto-comesana-top.jpg",programas:[],pendiente:true},
-  {id:"natalia",nombre:"Natalia",foto:"/img/natalia.jpg",programas:[11]}
+  {id:"alberto-comesana",nombre:"Alberto Comesaña",foto:"/img/alberto-comesana-top.jpg",programas:[],pendiente:true}
 ];
 var PROGS_VISTA="todos", PROGS_TOP_ABIERTO=null;
 function esEntrevistaPrograma(p){return PROGRAMAS_NO_ENTREVISTA.indexOf(p[0])===-1;}
