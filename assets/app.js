@@ -499,15 +499,15 @@ var PROGRAMAS_NO_ENTREVISTA=[1,2,3,4,5,6,7,8,10,13,18,19,20,22,25,26,27,33,37,40
 var ENTREVISTAS_TOP=[
   {id:"chenoa",nombre:"Chenoa",foto:FOTO_CHENOA,programas:[133]},
   {id:"maria-villalon",nombre:"María Villalón",foto:FOTO_VILLALON,programas:[74,49,45,38,14,9]},
-  {id:"barei",nombre:"Barei",foto:FOTO_BAREI,programas:[188,135,117,104,86,61]},
+  {id:"barei",nombre:"Barei",foto:"/img/barei-top.jpg",programas:[188,135,117,104,86,61]},
   {id:"merche",nombre:"Merche",foto:FOTO_MERCHE,programas:[177,102]},
-  {id:"los-inhumanos",nombre:"Los Inhumanos",foto:"",programas:[66]},
+  {id:"los-inhumanos",nombre:"Los Inhumanos",foto:"/img/los-inhumanos-top.jpg",programas:[66]},
   {id:"ismael-beiro",nombre:"Ismael Beiro",foto:"",programas:[47]},
   {id:"lucia-perez",nombre:"Lucía Pérez",foto:"",programas:[254,29]},
   {id:"auryn",nombre:"Auryn",foto:"",programas:[38]},
   {id:"blas-canto",nombre:"Blas Cantó",foto:"",programas:[],pendiente:true},
   {id:"nacho-campillo",nombre:"Nacho Campillo",foto:"/fotos-programas/245/foto01.jpg",programas:[245]},
-  {id:"eduardo-gomez",nombre:"Eduardo Gómez",foto:"",programas:[70]},
+  {id:"eduardo-gomez",nombre:"Eduardo Gómez",foto:"/img/eduardo-gomez-top.jpg",programas:[70]},
   {id:"alberto-comesana",nombre:"Alberto Comesaña",foto:"",programas:[],pendiente:true}
 ];
 var PROGS_VISTA="todos", PROGS_TOP_ABIERTO=null;
