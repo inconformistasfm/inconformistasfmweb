@@ -410,9 +410,10 @@ function cargarManifiesto(){
 function esAbs(p){return /^(https?:)?\/\//.test(p);}
 function rutaFoto(p){return esAbs(p)?p:String(p).split("/").map(encodeURIComponent).join("/");}
 function fotoMin(p){return (esAbs(p)||/\.gif$/i.test(p))?rutaFoto(p):"optimizadas/min/"+rutaFoto(p)+".webp";}
+function fotoMovil(p){return (esAbs(p)||/\.gif$/i.test(p))?rutaFoto(p):"optimizadas/movil/"+rutaFoto(p)+".webp";}
 function fotoMed(p){return (esAbs(p)||/\.gif$/i.test(p))?rutaFoto(p):"optimizadas/med/"+rutaFoto(p)+".webp";}
 /* si la versión ligera aún no existe, se usa la original */
-function conRespaldo(img,original){img.addEventListener("error",function(){if(img.dataset.r)return;img.dataset.r="1";img.src=rutaFoto(original);});}
+function conRespaldo(img,original){img.addEventListener("error",function(){if(img.dataset.r)return;img.dataset.r="1";img.removeAttribute("srcset");img.removeAttribute("sizes");img.src=rutaFoto(original);});}
 
 /* ---------- archivo ---------- */
 function montarFotosPrograma(){
@@ -754,7 +755,7 @@ function pintarProgramas(f){
     extra+=btnCompartir;
     var portada=fotos.filter(function(x){return /(^|\/)portada[^\/]*$/i.test(String(x));})[0]||fotos[0];
     var fotoBarei=!fotos.length && FOTOS_PROGRAMAS!==null && PROGRAMAS_BAREI_SIN_FOTO.indexOf(p[0])>-1;
-    var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMin(portada))+'" alt="Foto del programa '+esc(p[0])+'" loading="lazy" decoding="async">':(fotoBarei?'<img class="pc-foto" src="/img/barei-top.jpg" alt="Foto de Barei" loading="lazy" decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>'));
+    var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMovil(portada))+'" srcset="'+esc(fotoMovil(portada))+' 320w, '+esc(fotoMin(portada))+' 480w" sizes="(max-width:800px) 155px, 220px" alt="Foto del programa '+esc(p[0])+'" loading="lazy" decoding="async">':(fotoBarei?'<img class="pc-foto" src="/img/barei-top.jpg" alt="Foto de Barei" loading="lazy" decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>'));
     return cartel+'<li class="pc"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><a class="blog-programa" href="/programa/'+p[0]+'/" title="Abrir ficha del programa">'+esc(p[1])+'</a></span></div><div class="pc-botones">'+chip+'<div class="pc-sec">'+extra+'</div></div></li>';
   }).join("")+(total>res.length?'<li class="pc-mas"><button type="button" class="btn blanco" onclick="verMasProgramas()">Ver más programas ('+(total-res.length)+' restantes)</button></li>':'');
   if(total>res.length) cont.textContent+=" · mostrando "+res.length;
@@ -1677,10 +1678,10 @@ pintar();
     if(contenedor.querySelector('[data-boton-principal="1"]')) return;
     var a=document.createElement('a');
     a.setAttribute('data-boton-principal','1');
-    a.className='btn rosa';
+    a.className='btn';
     a.href='#';
     a.textContent=principalEmitido()?'▶ Escucha':'▶ Escucha en directo';
-    a.style.cssText='display:inline-flex;margin-top:12px;align-items:center;justify-content:center';
+    a.style.cssText='display:inline-flex;margin-top:12px;align-items:center;justify-content:center;background:var(--turquesa);color:#fff';
     a.addEventListener('click',function(ev){
       ev.preventDefault();
       if(principalEmitido()){

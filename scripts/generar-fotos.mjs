@@ -68,6 +68,9 @@ async function crear(origen, destino, ancho, calidad) {
 
 for (const f of todas) {
   if (/\.gif$/i.test(f)) continue;   // los GIF se sirven tal cual
+  // Versión móvil (320px) para las tarjetas de Programas, que en el móvil
+  // se ven a unos 155px de ancho; la de 480px queda para pantallas retina.
+  if (f.startsWith('fotos-programas/')) await crear(f, `${OPT}/movil/${f}.webp`, 320, 65);
   await crear(f, `${OPT}/min/${f}.webp`, 480, 70);
   await crear(f, `${OPT}/med/${f}.webp`, 1600, 78);
 }
