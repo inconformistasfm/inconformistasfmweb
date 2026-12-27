@@ -15,7 +15,8 @@ var MAX_RECURSOS=50;
 
 
 /* Los programas viven en /datos/programas.js (una línea por programa, ver instrucciones allí).
-   Aquí se convierten al formato interno [nº, título, iVoox, audio antiguo, blog, Spotify].
+   Aquí se convierten al formato interno
+   [nº, título, iVoox, audio antiguo, blog, Spotify, Archive, ejemplo].
    Los que tienen "desde" en el futuro quedan pendientes y aparecen solos a esa hora. */
 var P=[], P_PENDIENTES=[];
 (function(){
@@ -24,7 +25,7 @@ var P=[], P_PENDIENTES=[];
   var ahora=new Date();
   datos.forEach(function(d){
     if(!d || typeof d.n!=="number") return;
-    var fila=[d.n,d.titulo,d.ivoox||null,d.audio||null,d.blog||null,d.spotify||null];
+    var fila=[d.n,d.titulo,d.ivoox||null,d.audio||null,d.blog||null,d.spotify||null,d.archive||null,!!d.ejemplo];
     if(d.desde && new Date(d.desde)>ahora) P_PENDIENTES.push({fila:fila,cuando:new Date(d.desde)});
     else P.push(fila);
   });
@@ -482,8 +483,8 @@ function pintarRadioRecientes(){
   var hayLogo=logoProgramas();
   lista.innerHTML=recientes.map(function(p){
     var directo=p[2], viejo=p[3], blogDest=p[4] || enlaceBlogPrograma(p[1]);
-    var hrefEsc=directo?esc(directo):IVOOX;
-    var accion=directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"';
+    var hrefEsc=p[6]?esc(p[6]):(directo?esc(directo):IVOOX);
+    var accion=p[6]?' onclick="return reproducirPrograma('+p[0]+');"':(directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"');
     var chip='<a class="play canal escuchar" href="'+hrefEsc+'"'+accion+'>▶ Escuchar ahora</a>';
     var extra=viejo?' <a class="play canal sec" href="'+esc(viejo)+'" target="_blank" rel="noopener">Archivo</a>':'';
     if(p[5]) extra+=' <a class="play canal sec" href="'+esc(p[5])+'" onclick="return abrirSpotify(this.getAttribute(\'href\'))"><span class="pc-sec-ico" aria-hidden="true">▶</span>Spotify</a>';
@@ -497,7 +498,7 @@ function pintarRadioRecientes(){
     extra+=' <button type="button" class="play canal sec" data-t="'+esc("Programa "+p[0]+": "+p[1])+'" data-u="'+esc(urlCompartir)+'" onclick="return compartirPrograma(this)"><span class="pc-sec-ico" aria-hidden="true">↗</span>Compartir</button>';
     var portada=fotos.filter(function(x){return /(^|\/)portada[^\/]*$/i.test(String(x));})[0]||fotos[0];
     var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMovil(portada))+'" srcset="'+esc(fotoMovil(portada))+' 320w, '+esc(fotoMin(portada))+' 480w" sizes="(max-width:800px) 155px, 220px" alt="Foto del programa '+esc(p[0])+'" loading="lazy" decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>');
-    return '<li class="pc"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><a class="blog-programa" href="/programa/'+p[0]+'/" title="Abrir ficha del programa">'+esc(p[1])+'</a></span></div><div class="pc-botones">'+chip+'<div class="pc-sec">'+extra+'</div></div></li>';
+    return '<li class="pc"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><a class="blog-programa" href="/programa/'+p[0]+'/" title="Abrir ficha del programa">'+esc(p[1])+'</a>'+(p[7]?'<span class="ejemplo-badge">EJEMPLO</span>':'')+'</span></div><div class="pc-botones">'+chip+'<div class="pc-sec">'+extra+'</div></div></li>';
   }).join("");
   lista.querySelectorAll("img.pc-foto").forEach(function(img){conRespaldo(img,img.getAttribute("data-f"));});
   if(FOTOS_PROGRAMAS===null && !lista.dataset.fotosPedidas){
@@ -744,11 +745,315 @@ function cerrarFotosPrograma(){
   return false;
 }
 document.addEventListener("keydown",function(e){if(e.key==="Escape") cerrarFotosPrograma();});
-/* Reproductor en la ventana flotante existente; solo carga al pulsar
-   «Reproducir». El audio antiguo externo se abre en pestaña nueva. */
+/* ---------- reproductor propio para audios de Archive.org ----------
+   Solo se usa cuando el programa tiene campo "archive" en
+   datos/programas.js; el resto sigue como siempre (iVoox, Spotify o
+   enlace externo). El audio NO se carga hasta pulsar Reproducir: el
+   reproductor ni siquiera existe en la página antes de ese clic.
+   La posición se recuerda en el propio navegador (localStorage, sin
+   cookies ni analítica) para seguir donde se dejó. */
+var RP=null; /* estado del reproductor propio, creado al primer uso */
+var RP_VELOCIDADES=[1,1.25,1.5,2];
+var RP_RESUELTOS={}; /* enlace Archive -> archivo de audio ya buscado */
+
+function rpFormatoTiempo(s){
+  if(!isFinite(s)||s<0) s=0;
+  s=Math.floor(s);
+  var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),seg=s%60;
+  var mm=(h&&m<10?"0":"")+m, ss=(seg<10?"0":"")+seg;
+  return (h?h+":":"")+mm+":"+ss;
+}
+function rpVelocidadTexto(v){return String(v).replace(".",",")+"×";}
+function rpLeerPosicion(clave){
+  try{
+    var v=parseFloat(window.localStorage.getItem("inconformistasfm:posicion:"+clave));
+    return (isFinite(v)&&v>5)?v:0;
+  }catch(e){return 0;}
+}
+function rpGuardarPosicion(){
+  /* Solo con el reproductor abierto y audio cargado: tras cerrarlo el
+     tiempo vuelve a 0 y pagehide no debe borrar lo guardado. */
+  if(!RP||!RP.audio||!RP.clave||RP.caja.hidden||!RP.audio.getAttribute("src")) return;
+  var t=RP.audio.currentTime,d=RP.audio.duration;
+  try{
+    if(!isFinite(t)||t<=5||(isFinite(d)&&d>0&&d-t<10)){
+      window.localStorage.removeItem("inconformistasfm:posicion:"+RP.clave);
+    }else{
+      window.localStorage.setItem("inconformistasfm:posicion:"+RP.clave,String(Math.floor(t)));
+    }
+  }catch(e){}
+}
+function rpCrear(){
+  if(RP) return RP;
+  var caja=document.createElement("section");
+  caja.className="rp";
+  caja.id="reproductorPropio";
+  caja.setAttribute("role","dialog");
+  caja.setAttribute("aria-label","Reproductor de Inconformistas FM");
+  caja.hidden=true;
+  caja.innerHTML=
+    '<div class="rp-cab"><span class="rp-titulo"></span>'+
+    '<button type="button" class="rp-cerrar" aria-label="Cerrar reproductor">×</button></div>'+
+    '<div class="rp-cuerpo">'+
+    '<p class="rp-ejemplo" hidden>🧪 Ejemplo de prueba: quitar antes de publicar.</p>'+
+    '<input class="rp-progreso" type="range" min="0" max="1000" step="1" value="0" aria-label="Posición del programa">'+
+    '<div class="rp-tiempos"><span class="rp-actual">0:00</span>'+
+    '<span class="rp-estado" aria-live="polite"></span>'+
+    '<span class="rp-duracion">--:--</span></div>'+
+    '<div class="rp-controles">'+
+    '<button type="button" class="rp-btn rp-atras" aria-label="Retroceder 15 segundos">↩ 15s</button>'+
+    '<button type="button" class="rp-play" aria-label="Reproducir">▶</button>'+
+    '<button type="button" class="rp-btn rp-adelante" aria-label="Avanzar 30 segundos">30s ↪</button>'+
+    '<button type="button" class="rp-btn rp-velocidad" aria-label="Cambiar velocidad de reproducción">1×</button>'+
+    '</div>'+
+    '<p class="rp-error" hidden></p>'+
+    '</div>';
+  document.body.appendChild(caja);
+  var audio=document.createElement("audio");
+  audio.preload="none";
+  audio.setAttribute("playsinline","");
+  var velocidad=1;
+  try{
+    var guardada=parseFloat(window.localStorage.getItem("inconformistasfm:velocidad"));
+    if(RP_VELOCIDADES.indexOf(guardada)>-1) velocidad=guardada;
+  }catch(e){}
+  RP={
+    caja:caja,audio:audio,clave:null,url:null,titulo:"",ejemplo:false,
+    velocidad:velocidad,arrastrando:false,ultimoGuardado:0,token:0,
+    tituloEl:caja.querySelector(".rp-titulo"),
+    ejemploEl:caja.querySelector(".rp-ejemplo"),
+    progreso:caja.querySelector(".rp-progreso"),
+    actual:caja.querySelector(".rp-actual"),
+    duracion:caja.querySelector(".rp-duracion"),
+    estado:caja.querySelector(".rp-estado"),
+    error:caja.querySelector(".rp-error"),
+    play:caja.querySelector(".rp-play"),
+    velocidadBtn:caja.querySelector(".rp-velocidad")
+  };
+  RP.velocidadBtn.textContent=rpVelocidadTexto(RP.velocidad);
+
+  caja.querySelector(".rp-cerrar").addEventListener("click",function(){cerrarReproductorPropio();});
+  RP.play.addEventListener("click",function(){
+    if(RP.audio.paused){rpReproducir();}else{RP.audio.pause();}
+  });
+  caja.querySelector(".rp-atras").addEventListener("click",function(){rpSaltar(-15);});
+  caja.querySelector(".rp-adelante").addEventListener("click",function(){rpSaltar(30);});
+  RP.velocidadBtn.addEventListener("click",function(){
+    var i=RP_VELOCIDADES.indexOf(RP.velocidad);
+    RP.velocidad=RP_VELOCIDADES[(i+1)%RP_VELOCIDADES.length];
+    RP.audio.playbackRate=RP.velocidad;
+    RP.velocidadBtn.textContent=rpVelocidadTexto(RP.velocidad);
+    try{window.localStorage.setItem("inconformistasfm:velocidad",String(RP.velocidad));}catch(e){}
+  });
+  RP.progreso.addEventListener("pointerdown",function(){RP.arrastrando=true;});
+  RP.progreso.addEventListener("input",function(){
+    var d=RP.audio.duration;
+    if(isFinite(d)&&d>0) RP.actual.textContent=rpFormatoTiempo(d*RP.progreso.value/1000);
+  });
+  RP.progreso.addEventListener("change",function(){
+    RP.arrastrando=false;
+    var d=RP.audio.duration;
+    if(isFinite(d)&&d>0){RP.audio.currentTime=d*RP.progreso.value/1000;rpGuardarPosicion();}
+  });
+  audio.addEventListener("loadedmetadata",function(){
+    RP.duracion.textContent=rpFormatoTiempo(audio.duration);
+    var guardada=rpLeerPosicion(RP.clave);
+    if(guardada>0&&isFinite(audio.duration)&&guardada<audio.duration-10){
+      audio.currentTime=guardada;
+      RP.estado.textContent="Sigues en "+rpFormatoTiempo(guardada);
+    }
+    rpPintar();
+  });
+  audio.addEventListener("timeupdate",function(){
+    rpPintar();
+    if(Math.abs(audio.currentTime-RP.ultimoGuardado)>=5){
+      RP.ultimoGuardado=audio.currentTime;rpGuardarPosicion();
+    }
+  });
+  audio.addEventListener("play",function(){
+    RP.play.textContent="⏸";RP.play.setAttribute("aria-label","Pausar");
+    if(!RP.estado.textContent||RP.estado.textContent==="Pausado") RP.estado.textContent="Reproduciendo";
+    rpMediaSession();
+  });
+  audio.addEventListener("pause",function(){
+    RP.play.textContent="▶";RP.play.setAttribute("aria-label","Reproducir");
+    if(!RP.caja.hidden) RP.estado.textContent="Pausado";
+    rpGuardarPosicion();
+  });
+  audio.addEventListener("waiting",function(){RP.estado.textContent="Cargando…";});
+  audio.addEventListener("playing",function(){RP.estado.textContent="Reproduciendo";});
+  audio.addEventListener("ended",function(){
+    RP.estado.textContent="Programa terminado";
+    try{window.localStorage.removeItem("inconformistasfm:posicion:"+RP.clave);}catch(e){}
+    rpPintar();
+  });
+  audio.addEventListener("error",function(){
+    if(!audio.getAttribute("src")) return;
+    rpMostrarError();
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&RP&&!RP.caja.hidden) cerrarReproductorPropio();
+  });
+  window.addEventListener("pagehide",rpGuardarPosicion);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="hidden") rpGuardarPosicion();
+  });
+  return RP;
+}
+function rpPintar(){
+  if(!RP) return;
+  var t=RP.audio.currentTime||0,d=RP.audio.duration;
+  RP.actual.textContent=rpFormatoTiempo(t);
+  if(isFinite(d)&&d>0){
+    RP.duracion.textContent=rpFormatoTiempo(d);
+    if(!RP.arrastrando) RP.progreso.value=String(Math.round(t/d*1000));
+  }
+}
+function rpSaltar(segundos){
+  if(!RP||!RP.audio.getAttribute("src")) return;
+  var d=RP.audio.duration,t=RP.audio.currentTime+segundos;
+  if(t<0) t=0;
+  if(isFinite(d)&&d>0&&t>d) t=d;
+  RP.audio.currentTime=t;
+  rpPintar();rpGuardarPosicion();
+}
+function rpReproducir(){
+  if(!RP) return;
+  RP.error.hidden=true;
+  var promesa=RP.audio.play();
+  if(promesa&&promesa.catch) promesa.catch(function(){
+    RP.estado.textContent="Pulsa ▶ para escuchar";
+  });
+}
+function rpMostrarError(){
+  if(!RP) return;
+  RP.estado.textContent="No se ha podido cargar el audio";
+  RP.error.hidden=false;
+  RP.error.innerHTML="Revisa tu conexión y vuelve a intentarlo, o "+
+    '<a href="'+esc(RP.url||"#")+'" target="_blank" rel="noopener">ábrelo en Archive.org</a>.';
+}
+function rpMediaSession(){
+  try{
+    if(!("mediaSession" in navigator)||typeof MediaMetadata==="undefined") return;
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:RP.titulo||"Inconformistas FM",artist:"Inconformistas FM",
+      album:"Radio Villalba 107.4 FM"
+    });
+    navigator.mediaSession.setActionHandler("play",function(){rpReproducir();});
+    navigator.mediaSession.setActionHandler("pause",function(){RP.audio.pause();});
+    navigator.mediaSession.setActionHandler("seekbackward",function(){rpSaltar(-15);});
+    navigator.mediaSession.setActionHandler("seekforward",function(){rpSaltar(30);});
+  }catch(e){}
+}
+/* Acepta el archivo directo (.../download/ID/archivo.mp3) y también la
+   ficha o el embed de Archive: en ese caso busca el MP3 en los datos
+   públicos del item, solo tras pulsar Reproducir. */
+function rpResolverAudio(url){
+  if(/\.(mp3|m4a|ogg|opus|wav)(\?.*)?$/i.test(url)) return Promise.resolve(url);
+  if(RP_RESUELTOS[url]) return Promise.resolve(RP_RESUELTOS[url]);
+  var m=String(url).match(/archive\.org\/(?:embed|details|download)\/([^/?#]+)/i);
+  if(!m) return Promise.reject(new Error("Enlace de Archive no reconocido"));
+  var id=decodeURIComponent(m[1]);
+  return fetch("https://archive.org/metadata/"+encodeURIComponent(id))
+    .then(function(r){if(!r.ok) throw new Error("Archive respondió "+r.status);return r.json();})
+    .then(function(datos){
+      var archivos=(datos&&datos.files)||[];
+      var candidatos=archivos.filter(function(f){
+        return f&&/\.(mp3|m4a|ogg|opus)$/i.test(f.name||"");
+      });
+      if(!candidatos.length) throw new Error("Sin audio en el item de Archive");
+      candidatos.sort(function(a,b){
+        var pa=(a.source==="original"?0:1)-((b.source==="original"?0:1));
+        if(pa) return pa;
+        var ma=/mp3/i.test(a.format||a.name)?0:1,mb=/mp3/i.test(b.format||b.name)?0:1;
+        if(ma!==mb) return ma-mb;
+        return (parseInt(b.size,10)||0)-(parseInt(a.size,10)||0);
+      });
+      var directo="https://archive.org/download/"+encodeURIComponent(id)+"/"+
+        candidatos[0].name.split("/").map(encodeURIComponent).join("/");
+      RP_RESUELTOS[url]=directo;
+      return directo;
+    });
+}
+function abrirReproductorPropio(url,titulo,clave,ejemplo){
+  if(!url) return false;
+  rpCrear();
+  /* Que no suenen dos cosas a la vez con la ventana de iVoox/Spotify. */
+  if(typeof cerrarIvoox==="function") cerrarIvoox();
+  if(typeof cerrarSpotify==="function") cerrarSpotify();
+  var mismo=RP.url===url&&RP.audio.getAttribute("src");
+  RP.url=url;RP.titulo=titulo||"Inconformistas FM";
+  RP.clave=clave||url;RP.ejemplo=!!ejemplo;
+  RP.tituloEl.textContent="🎙️ "+RP.titulo;
+  RP.ejemploEl.hidden=!RP.ejemplo;
+  RP.error.hidden=true;
+  RP.caja.hidden=false;
+  RP.caja.classList.add("abierto");
+  if(mismo){rpReproducir();return false;}
+  RP.token++;
+  var token=RP.token;
+  RP.estado.textContent="Cargando…";
+  RP.actual.textContent=rpFormatoTiempo(rpLeerPosicion(RP.clave));
+  RP.duracion.textContent="--:--";
+  RP.progreso.value="0";
+  rpResolverAudio(url).then(function(directo){
+    if(token!==RP.token||RP.caja.hidden) return;
+    RP.audio.src=directo;
+    RP.audio.playbackRate=RP.velocidad;
+    rpReproducir();
+  }).catch(function(){
+    if(token===RP.token) rpMostrarError();
+  });
+  try{RP.play.focus({preventScroll:true});}catch(e){RP.play.focus();}
+  return false;
+}
+function cerrarReproductorPropio(){
+  if(!RP) return false;
+  rpGuardarPosicion();
+  RP.token++;
+  RP.audio.pause();
+  RP.audio.removeAttribute("src");
+  RP.audio.load();
+  RP.caja.hidden=true;
+  RP.caja.classList.remove("abierto");
+  return false;
+}
+function pausarReproductorPropio(){
+  if(RP&&!RP.audio.paused) RP.audio.pause();
+}
+/* Si se abre iVoox o Spotify, el reproductor propio se pausa. Estas
+   funciones se vuelven a envolver más abajo (ventana flotante); la
+   cadena conserva esta pausa. */
+(function(){
+  var abrirIvooxAntes=window.abrirIvoox,abrirSpotifyAntes=window.abrirSpotify;
+  if(typeof abrirIvooxAntes==="function") window.abrirIvoox=function(url){
+    pausarReproductorPropio();return abrirIvooxAntes(url);
+  };
+  if(typeof abrirSpotifyAntes==="function") window.abrirSpotify=function(url){
+    pausarReproductorPropio();return abrirSpotifyAntes(url);
+  };
+})();
+/* Enlaces antiguos al embed de Archive (fichas ya generadas, tarjetas
+   hechas a mano): también abren el reproductor propio. Con Ctrl/Cmd o
+   clic central se respeta abrir en pestaña nueva. */
+document.addEventListener("click",function(e){
+  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+  var a=e.target.closest?e.target.closest('a[href*="archive.org/embed/"]'):null;
+  if(!a) return;
+  var href=a.getAttribute("href");
+  var p=P.filter(function(x){return x[6]===href||x[2]===href;})[0];
+  e.preventDefault();
+  if(p) abrirReproductorPropio(p[6]||href,"Nº "+p[0]+" · "+p[1],String(p[0]),p[7]);
+  else abrirReproductorPropio(href,"Inconformistas FM",href,false);
+});
+
+/* Reproducir un programa: Archive manda si tiene audio propio; si no,
+   la ventana flotante de siempre. Solo carga al pulsar. El audio
+   antiguo externo se abre en pestaña nueva. */
 function reproducirPrograma(n){
   var p=P.filter(function(x){return x[0]===n;})[0];
   if(!p) return false;
+  if(p[6]) return abrirReproductorPropio(p[6],"Nº "+p[0]+" · "+p[1],String(p[0]),p[7]);
   if(p[2] && (/archive\.org\/embed\//i.test(p[2]) || /player_ej_\d+|(?:rf_|rf\/)\d+/i.test(p[2]))) return abrirIvoox(p[2]);
   if(p[5] && /open\.spotify\.com\/(episode|track|album|playlist|show|artist)\//i.test(p[5])) return abrirSpotify(p[5]);
   var enlace=p[3]||p[2]||p[5];
@@ -759,7 +1064,7 @@ function reproducirPrograma(n){
    Ficha, Fotos (solo si hay) y Reproducir. */
 function botonesProgramaHTML(p){
   var fotos=fotosDePrograma(p[0]);
-  var hayAudio=!!(p[2]||p[3]||p[5]);
+  var hayAudio=!!(p[2]||p[3]||p[5]||p[6]);
   return '<div class="prog-botones">'+
     '<a class="prog-btn" href="/programa/'+encodeURIComponent(p[0])+'/">📄 Ficha</a>'+
     (fotos.length?'<button type="button" class="prog-btn" onclick="return abrirFotosPrograma('+p[0]+')">📷 Fotos ('+fotos.length+')</button>':'')+
@@ -927,8 +1232,8 @@ function pintarProgramas(f){
        Foto, título, «▶ Escuchar ahora» grande y debajo
        Ficha, Fotos y Compartir. No sustituir por la fila de Top. */
     var directo=p[2], viejo=p[3], blogDest=p[4] || enlaceBlogPrograma(p[1]);
-    var hrefEsc=directo?esc(directo):IVOOX;
-    var accion=directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"';
+    var hrefEsc=p[6]?esc(p[6]):(directo?esc(directo):IVOOX);
+    var accion=p[6]?' onclick="return reproducirPrograma('+p[0]+');"':(directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"');
     var chip='<a class="play canal escuchar" href="'+hrefEsc+'"'+accion+'>▶ Escuchar ahora</a>';
     var extra=viejo?' <a class="play canal sec" href="'+esc(viejo)+'" target="_blank" rel="noopener">Archivo</a>':'';
     if(p[5]) extra+=' <a class="play canal sec" href="'+esc(p[5])+'" onclick="return abrirSpotify(this.getAttribute(\'href\'))"><span class="pc-sec-ico" aria-hidden="true">▶</span>Spotify</a>';
@@ -945,7 +1250,7 @@ function pintarProgramas(f){
     var portada=fotos.filter(function(x){return /(^|\/)portada[^\/]*$/i.test(String(x));})[0]||fotos[0];
     var fotoBarei=!fotos.length && FOTOS_PROGRAMAS!==null && PROGRAMAS_BAREI_SIN_FOTO.indexOf(p[0])>-1;
     var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMovil(portada))+'" srcset="'+esc(fotoMovil(portada))+' 320w, '+esc(fotoMin(portada))+' 480w" sizes="(max-width:800px) 155px, 220px" alt="Foto del programa '+esc(p[0])+'" loading="lazy" decoding="async">':(fotoBarei?'<img class="pc-foto" src="/img/barei-top.jpg" alt="Foto de Barei" loading="lazy" decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>'));
-    return cartel+'<li class="pc"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><a class="blog-programa" href="/programa/'+p[0]+'/" title="Abrir ficha del programa">'+esc(p[1])+'</a></span></div><div class="pc-botones">'+chip+'<div class="pc-sec">'+extra+'</div></div></li>';
+    return cartel+'<li class="pc"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><a class="blog-programa" href="/programa/'+p[0]+'/" title="Abrir ficha del programa">'+esc(p[1])+'</a>'+(p[7]?'<span class="ejemplo-badge">EJEMPLO</span>':'')+'</span></div><div class="pc-botones">'+chip+'<div class="pc-sec">'+extra+'</div></div></li>';
   }).join("")+(total>res.length?'<li class="pc-mas"><button type="button" class="btn blanco" onclick="verMasProgramas()">Ver más programas ('+(total-res.length)+' restantes)</button></li>':'');
   if(total>res.length) cont.textContent+=" · mostrando "+res.length;
   lista.querySelectorAll("img.pc-foto").forEach(function(img){conRespaldo(img,img.getAttribute("data-f"));});
@@ -2021,18 +2326,10 @@ function mostrarMensajeEnviado(){
   window.abrirIvoox=function(url){
     if(!url) return false;
     if(/archive\.org\/embed\//i.test(url)){
-      frame.classList.remove("reproductor-ivoox","reproductor-spotify","reproductor-youtube");
-      modal.classList.remove("cine-video");
-      frame.title="Reproductor de audio de Inconformistas FM";
-      frame.removeAttribute("loading");
-      frame.src=url;
-      frame.style.aspectRatio="";
-      frame.style.height="96px";
-      frame.style.width="100%";
-      modal.classList.add("abierto","cine-flotante");
-      modal.setAttribute("aria-hidden","false");
-      document.body.style.overflow="";
-      return false;
+      /* Archive ya no va en iframe: reproductor propio de la web. */
+      var prog=P.filter(function(x){return x[6]===url||x[2]===url;})[0];
+      if(prog) return abrirReproductorPropio(prog[6]||url,"Nº "+prog[0]+" · "+prog[1],String(prog[0]),prog[7]);
+      return abrirReproductorPropio(url,"Inconformistas FM",url,false);
     }
     /* Todos los audios añadidos a partir de ahora (iVoox y otros enlaces
        compatibles con abrirIvoox) utilizan la misma ventana flotante. */

@@ -85,10 +85,13 @@ function pagina(p, anterior, siguiente) {
 
   // botones
   const b = [];
-  if (p.ivoox && /archive\.org/i.test(p.ivoox)) b.push(`<a class="btn rosa" href="${esc(p.ivoox)}" target="_blank" rel="noopener">▶ Escuchar ahora</a>`);
+  // Con audio en Archive manda el reproductor propio de la web; el href
+  // queda como salida si no hay JavaScript.
+  if (p.archive) b.push(`<a class="btn rosa" href="${esc(p.archive)}" onclick="return reproducirPrograma(${n});">▶ Escuchar ahora</a>`);
+  else if (p.ivoox && /archive\.org/i.test(p.ivoox)) b.push(`<a class="btn rosa" href="${esc(p.ivoox)}" target="_blank" rel="noopener">▶ Escuchar ahora</a>`);
   else if (p.ivoox) b.push(`<a class="btn rosa" href="${esc(p.ivoox)}" onclick="return abrirIvoox(this.getAttribute('href'));">▶ Escuchar ahora</a>`);
   if (p.audio) b.push(`<a class="btn blanco" href="${esc(p.audio)}" target="_blank" rel="noopener">Audio de archivo</a>`);
-  if (!p.ivoox && !p.audio) b.push(`<a class="btn rosa" href="${IVOOX}" target="_blank" rel="noopener">▶ Escuchar en iVoox</a>`);
+  if (!p.archive && !p.ivoox && !p.audio) b.push(`<a class="btn rosa" href="${IVOOX}" target="_blank" rel="noopener">▶ Escuchar en iVoox</a>`);
   if (p.spotify) b.push(`<a class="btn blanco" href="${esc(p.spotify)}" onclick="return abrirSpotify(this.getAttribute('href'));">▶ Spotify</a>`);
   const blogUrl = p.blog || BLOG + 'search?q=' + encodeURIComponent(titulo.split('·')[0].trim());
   b.push(`<a class="btn blanco" href="${esc(blogUrl)}" target="_blank" rel="noopener">${p.blog ? 'Entrada en el blog' : 'Buscar en el blog antiguo'}</a>`);
@@ -104,7 +107,7 @@ function pagina(p, anterior, siguiente) {
 
   const main = `<main id="main"><section class="seccion"><div class="wrap ficha">
 <p class="ficha-migas"><a href="/programas/">← Todos los programas</a></p>
-<h1>Programa ${n}: ${esc(titulo)}</h1>
+<h1>Programa ${n}: ${esc(titulo)}${p.ejemplo ? '<span class="ejemplo-badge">EJEMPLO</span>' : ''}</h1>
 <p class="intro">Programa número ${n} de Inconformistas FM, en Radio Villalba 107.4 FM.${esc(fecha)}</p>
 ${bloqueFoto}
 <p class="ficha-botones">${b.join('\n')}</p>

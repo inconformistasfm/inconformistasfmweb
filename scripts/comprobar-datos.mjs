@@ -23,7 +23,7 @@ if (!Array.isArray(lista) || lista.length === 0) {
 }
 
 const vistos = new Set();
-const campos = new Set(['n', 'titulo', 'ivoox', 'audio', 'blog', 'spotify', 'desde']);
+const campos = new Set(['n', 'titulo', 'ivoox', 'audio', 'blog', 'spotify', 'archive', 'ejemplo', 'desde']);
 lista.forEach((p, i) => {
   const que = 'Línea ' + (i + 1) + (p && p.n ? ' (programa ' + p.n + ')' : '');
   if (!p || typeof p !== 'object') { errores.push(que + ': no es un programa válido.'); return; }
@@ -32,9 +32,13 @@ lista.forEach((p, i) => {
   else vistos.add(p.n);
   if (typeof p.titulo !== 'string' || !p.titulo.trim()) errores.push(que + ': falta el "titulo".');
   for (const k of Object.keys(p)) if (!campos.has(k)) errores.push(que + ': campo desconocido "' + k + '" (¿mal escrito?).');
-  for (const k of ['ivoox', 'audio', 'blog', 'spotify']) {
+  for (const k of ['ivoox', 'audio', 'blog', 'spotify', 'archive']) {
     if (p[k] != null && !/^https?:\/\//.test(p[k])) errores.push(que + ': "' + k + '" debe ser un enlace que empiece por https://');
   }
+  if (p.archive != null && !/archive\.org\//i.test(p.archive))
+    errores.push(que + ': "archive" debe ser un enlace de archive.org (download, details o embed).');
+  if (p.ejemplo != null && typeof p.ejemplo !== 'boolean')
+    errores.push(que + ': "ejemplo" solo puede ser true (y solo para pruebas).');
   if (p.desde != null && (typeof p.desde !== 'string' || isNaN(new Date(p.desde)) || !/[+-]\d\d:\d\d$|Z$/.test(p.desde)))
     errores.push(que + ': "desde" debe ser como "2026-11-21T20:30:00+01:00" (con +01:00 o +02:00 al final).');
 });
