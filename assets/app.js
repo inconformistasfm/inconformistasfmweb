@@ -838,41 +838,53 @@ function rpCrear(){
   RP.velocidadBtn.textContent=rpVelocidadTexto(RP.velocidad);
 
   caja.querySelector(".rp-cerrar").addEventListener("click",function(){cerrarReproductorPropio();});
-  /* Arrastrar la ventanita por el título, como la flotante de iVoox. */
+  /* Arrastrar la ventanita como la flotante de iVoox: por el título o
+     por cualquier hueco de la barra que no sea botón ni progreso.
+     La caja nunca puede salirse de la pantalla: la X de cerrar tiene
+     que verse siempre, también arrastrando con el dedo en el móvil. */
   (function(){
-    var asa=caja.querySelector(".rp-linea"),moviendo=false,ix=0,iy=0,cx=0,cy=0;
+    var asa=caja.querySelector(".rp-barra"),moviendo=false,pid=null,ix=0,iy=0,cx=0,cy=0;
+    function encajar(){
+      /* Si la caja quedó más ancha que la pantalla (arrastre viejo,
+         giro del móvil), se encoge y se mete dentro sí o sí. */
+      var maxW=window.innerWidth-12;
+      if(caja.offsetWidth>maxW) caja.style.width=Math.max(280,maxW)+"px";
+      if(!caja.style.left) return;
+      var r=caja.getBoundingClientRect();
+      caja.style.left=Math.min(Math.max(6,r.left),Math.max(6,window.innerWidth-caja.offsetWidth-6))+"px";
+      caja.style.top=Math.min(Math.max(6,r.top),Math.max(6,window.innerHeight-caja.offsetHeight-6))+"px";
+    }
+    RP.encajar=encajar;
     asa.addEventListener("pointerdown",function(e){
       if(e.button!==undefined&&e.button!==0) return;
-      moviendo=true;
+      if(e.target.closest("button,input")) return;
+      moviendo=true;pid=e.pointerId;
       var r=caja.getBoundingClientRect();
       ix=e.clientX;iy=e.clientY;cx=r.left;cy=r.top;
       /* Fijar el ancho antes de soltar el lado derecho: en móvil el
          ancho es automático y, sin esto, la caja crecía al tocar el
          título y la X de cerrar se salía de la pantalla. */
-      caja.style.width=r.width+"px";
+      caja.style.width=Math.min(r.width,window.innerWidth-12)+"px";
       caja.style.left=r.left+"px";caja.style.top=r.top+"px";
       caja.style.right="auto";caja.style.bottom="auto";
+      encajar();
+      cx=parseFloat(caja.style.left);cy=parseFloat(caja.style.top);
       try{asa.setPointerCapture(e.pointerId);}catch(err){}
       e.preventDefault();
     });
     asa.addEventListener("pointermove",function(e){
-      if(!moviendo) return;
+      if(!moviendo||e.pointerId!==pid) return;
       var maxX=Math.max(6,window.innerWidth-caja.offsetWidth-6);
       var maxY=Math.max(6,window.innerHeight-caja.offsetHeight-6);
       caja.style.left=Math.min(maxX,Math.max(6,cx+e.clientX-ix))+"px";
       caja.style.top=Math.min(maxY,Math.max(6,cy+e.clientY-iy))+"px";
     });
-    function soltar(){moviendo=false;}
+    function soltar(e){if(e.pointerId!==undefined&&e.pointerId!==pid)return;moviendo=false;pid=null;encajar();}
     asa.addEventListener("pointerup",soltar);
     asa.addEventListener("pointercancel",soltar);
-    window.addEventListener("resize",function(){
-      if(caja.hidden||!caja.style.left) return;
-      if(caja.offsetWidth>window.innerWidth-12)
-        caja.style.width=Math.max(280,window.innerWidth-12)+"px";
-      var r=caja.getBoundingClientRect();
-      caja.style.left=Math.min(Math.max(6,r.left),Math.max(6,window.innerWidth-caja.offsetWidth-6))+"px";
-      caja.style.top=Math.min(Math.max(6,r.top),Math.max(6,window.innerHeight-caja.offsetHeight-6))+"px";
-    });
+    asa.addEventListener("lostpointercapture",function(){if(moviendo)soltar({pointerId:pid});});
+    window.addEventListener("resize",function(){if(!caja.hidden)encajar();});
+    window.addEventListener("orientationchange",function(){setTimeout(function(){if(!caja.hidden)encajar();},60);});
   })();
   RP.play.addEventListener("click",function(){
     if(RP.audio.paused){rpReproducir();}else{RP.audio.pause();}
@@ -1047,6 +1059,7 @@ function abrirReproductorPropio(url,titulo,clave,ejemplo){
   RP.error.hidden=true;
   RP.caja.hidden=false;
   RP.caja.classList.add("abierto");
+  if(RP.encajar) RP.encajar();
   RP.audio.preload="auto";
   if(mismo){rpReproducir();return false;}
   RP.token++;
@@ -2375,7 +2388,7 @@ pintar();
 })();
 
 /* Si la página no trae el archivo de la canción de la semana (p. ej. fichas de programa antiguas), se carga aquí. */
-(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-27-x-reproductor";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
+(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-27-x-tactil";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
 
 /* Las páginas de programa antiguas aún pueden traer el enlace «Artistas» en el menú: se cambia al cargar. */
 (function(){var a=document.querySelectorAll('nav.menu a[href="/colaboradores/"]');for(var i=0;i<a.length;i++){a[i].setAttribute("href","/cancion-de-la-semana/");a[i].textContent="Canción de la semana";}})();

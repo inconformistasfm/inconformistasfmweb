@@ -1029,7 +1029,7 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
    sola fila; no tapa media pantalla. */
 .rp{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:10060;width:min(560px,calc(100vw - 20px));max-width:calc(100vw - 12px);background:#fff;color:var(--tinta);border:1px solid #E3DCEF;border-radius:14px;box-shadow:0 10px 30px rgba(43,27,61,.28);overflow:hidden;font-family:"Karla",system-ui,sans-serif}
 .rp[hidden]{display:none}
-.rp-barra{display:flex;align-items:center;gap:10px;padding:9px 10px 8px 12px}
+.rp-barra{display:flex;align-items:center;gap:10px;padding:9px 10px 8px 12px;touch-action:none}
 .rp-play{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--frambuesa);color:#fff;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(240,67,95,.4)}
 .rp-play:hover{background:var(--uva)}
 .rp-centro{flex:1;min-width:0}
