@@ -37,8 +37,24 @@
   `inconformistas-fm-143-2014-09-20-elisa-mishelle-davalos`, 54:13.
 - **144 (Laura Ordoñez)**:
   `inconformistas-fm-144-2014-09-27-laura-ordonez-2`, 55:17.
-- **145 (Javier Calle)**:
-  `inconformistas-fm-145-2014-10-04-javier-calle`, 55:17.
+- **145 (Javier Calle)**: desconectado, su audio subido era en realidad
+  el 144 de Laura Ordoñez; pendiente de encontrar el audio bueno.
+- **146 (Martín Maez)**:
+  `inconformistas-fm-146-2014-10-11-martin-maez`, 54:57.
+- **147 (Ana Estaca)**:
+  `inconformistas-fm-147-2014-10-18-ana-estaca`, 59:08.
+- **148 (Speed Limit Cruise)**:
+  `inconformistas-fm-148-2014-10-25-speed-limit-cruise`, 53:34.
+- **149 (Mama Ladilla)**:
+  `inconformistas-fm-149-2014-11-08-mama-ladilla`, 55:05.
+- **150 (Luz Iglesias)**:
+  `inconformistas-fm-150-2014-11-15-luz-iglesias`, 40:39.
+- **151 (El Combate)**:
+  `inconformistas-fm-151-2014-11-22-el-combate`, 53:50.
+- **152 (Olaya Alcázar)**:
+  `inconformistas-fm-152-2014-12-11-olaya-alcazar`, 49:14.
+- **153 (Microteatro)**:
+  `inconformistas-fm-153-2014-12-19-microteatro`, 59:36.
 - **215 (Balta Cano)**: `inconformistas-fm-215-balta-cano`, 53:49.
 - **283 (Programa especial de cine)**: su audio real de Archive, ya sin
   marca de ejemplo.
