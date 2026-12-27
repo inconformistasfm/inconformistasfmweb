@@ -33,6 +33,12 @@
 
 ## Programas conectados
 
+- **143 (Elisa Mishelle Dávalos)**:
+  `inconformistas-fm-143-2014-09-20-elisa-mishelle-davalos`, 54:13.
+- **144 (Laura Ordoñez)**:
+  `inconformistas-fm-144-2014-09-27-laura-ordonez-2`, 55:17.
+- **145 (Javier Calle)**:
+  `inconformistas-fm-145-2014-10-04-javier-calle`, 55:17.
 - **215 (Balta Cano)**: `inconformistas-fm-215-balta-cano`, 53:49.
 - **283 (Programa especial de cine)**: su audio real de Archive, ya sin
   marca de ejemplo.
