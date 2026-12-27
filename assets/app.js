@@ -846,6 +846,10 @@ function rpCrear(){
       moviendo=true;
       var r=caja.getBoundingClientRect();
       ix=e.clientX;iy=e.clientY;cx=r.left;cy=r.top;
+      /* Fijar el ancho antes de soltar el lado derecho: en móvil el
+         ancho es automático y, sin esto, la caja crecía al tocar el
+         título y la X de cerrar se salía de la pantalla. */
+      caja.style.width=r.width+"px";
       caja.style.left=r.left+"px";caja.style.top=r.top+"px";
       caja.style.right="auto";caja.style.bottom="auto";
       try{asa.setPointerCapture(e.pointerId);}catch(err){}
@@ -863,6 +867,8 @@ function rpCrear(){
     asa.addEventListener("pointercancel",soltar);
     window.addEventListener("resize",function(){
       if(caja.hidden||!caja.style.left) return;
+      if(caja.offsetWidth>window.innerWidth-12)
+        caja.style.width=Math.max(280,window.innerWidth-12)+"px";
       var r=caja.getBoundingClientRect();
       caja.style.left=Math.min(Math.max(6,r.left),Math.max(6,window.innerWidth-caja.offsetWidth-6))+"px";
       caja.style.top=Math.min(Math.max(6,r.top),Math.max(6,window.innerHeight-caja.offsetHeight-6))+"px";
@@ -2369,7 +2375,7 @@ pintar();
 })();
 
 /* Si la página no trae el archivo de la canción de la semana (p. ej. fichas de programa antiguas), se carga aquí. */
-(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-27-archive-tanda4";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
+(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-27-x-reproductor";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
 
 /* Las páginas de programa antiguas aún pueden traer el enlace «Artistas» en el menú: se cambia al cargar. */
 (function(){var a=document.querySelectorAll('nav.menu a[href="/colaboradores/"]');for(var i=0;i<a.length;i++){a[i].setAttribute("href","/cancion-de-la-semana/");a[i].textContent="Canción de la semana";}})();
