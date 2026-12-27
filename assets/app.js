@@ -748,10 +748,14 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape") cerrarFotos
 /* ---------- reproductor propio para audios de Archive.org ----------
    Solo se usa cuando el programa tiene campo "archive" en
    datos/programas.js; el resto sigue como siempre (iVoox, Spotify o
-   enlace externo). El audio NO se carga hasta pulsar Reproducir: el
-   reproductor ni siquiera existe en la página antes de ese clic.
-   La posición se recuerda en el propio navegador (localStorage, sin
-   cookies ni analítica) para seguir donde se dejó. */
+   enlace externo). Barra baja y compacta, parecida a la de iVoox:
+   play a la izquierda, progreso arrastrable en el centro y saltos,
+   velocidad y cierre a la derecha. Se puede arrastrar por el título.
+   Para que suene cuanto antes, al pasar el ratón, tocar o enfocar el
+   botón de escucha se precarga solo el principio (conexión y primer
+   tramo, sin descargar el MP3 entero); nada se pide a Archive antes
+   de ese gesto. La posición se recuerda en el propio navegador
+   (localStorage, sin cookies ni analítica). */
 var RP=null; /* estado del reproductor propio, creado al primer uso */
 var RP_VELOCIDADES=[1,1.25,1.5,2];
 var RP_RESUELTOS={}; /* enlace Archive -> archivo de audio ya buscado */
@@ -792,22 +796,23 @@ function rpCrear(){
   caja.setAttribute("aria-label","Reproductor de Inconformistas FM");
   caja.hidden=true;
   caja.innerHTML=
-    '<div class="rp-cab"><span class="rp-titulo"></span>'+
-    '<button type="button" class="rp-cerrar" aria-label="Cerrar reproductor">×</button></div>'+
-    '<div class="rp-cuerpo">'+
-    '<p class="rp-ejemplo" hidden>🧪 Ejemplo de prueba: quitar antes de publicar.</p>'+
+    '<div class="rp-barra">'+
+    '<button type="button" class="rp-play" aria-label="Reproducir">▶</button>'+
+    '<div class="rp-centro">'+
+    '<div class="rp-linea" title="Arrastra para mover el reproductor"><span class="rp-titulo"></span>'+
+    '<span class="rp-estado" aria-live="polite"></span></div>'+
     '<input class="rp-progreso" type="range" min="0" max="1000" step="1" value="0" aria-label="Posición del programa">'+
     '<div class="rp-tiempos"><span class="rp-actual">0:00</span>'+
-    '<span class="rp-estado" aria-live="polite"></span>'+
     '<span class="rp-duracion">--:--</span></div>'+
-    '<div class="rp-controles">'+
-    '<button type="button" class="rp-btn rp-atras" aria-label="Retroceder 15 segundos">↩ 15s</button>'+
-    '<button type="button" class="rp-play" aria-label="Reproducir">▶</button>'+
-    '<button type="button" class="rp-btn rp-adelante" aria-label="Avanzar 30 segundos">30s ↪</button>'+
-    '<button type="button" class="rp-btn rp-velocidad" aria-label="Cambiar velocidad de reproducción">1×</button>'+
     '</div>'+
-    '<p class="rp-error" hidden></p>'+
-    '</div>';
+    '<div class="rp-acciones">'+
+    '<button type="button" class="rp-btn rp-atras" aria-label="Retroceder 15 segundos" title="Retroceder 15 segundos">↩15</button>'+
+    '<button type="button" class="rp-btn rp-adelante" aria-label="Avanzar 30 segundos" title="Avanzar 30 segundos">30↪</button>'+
+    '<button type="button" class="rp-btn rp-velocidad" aria-label="Cambiar velocidad de reproducción" title="Velocidad">1×</button>'+
+    '<button type="button" class="rp-cerrar" aria-label="Cerrar reproductor" title="Cerrar">×</button>'+
+    '</div></div>'+
+    '<p class="rp-ejemplo" hidden>🧪 Ejemplo de prueba: quitar antes de publicar.</p>'+
+    '<p class="rp-error" hidden></p>';
   document.body.appendChild(caja);
   var audio=document.createElement("audio");
   audio.preload="none";
@@ -819,7 +824,7 @@ function rpCrear(){
   }catch(e){}
   RP={
     caja:caja,audio:audio,clave:null,url:null,titulo:"",ejemplo:false,
-    velocidad:velocidad,arrastrando:false,ultimoGuardado:0,token:0,
+    velocidad:velocidad,arrastrando:false,ultimoGuardado:0,token:0,precargadoPara:null,
     tituloEl:caja.querySelector(".rp-titulo"),
     ejemploEl:caja.querySelector(".rp-ejemplo"),
     progreso:caja.querySelector(".rp-progreso"),
@@ -833,6 +838,36 @@ function rpCrear(){
   RP.velocidadBtn.textContent=rpVelocidadTexto(RP.velocidad);
 
   caja.querySelector(".rp-cerrar").addEventListener("click",function(){cerrarReproductorPropio();});
+  /* Arrastrar la ventanita por el título, como la flotante de iVoox. */
+  (function(){
+    var asa=caja.querySelector(".rp-linea"),moviendo=false,ix=0,iy=0,cx=0,cy=0;
+    asa.addEventListener("pointerdown",function(e){
+      if(e.button!==undefined&&e.button!==0) return;
+      moviendo=true;
+      var r=caja.getBoundingClientRect();
+      ix=e.clientX;iy=e.clientY;cx=r.left;cy=r.top;
+      caja.style.left=r.left+"px";caja.style.top=r.top+"px";
+      caja.style.right="auto";caja.style.bottom="auto";
+      try{asa.setPointerCapture(e.pointerId);}catch(err){}
+      e.preventDefault();
+    });
+    asa.addEventListener("pointermove",function(e){
+      if(!moviendo) return;
+      var maxX=Math.max(6,window.innerWidth-caja.offsetWidth-6);
+      var maxY=Math.max(6,window.innerHeight-caja.offsetHeight-6);
+      caja.style.left=Math.min(maxX,Math.max(6,cx+e.clientX-ix))+"px";
+      caja.style.top=Math.min(maxY,Math.max(6,cy+e.clientY-iy))+"px";
+    });
+    function soltar(){moviendo=false;}
+    asa.addEventListener("pointerup",soltar);
+    asa.addEventListener("pointercancel",soltar);
+    window.addEventListener("resize",function(){
+      if(caja.hidden||!caja.style.left) return;
+      var r=caja.getBoundingClientRect();
+      caja.style.left=Math.min(Math.max(6,r.left),Math.max(6,window.innerWidth-caja.offsetWidth-6))+"px";
+      caja.style.top=Math.min(Math.max(6,r.top),Math.max(6,window.innerHeight-caja.offsetHeight-6))+"px";
+    });
+  })();
   RP.play.addEventListener("click",function(){
     if(RP.audio.paused){rpReproducir();}else{RP.audio.pause();}
   });
@@ -848,8 +883,11 @@ function rpCrear(){
   RP.progreso.addEventListener("pointerdown",function(){RP.arrastrando=true;});
   RP.progreso.addEventListener("input",function(){
     var d=RP.audio.duration;
+    RP.progreso.style.setProperty("--rp-avance",(RP.progreso.value/10)+"%");
     if(isFinite(d)&&d>0) RP.actual.textContent=rpFormatoTiempo(d*RP.progreso.value/1000);
   });
+  RP.progreso.addEventListener("pointerup",function(){RP.arrastrando=false;});
+  RP.progreso.addEventListener("pointercancel",function(){RP.arrastrando=false;rpPintar();});
   RP.progreso.addEventListener("change",function(){
     RP.arrastrando=false;
     var d=RP.audio.duration;
@@ -887,8 +925,19 @@ function rpCrear(){
     try{window.localStorage.removeItem("inconformistasfm:posicion:"+RP.clave);}catch(e){}
     rpPintar();
   });
+  audio.addEventListener("progress",function(){
+    /* Precarga acotada: con unos 45 s por delante ya suena al instante;
+       se frena la descarga para no bajar el MP3 entero solo por pasar
+       el ratón. Al pulsar play se reanuda la carga normal. */
+    if(!RP.caja.hidden||!audio.paused) return;
+    try{
+      if(audio.buffered.length&&audio.buffered.end(audio.buffered.length-1)-audio.currentTime>45){
+        audio.preload="none";
+      }
+    }catch(e){}
+  });
   audio.addEventListener("error",function(){
-    if(!audio.getAttribute("src")) return;
+    if(!audio.getAttribute("src")||RP.caja.hidden) return;
     rpMostrarError();
   });
   document.addEventListener("keydown",function(e){
@@ -906,7 +955,10 @@ function rpPintar(){
   RP.actual.textContent=rpFormatoTiempo(t);
   if(isFinite(d)&&d>0){
     RP.duracion.textContent=rpFormatoTiempo(d);
-    if(!RP.arrastrando) RP.progreso.value=String(Math.round(t/d*1000));
+    if(!RP.arrastrando){
+      RP.progreso.value=String(Math.round(t/d*1000));
+      RP.progreso.style.setProperty("--rp-avance",(t/d*100)+"%");
+    }
   }
 }
 function rpSaltar(segundos){
@@ -981,7 +1033,7 @@ function abrirReproductorPropio(url,titulo,clave,ejemplo){
   /* Que no suenen dos cosas a la vez con la ventana de iVoox/Spotify. */
   if(typeof cerrarIvoox==="function") cerrarIvoox();
   if(typeof cerrarSpotify==="function") cerrarSpotify();
-  var mismo=RP.url===url&&RP.audio.getAttribute("src");
+  var mismo=RP.url===url&&RP.audio.getAttribute("src")&&!RP.audio.error;
   RP.url=url;RP.titulo=titulo||"Inconformistas FM";
   RP.clave=clave||url;RP.ejemplo=!!ejemplo;
   RP.tituloEl.textContent="🎙️ "+RP.titulo;
@@ -989,6 +1041,7 @@ function abrirReproductorPropio(url,titulo,clave,ejemplo){
   RP.error.hidden=true;
   RP.caja.hidden=false;
   RP.caja.classList.add("abierto");
+  RP.audio.preload="auto";
   if(mismo){rpReproducir();return false;}
   RP.token++;
   var token=RP.token;
@@ -999,6 +1052,7 @@ function abrirReproductorPropio(url,titulo,clave,ejemplo){
   rpResolverAudio(url).then(function(directo){
     if(token!==RP.token||RP.caja.hidden) return;
     RP.audio.src=directo;
+    RP.audio.preload="auto";
     RP.audio.playbackRate=RP.velocidad;
     rpReproducir();
   }).catch(function(){
@@ -1013,6 +1067,8 @@ function cerrarReproductorPropio(){
   RP.token++;
   RP.audio.pause();
   RP.audio.removeAttribute("src");
+  RP.audio.preload="none";
+  RP.precargadoPara=null;
   RP.audio.load();
   RP.caja.hidden=true;
   RP.caja.classList.remove("abierto");
@@ -1046,6 +1102,54 @@ document.addEventListener("click",function(e){
   if(p) abrirReproductorPropio(p[6]||href,"Nº "+p[0]+" · "+p[1],String(p[0]),p[7]);
   else abrirReproductorPropio(href,"Inconformistas FM",href,false);
 });
+
+/* Precarga al pasar el ratón, tocar o enfocar el botón de escucha:
+   conexión con Archive y primer tramo del audio, para que al pulsar
+   suene lo antes posible sin descargar el MP3 entero. Si el
+   reproductor está abierto con otro programa, no se toca. */
+function rpPreconectarArchive(){
+  if(document.querySelector('link[data-rp-preconnect]')) return;
+  var l=document.createElement("link");
+  l.rel="preconnect";l.href="https://archive.org";l.setAttribute("data-rp-preconnect","1");
+  document.head.appendChild(l);
+}
+function precargarPrograma(n){
+  var p=P.filter(function(x){return x[0]===n;})[0];
+  if(!p||!p[6]) return;
+  rpPreconectarArchive();
+  if(RP&&!RP.caja.hidden) return; /* abierto: no interrumpir lo que suena */
+  rpCrear();
+  if(RP.precargadoPara===String(n)&&RP.audio.getAttribute("src")&&!RP.audio.error) return;
+  RP.url=p[6];RP.clave=String(n);RP.titulo="Nº "+p[0]+" · "+p[1];RP.ejemplo=!!p[7];
+  RP.precargadoPara=String(n);
+  RP.token++;
+  var tanda=RP.token;
+  rpResolverAudio(p[6]).then(function(directo){
+    if(tanda!==RP.token||!RP.caja.hidden) return;
+    RP.audio.preload="auto";
+    RP.audio.src=directo;
+    RP.audio.playbackRate=RP.velocidad;
+    RP.audio.load();
+  }).catch(function(){ if(tanda===RP.token) RP.precargadoPara=null; });
+}
+(function(){
+  function programaDelBoton(e){
+    var el=e.target&&e.target.closest?e.target.closest("[onclick]"):null;
+    if(!el) return null;
+    var m=String(el.getAttribute("onclick")||"").match(/reproducirPrograma\((\d+)\)/);
+    return m?Number(m[1]):null;
+  }
+  document.addEventListener("pointerover",function(e){
+    if(e.pointerType&&e.pointerType!=="mouse") return;
+    var n=programaDelBoton(e); if(n!==null) precargarPrograma(n);
+  },{passive:true});
+  document.addEventListener("touchstart",function(e){
+    var n=programaDelBoton(e); if(n!==null) precargarPrograma(n);
+  },{passive:true});
+  document.addEventListener("focusin",function(e){
+    var n=programaDelBoton(e); if(n!==null) precargarPrograma(n);
+  });
+})();
 
 /* Reproducir un programa: Archive manda si tiene audio propio; si no,
    la ventana flotante de siempre. Solo carga al pulsar. El audio
@@ -2265,7 +2369,7 @@ pintar();
 })();
 
 /* Si la página no trae el archivo de la canción de la semana (p. ej. fichas de programa antiguas), se carga aquí. */
-(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-27-archive1";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
+(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-27-reproductor2";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
 
 /* Las páginas de programa antiguas aún pueden traer el enlace «Artistas» en el menú: se cambia al cargar. */
 (function(){var a=document.querySelectorAll('nav.menu a[href="/colaboradores/"]');for(var i=0;i<a.length;i++){a[i].setAttribute("href","/cancion-de-la-semana/");a[i].textContent="Canción de la semana";}})();

@@ -3,8 +3,9 @@
 ## Qué hace
 
 - Si un programa tiene campo `archive` en `datos/programas.js`, abre el
-  reproductor propio de la web (compacto, flotante, con los colores de
-  Inconformistas FM) desde **todos** sus botones de escucha:
+  reproductor propio de la web (barra baja y compacta, parecida a la
+  de iVoox, que se puede arrastrar por el título) desde **todos** sus
+  botones de escucha:
   - la tarjeta de **Programas** («▶ Escuchar ahora»), en Todos y en
     Solo entrevistas;
   - el botón **Reproducir** de Entrevistas top;
@@ -12,13 +13,16 @@
   - su ficha `/programa/NÚMERO/`.
   Vale para cualquier programa que se suba a Archive: basta añadirle el
   campo `archive`, sin tocar el código.
-- El reproductor lleva reproducir/pausa, barra de progreso, −15 s / +30 s,
-  tiempo y duración, velocidad 1× / 1,25× / 1,5× / 2× y recuerdo de la
-  posición donde se dejó.
+- El reproductor lleva reproducir/pausa, barra de progreso arrastrable
+  con ratón y dedo, −15 s / +30 s, tiempo y duración, velocidad
+  1× / 1,25× / 1,5× / 2× y recuerdo de la posición donde se dejó.
 - Si no tiene `archive`, todo sigue como hasta ahora: iVoox, Spotify o enlace
   externo en la ventana flotante de siempre. Nada se rompe.
-- El audio **solo se carga al pulsar Reproducir**: antes de ese clic el
-  reproductor ni existe en la página y no se pide nada a Archive.org.
+- Para que suene cuanto antes, al **pasar el ratón, tocar o enfocar**
+  el botón de escucha se precarga solo el principio del audio (conexión
+  con Archive y primer tramo, acotado a unos 45 s por delante, sin
+  descargar el MP3 entero). Antes de ese gesto no se pide nada a
+  Archive.org.
 - La posición (y la velocidad elegida) se guardan en el propio navegador
   (`localStorage`). Sin cookies y sin analítica, como el resto de la web.
 - Al cerrar el reproductor se guarda la posición y se descarga el audio;
