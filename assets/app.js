@@ -2369,7 +2369,7 @@ pintar();
 })();
 
 /* Si la página no trae el archivo de la canción de la semana (p. ej. fichas de programa antiguas), se carga aquí. */
-(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-27-archive-tanda3";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
+(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-27-archive-tanda4";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
 
 /* Las páginas de programa antiguas aún pueden traer el enlace «Artistas» en el menú: se cambia al cargar. */
 (function(){var a=document.querySelectorAll('nav.menu a[href="/colaboradores/"]');for(var i=0;i<a.length;i++){a[i].setAttribute("href","/cancion-de-la-semana/");a[i].textContent="Canción de la semana";}})();
