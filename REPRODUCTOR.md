@@ -1,15 +1,20 @@
 # Reproductor propio para audios de Archive.org
 
-Rama de prueba `reproductor-propio-archive-2026-12-27`. **No está publicado**:
-la web sigue saliendo de `main` hasta que Juanma apruebe fusionar.
-
 ## Qué hace
 
-- Si un programa tiene campo `archive` en `datos/programas.js`, su botón
-  **Reproducir / Escuchar ahora** abre el reproductor propio de la web
-  (compacto, flotante, con los colores de Inconformistas FM): reproducir/pausa,
-  barra de progreso, −15 s / +30 s, tiempo y duración, velocidad
-  1× / 1,25× / 1,5× / 2× y recuerdo de la posición donde se dejó.
+- Si un programa tiene campo `archive` en `datos/programas.js`, abre el
+  reproductor propio de la web (compacto, flotante, con los colores de
+  Inconformistas FM) desde **todos** sus botones de escucha:
+  - la tarjeta de **Programas** («▶ Escuchar ahora»), en Todos y en
+    Solo entrevistas;
+  - el botón **Reproducir** de Entrevistas top;
+  - los programas recientes de **Radio online**;
+  - su ficha `/programa/NÚMERO/`.
+  Vale para cualquier programa que se suba a Archive: basta añadirle el
+  campo `archive`, sin tocar el código.
+- El reproductor lleva reproducir/pausa, barra de progreso, −15 s / +30 s,
+  tiempo y duración, velocidad 1× / 1,25× / 1,5× / 2× y recuerdo de la
+  posición donde se dejó.
 - Si no tiene `archive`, todo sigue como hasta ahora: iVoox, Spotify o enlace
   externo en la ventana flotante de siempre. Nada se rompe.
 - El audio **solo se carga al pulsar Reproducir**: antes de ese clic el
@@ -22,27 +27,11 @@ la web sigue saliendo de `main` hasta que Juanma apruebe fusionar.
 - Si se abre iVoox/Spotify, el reproductor propio se pausa (y al revés),
   para que no suenen dos cosas a la vez.
 
-## Programa 215 conectado de verdad
+## Programas conectados
 
-El programa **215 (Balta Cano)** lleva ya su audio real de Archive.org
-(`inconformistas-fm-215-balta-cano`, 53:49) sin marca de ejemplo: es el
-primero de los que faltaban en la web. Al fusionar esta rama sonará con
-el reproductor propio.
-
-## Ejemplo incluido (fácil de quitar)
-
-El programa **283** lleva `"archive"` con su audio real de Archive.org y
-`"ejemplo":true`, por eso se ve la marca **EJEMPLO** en la lista, en su ficha
-y en el reproductor. Para quitar el ejemplo basta borrar de su línea en
-`datos/programas.js` estos dos campos:
-
-```text
-,"archive":"https://archive.org/download/inconformistas-fm-21-11-2026-audio-homogeneizado/InconformistasFM_21-11-2026_audio_homogeneizado.mp3","ejemplo":true
-```
-
-y regenerar las fichas (`node scripts/generar-programas.mjs`), o dejar el
-`archive` sin el `ejemplo` si se quiere que el 283 se quede ya con el
-reproductor propio de forma definitiva.
+- **215 (Balta Cano)**: `inconformistas-fm-215-balta-cano`, 53:49.
+- **283 (Programa especial de cine)**: su audio real de Archive, ya sin
+  marca de ejemplo.
 
 ## Cómo activarlo con audios reales de Archive
 
@@ -62,16 +51,31 @@ reproductor propio de forma definitiva.
    en ese momento). El directo es más rápido y no depende de esa búsqueda.
 4. Puedes dejar el campo `ivoox` como estaba: con `archive` presente manda
    el reproductor propio, y el enlace de iVoox queda de reserva.
-5. Comprueba los datos con `node scripts/comprobar-datos.mjs` y regenera
+5. **Sube la versión de la web** para que ningún navegador reutilice los
+   datos o el código viejos de su caché (sin esto, la tarjeta puede seguir
+   apuntando a iVoox y no abrir el reproductor, como pasó con el 215):
+
+   ```text
+   node scripts/subir-version-web.mjs 2026-12-28-archive2
+   ```
+
+   Usa una versión distinta cada vez (fecha y número de tanda vale).
+   Hay que hacerlo también cuando cambien `assets/app.js`,
+   `assets/estilos.css` o `datos/cancion-semana.js`.
+6. Comprueba los datos con `node scripts/comprobar-datos.mjs` y regenera
    las fichas con `node scripts/generar-programas.mjs` (o deja que lo haga
-   la automatización de siempre) para que el botón de la ficha
-   `/programa/NÚMERO/` también abra el reproductor propio.
+   la automatización de siempre). Las fichas heredan la versión de la
+   plantilla de `/programas/`, así que el orden 5 → 6 deja todo igual.
 
 ## Dónde está el código
 
 - `assets/app.js`: bloque «reproductor propio para audios de Archive.org»
-  (`abrirReproductorPropio`, `reproducirPrograma` le da prioridad).
+  (`abrirReproductorPropio`, `reproducirPrograma` le da prioridad) y las
+  tarjetas de Programas/Radio online, que llaman a `reproducirPrograma`
+  cuando el programa tiene `archive`.
 - `assets/estilos.css`: bloque `.rp` al final del archivo.
 - `datos/programas.js`: campo `archive` (y `ejemplo`, solo para pruebas).
 - `scripts/comprobar-datos.mjs` y `scripts/generar-programas.mjs` conocen
   el campo nuevo.
+- `scripts/subir-version-web.mjs`: pone la misma versión (`?v=...`) a app,
+  datos y estilos en todas las páginas, contra la caché vieja.
