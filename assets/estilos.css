@@ -1061,3 +1061,12 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
   .rp-cerrar{width:36px;height:36px;font-size:19px}
   .rp-estado{display:none}
 }
+
+/* Inicio en móvil: cuadros de cifras (286 · 107.4 FM · 2010) compactos
+   en una fila. Solo móvil; en PC no cambia nada. */
+@media(max-width:760px){
+  body .cifras{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+  body .cifras div,body .cifras .cifra-enlace{padding:10px 6px;border-width:2px;border-radius:16px}
+  body .cifras b{font-size:21px}
+  body .cifras small{display:block;margin-top:4px;font-size:10.5px;line-height:1.3}
+}
