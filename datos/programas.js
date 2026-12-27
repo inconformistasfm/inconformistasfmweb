@@ -12,6 +12,16 @@
    - titulo   : título tal como se verá (obligatorio, entre comillas).
    - ivoox    : enlace del reproductor de iVoox (opcional).
                 (también vale un enlace de archive.org/embed/...).
+   - archive  : audio en Archive.org (opcional). Si está, el botón
+                Reproducir usa el reproductor propio de la web en vez de
+                iVoox/Spotify. Vale el enlace directo al archivo
+                (https://archive.org/download/IDENTIFICADOR/archivo.mp3,
+                el preferido) y también el de la ficha o el embed
+                (https://archive.org/details/IDENTIFICADOR o
+                https://archive.org/embed/IDENTIFICADOR): en ese caso la
+                web busca el MP3 al pulsar Reproducir, nunca antes.
+   - ejemplo  : solo para pruebas (true). Marca el programa como EJEMPLO
+                en la lista; se quita borrando este campo.
    - blog     : enlace a la entrada del blog (opcional).
    - spotify  : enlace de Spotify (opcional).
    - desde    : fecha y hora a partir de la cual aparece en la lista, en hora
@@ -25,7 +35,7 @@ window.PROGRAMAS=[
 {"n":286,"titulo":"Entrevista a Juanma Hontoria","ivoox":"https://www.ivoox.com/player_ej_185404460_6_1.html?c1=cb2650","desde":"2026-12-19T20:30:00+01:00"},
 {"n":285,"titulo":"Entrevista a Gavarnie","ivoox":"https://www.ivoox.com/player_ej_184876464_6_1.html?c1=cb2650","desde":"2026-12-05T20:30:00+01:00"},
 {"n":284,"titulo":"Canciones que fueron poemas","ivoox":"https://www.ivoox.com/player_ej_184444699_6_1.html?c1=cb2650","desde":"2026-11-28T20:30:00+01:00"},
-{"n":283,"titulo":"Programa especial de cine","ivoox":"https://archive.org/embed/inconformistas-fm-21-11-2026-audio-homogeneizado","desde":"2026-11-21T20:30:00+01:00"},
+{"n":283,"titulo":"Programa especial de cine","ivoox":"https://archive.org/embed/inconformistas-fm-21-11-2026-audio-homogeneizado","archive":"https://archive.org/download/inconformistas-fm-21-11-2026-audio-homogeneizado/InconformistasFM_21-11-2026_audio_homogeneizado.mp3","ejemplo":true,"desde":"2026-11-21T20:30:00+01:00"},
 {"n":282,"titulo":"Entrevista a Tinaisa 14/11/2026","ivoox":"https://www.ivoox.com/player_ej_183749601_6_1.html?c1=cb2650","desde":"2026-11-14T20:30:00+01:00"},
 {"n":281,"titulo":"ENTREVISTA A DE ARTE FLAMENCO","ivoox":"https://www.ivoox.com/player_ej_183380889_6_1.html?c1=cb2650","desde":"2026-11-07T20:30:00+01:00"},
 {"n":280,"titulo":"Especial Halloween","ivoox":"https://www.ivoox.com/player_ej_182802536_6_1.html?c1=cb2650","desde":"2026-10-31T19:30:00+01:00"},
@@ -93,7 +103,7 @@ window.PROGRAMAS=[
 {"n":218,"titulo":"Miguel García Domenech","ivoox":"https://www.ivoox.com/entrevista-a-miguel-garcia-domenech-audios-mp3_rf_18522893_1.html"},
 {"n":217,"titulo":"Fernando Bazán"},
 {"n":216,"titulo":"Aroa Fernández"},
-{"n":215,"titulo":"Balta Cano"},
+{"n":215,"titulo":"Balta Cano","archive":"https://archive.org/download/inconformistas-fm-215-balta-cano/inconformistas-fm-215-balta-cano.mp3"},
 {"n":214,"titulo":"Ego Maniacs"},
 {"n":213,"titulo":"Carlos de Abuín"},
 {"n":212,"titulo":"Angélica Leyva"},

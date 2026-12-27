@@ -1021,3 +1021,37 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
   .radio-layout .radio-chat-lista{height:280px;flex:none}
 }
 @media(max-width:560px){.radio-stats{gap:9px}.radio-stat{padding:11px 6px}.radio-stat-lab{font-size:10px}}
+
+/* ---------- reproductor propio (audios de Archive.org) ----------
+   Compacto y flotante, con los colores y bordes de la web. Solo existe
+   en la página tras pulsar Reproducir en un programa con "archive". */
+.ejemplo-badge{display:inline-block;vertical-align:middle;margin-left:8px;background:var(--sol);color:var(--tinta);border:2px solid var(--tinta);border-radius:99px;padding:1px 9px;font-family:"Karla",system-ui,sans-serif;font-size:11px;font-weight:900;letter-spacing:.06em;transform:rotate(-1.5deg)}
+.rp{position:fixed;right:22px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:10060;width:min(390px,calc(100vw - 24px));background:var(--papel);color:var(--tinta);border:3px solid var(--tinta);border-radius:18px;box-shadow:6px 6px 0 var(--tinta);overflow:hidden;font-family:"Karla",system-ui,sans-serif}
+.rp[hidden]{display:none}
+.rp-cab{display:flex;align-items:center;gap:10px;background:var(--tinta);color:#fff;padding:9px 10px 9px 14px}
+.rp-titulo{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-cerrar{flex:none;width:34px;height:34px;border:2px solid var(--tinta);background:var(--sol);color:var(--tinta);border-radius:999px;font-size:20px;font-weight:900;line-height:1;cursor:pointer}
+.rp-cuerpo{padding:12px 16px 14px}
+.rp-ejemplo{margin:0 0 8px;background:var(--sol);border:2px solid var(--tinta);border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:800;text-align:center;max-width:none}
+.rp-progreso{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;cursor:pointer}
+.rp-progreso::-webkit-slider-runnable-track{height:12px;border:2px solid var(--tinta);border-radius:99px;background:linear-gradient(90deg,var(--turquesa),var(--sol))}
+.rp-progreso::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-8px;border:3px solid var(--tinta);border-radius:50%;background:var(--frambuesa);box-shadow:2px 2px 0 var(--tinta)}
+.rp-progreso::-moz-range-track{height:12px;border:2px solid var(--tinta);border-radius:99px;background:linear-gradient(90deg,var(--turquesa),var(--sol))}
+.rp-progreso::-moz-range-thumb{width:18px;height:18px;border:3px solid var(--tinta);border-radius:50%;background:var(--frambuesa);box-shadow:2px 2px 0 var(--tinta)}
+.rp-tiempos{display:flex;align-items:baseline;gap:10px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.rp-estado{flex:1;text-align:center;color:var(--suave);font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-controles{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.rp-btn{min-height:48px;padding:8px 14px;border:3px solid var(--tinta);border-radius:99px;background:var(--papel);color:var(--tinta);font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:3px 3px 0 var(--tinta)}
+.rp-btn:hover{background:var(--sol)}
+.rp-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--tinta)}
+.rp-play{flex:none;width:60px;height:60px;border:3px solid var(--tinta);border-radius:50%;background:var(--frambuesa);color:#fff;font-size:24px;line-height:1;cursor:pointer;box-shadow:3px 3px 0 var(--tinta)}
+.rp-play:hover{background:var(--uva)}
+.rp-play:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--tinta)}
+.rp-velocidad{min-width:64px;background:#D5F5F0}
+.rp-error{margin:10px 0 0;font-size:14px;color:var(--frambuesa);font-weight:700;max-width:none}
+@media(max-width:600px){
+  .rp{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto}
+  .rp-cuerpo{padding:10px 12px 12px}
+  .rp-btn{padding:8px 10px;font-size:14px}
+  .rp-play{width:56px;height:56px}
+}
