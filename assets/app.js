@@ -822,7 +822,8 @@ function rpCrear(){
   }catch(e){}
   RP={
     caja:caja,audio:audio,clave:null,url:null,titulo:"",ejemplo:false,
-    velocidad:velocidad,arrastrando:false,ultimoGuardado:0,token:0,precargadoPara:null,
+    velocidad:velocidad,arrastrando:false,ultimoGuardado:0,token:0,tokenActual:0,precargadoPara:null,
+    candidatos:[],candidato:0,reintentoArchive:false,temporizadorReintento:null,
     tituloEl:caja.querySelector(".rp-titulo"),
     ejemploEl:caja.querySelector(".rp-ejemplo"),
     progreso:caja.querySelector(".rp-progreso"),
@@ -953,8 +954,8 @@ function rpCrear(){
     }catch(e){}
   });
   audio.addEventListener("error",function(){
-    if(!audio.getAttribute("src")||RP.caja.hidden) return;
-    rpMostrarError();
+    if(!audio.getAttribute("src")) return;
+    rpFalloAudio(RP.tokenActual);
   });
   document.addEventListener("keydown",function(e){
     if(e.key==="Escape"&&RP&&!RP.caja.hidden) cerrarReproductorPropio();
@@ -988,10 +989,60 @@ function rpSaltar(segundos){
 function rpReproducir(){
   if(!RP) return;
   RP.error.hidden=true;
+  var token=RP.tokenActual;
   var promesa=RP.audio.play();
   if(promesa&&promesa.catch) promesa.catch(function(){
-    RP.estado.textContent="Pulsa ▶ para escuchar";
+    if(token!==RP.tokenActual||RP.caja.hidden) return;
+    if(RP.audio.error||RP.audio.networkState===HTMLMediaElement.NETWORK_NO_SOURCE){
+      rpFalloAudio(token);
+    }else{
+      RP.estado.textContent="Pulsa ▶ para escuchar";
+    }
   });
+}
+function rpCargarCandidato(token){
+  if(!RP||token!==RP.tokenActual||RP.caja.hidden) return;
+  var directo=RP.candidatos[RP.candidato];
+  if(!directo){rpMostrarError();return;}
+  RP.error.hidden=true;
+  RP.estado.textContent=RP.candidato?"Archive está preparando el audio…":"Cargando…";
+  RP.audio.src=directo;
+  RP.audio.preload="auto";
+  RP.audio.playbackRate=RP.velocidad;
+  RP.audio.load();
+  rpReproducir();
+}
+/* Archive tarda un rato en replicar los programas recién subidos:
+   la ficha y el MP3 ya constan, pero el enlace de descarga puede
+   fallar hasta que termina de prepararlos. Antes de enseñar el
+   error se prueban los demás servidores del item y, si tampoco,
+   se reintenta una vez tras unos segundos. */
+function rpFalloAudio(token){
+  if(!RP||token!==RP.tokenActual) return;
+  if(RP.caja.hidden){
+    /* Precarga fallida: no dejar un src roto que envenene el clic. */
+    RP.precargadoPara=null;RP.candidatos=[];RP.candidato=0;
+    RP.audio.removeAttribute("src");RP.audio.preload="none";RP.audio.load();
+    return;
+  }
+  if(RP.candidato+1<RP.candidatos.length){
+    RP.candidato++;
+    rpCargarCandidato(token);
+    return;
+  }
+  var esArchive=/archive\.org/i.test(RP.url||"")||
+    RP.candidatos.some(function(u){return /archive\.org/i.test(u);});
+  if(esArchive&&!RP.reintentoArchive){
+    RP.reintentoArchive=true;
+    RP.estado.textContent="Archive está preparando el audio…";
+    RP.temporizadorReintento=setTimeout(function(){
+      if(token!==RP.tokenActual||RP.caja.hidden) return;
+      RP.candidato=0;
+      rpCargarCandidato(token);
+    },4000);
+    return;
+  }
+  rpMostrarError();
 }
 function rpMostrarError(){
   if(!RP) return;
@@ -1032,35 +1083,67 @@ function audioPropioPrograma(p){
 }
 /* Acepta el archivo directo (.../download/ID/archivo.mp3), la ficha o
    el embed de Archive (busca el MP3 en los datos públicos del item,
-   solo tras pulsar Reproducir) y la página compartida antigua de Box. */
-function rpResolverAudio(url){
+   solo tras pulsar Reproducir) y la página compartida antigua de Box.
+   Para Archive devuelve varios servidores candidatos: en los recién
+   subidos el enlace de descarga puede fallar un rato aunque el MP3
+   ya conste en la ficha, y otro servidor del item puede servirlo. */
+function rpResolverCandidatos(url){
   var directoBox=enlaceDirectoBox(url);
-  if(directoBox) return Promise.resolve(directoBox);
-  if(/\.(mp3|m4a|ogg|opus|wav)(\?.*)?$/i.test(url)) return Promise.resolve(url);
-  if(RP_RESUELTOS[url]) return Promise.resolve(RP_RESUELTOS[url]);
-  var m=String(url).match(/archive\.org\/(?:embed|details|download)\/([^/?#]+)/i);
-  if(!m) return Promise.reject(new Error("Enlace de Archive no reconocido"));
+  if(directoBox) return Promise.resolve([directoBox]);
+  var m=String(url).match(/archive\.org\/(?:embed|details|download)\/([^/?#]+)(?:\/([^?#]+))?/i);
+  if(!m){
+    if(/\.(mp3|m4a|ogg|opus|wav)(\?.*)?$/i.test(url)) return Promise.resolve([url]);
+    return Promise.reject(new Error("Enlace de Archive no reconocido"));
+  }
+  if(RP_RESUELTOS[url]) return Promise.resolve(RP_RESUELTOS[url].slice());
   var id=decodeURIComponent(m[1]);
+  var archivoPedido=m[2]?decodeURIComponent(m[2]):null;
+  var descarga="https://archive.org/download/"+encodeURIComponent(id)+"/"+
+    (archivoPedido?archivoPedido.split("/").map(encodeURIComponent).join("/"):"");
   return fetch("https://archive.org/metadata/"+encodeURIComponent(id))
     .then(function(r){if(!r.ok) throw new Error("Archive respondió "+r.status);return r.json();})
     .then(function(datos){
       var archivos=(datos&&datos.files)||[];
-      var candidatos=archivos.filter(function(f){
+      var audios=archivos.filter(function(f){
         return f&&/\.(mp3|m4a|ogg|opus)$/i.test(f.name||"");
       });
-      if(!candidatos.length) throw new Error("Sin audio en el item de Archive");
-      candidatos.sort(function(a,b){
-        var pa=(a.source==="original"?0:1)-((b.source==="original"?0:1));
-        if(pa) return pa;
-        var ma=/mp3/i.test(a.format||a.name)?0:1,mb=/mp3/i.test(b.format||b.name)?0:1;
-        if(ma!==mb) return ma-mb;
-        return (parseInt(b.size,10)||0)-(parseInt(a.size,10)||0);
+      if(!audios.length) throw new Error("Sin audio en el item de Archive");
+      var elegido=audios.filter(function(f){return f.name===archivoPedido;})[0];
+      if(!elegido){
+        audios.sort(function(a,b){
+          var pa=(a.source==="original"?0:1)-((b.source==="original"?0:1));
+          if(pa) return pa;
+          var ma=/mp3/i.test(a.format||a.name)?0:1,mb=/mp3/i.test(b.format||b.name)?0:1;
+          if(ma!==mb) return ma-mb;
+          return (parseInt(b.size,10)||0)-(parseInt(a.size,10)||0);
+        });
+        elegido=audios[0];
+      }
+      var rutaArchivo=elegido.name.split("/").map(encodeURIComponent).join("/");
+      var candidatos=["https://archive.org/download/"+encodeURIComponent(id)+"/"+rutaArchivo];
+      function anadirServidor(servidor,dir){
+        if(!servidor||!dir) return;
+        var u="https://"+servidor+dir+"/"+rutaArchivo;
+        if(candidatos.indexOf(u)===-1) candidatos.push(u);
+      }
+      (datos.workable_servers||[]).forEach(function(sv){anadirServidor(sv,datos.dir);});
+      anadirServidor(datos.d1,datos.dir);
+      anadirServidor(datos.d2,datos.dir);
+      var alt=datos.alternate_locations||{};
+      (alt.workable||[]).concat(alt.servers||[]).forEach(function(sv){
+        if(sv) anadirServidor(sv.server,sv.dir);
       });
-      var directo="https://archive.org/download/"+encodeURIComponent(id)+"/"+
-        candidatos[0].name.split("/").map(encodeURIComponent).join("/");
-      RP_RESUELTOS[url]=directo;
-      return directo;
+      RP_RESUELTOS[url]=candidatos.slice();
+      return candidatos;
+    })
+    .catch(function(){
+      /* Sin metadatos, que lo intente al menos con el enlace guardado. */
+      if(archivoPedido) return [descarga];
+      throw new Error("Archive no respondió");
     });
+}
+function rpResolverAudio(url){
+  return rpResolverCandidatos(url).then(function(c){return c[0];});
 }
 function abrirReproductorPropio(url,titulo,clave,ejemplo){
   if(!url) return false;
@@ -1079,18 +1162,18 @@ function abrirReproductorPropio(url,titulo,clave,ejemplo){
   if(RP.encajar) RP.encajar();
   RP.audio.preload="auto";
   if(mismo){rpReproducir();return false;}
-  RP.token++;
+  if(RP.temporizadorReintento) clearTimeout(RP.temporizadorReintento);
+  RP.token++;RP.tokenActual=RP.token;
+  RP.candidatos=[];RP.candidato=0;RP.reintentoArchive=false;
   var token=RP.token;
   RP.estado.textContent="Cargando…";
   RP.actual.textContent=rpFormatoTiempo(rpLeerPosicion(RP.clave));
   RP.duracion.textContent="--:--";
   RP.progreso.value="0";
-  rpResolverAudio(url).then(function(directo){
+  rpResolverCandidatos(url).then(function(candidatos){
     if(token!==RP.token||RP.caja.hidden) return;
-    RP.audio.src=directo;
-    RP.audio.preload="auto";
-    RP.audio.playbackRate=RP.velocidad;
-    rpReproducir();
+    RP.candidatos=candidatos;RP.candidato=0;
+    rpCargarCandidato(token);
   }).catch(function(){
     if(token===RP.token) rpMostrarError();
   });
@@ -1100,7 +1183,9 @@ function abrirReproductorPropio(url,titulo,clave,ejemplo){
 function cerrarReproductorPropio(){
   if(!RP) return false;
   rpGuardarPosicion();
-  RP.token++;
+  if(RP.temporizadorReintento) clearTimeout(RP.temporizadorReintento);
+  RP.token++;RP.tokenActual=RP.token;
+  RP.candidatos=[];RP.candidato=0;RP.reintentoArchive=false;
   RP.audio.pause();
   RP.audio.removeAttribute("src");
   RP.audio.preload="none";
@@ -1160,12 +1245,14 @@ function precargarPrograma(n){
   if(RP.precargadoPara===String(n)&&RP.audio.getAttribute("src")&&!RP.audio.error) return;
   RP.url=propio;RP.clave=String(n);RP.titulo="Nº "+p[0]+" · "+p[1];RP.ejemplo=!!p[7];
   RP.precargadoPara=String(n);
-  RP.token++;
+  RP.token++;RP.tokenActual=RP.token;
+  RP.candidatos=[];RP.candidato=0;RP.reintentoArchive=false;
   var tanda=RP.token;
-  rpResolverAudio(propio).then(function(directo){
+  rpResolverCandidatos(propio).then(function(candidatos){
     if(tanda!==RP.token||!RP.caja.hidden) return;
+    RP.candidatos=candidatos;RP.candidato=0;
     RP.audio.preload="auto";
-    RP.audio.src=directo;
+    RP.audio.src=candidatos[0];
     RP.audio.playbackRate=RP.velocidad;
     RP.audio.load();
   }).catch(function(){ if(tanda===RP.token) RP.precargadoPara=null; });
@@ -2410,7 +2497,7 @@ pintar();
 })();
 
 /* Si la página no trae el archivo de la canción de la semana (p. ej. fichas de programa antiguas), se carga aquí. */
-(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-28-box-reproductor";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
+(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-28-archive-recien-subidos";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
 
 /* Las páginas de programa antiguas aún pueden traer el enlace «Artistas» en el menú: se cambia al cargar. */
 (function(){var a=document.querySelectorAll('nav.menu a[href="/colaboradores/"]');for(var i=0;i<a.length;i++){a[i].setAttribute("href","/cancion-de-la-semana/");a[i].textContent="Canción de la semana";}})();
