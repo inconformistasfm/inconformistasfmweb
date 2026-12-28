@@ -1059,7 +1059,7 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
   .rp-btn{padding:4px 6px;font-size:11px}
   .rp-velocidad{min-width:38px}
   .rp-cerrar{width:36px;height:36px;font-size:19px}
-  .rp-estado{display:none}
+  .rp-estado{display:block;font-size:10px}
 }
 
 /* Inicio en móvil: cuadros de cifras (286 · 107.4 FM · 2010) compactos
