@@ -749,10 +749,12 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape") cerrarFotos
    sigue como siempre (iVoox, Spotify o enlace externo). Barra baja y compacta, parecida a la de iVoox:
    play a la izquierda, progreso arrastrable en el centro y saltos,
    velocidad y cierre a la derecha. Se puede arrastrar por el título.
-   Para que suene cuanto antes, al pasar el ratón, tocar o enfocar el
-   botón de escucha se precarga solo el principio (conexión y primer
-   tramo, sin descargar el MP3 entero); nada se pide a Archive antes
-   de ese gesto. La posición se recuerda en el propio navegador
+   Para que suene cuanto antes, al pasar el ratón, tocar, apoyar el
+   dedo o enfocar el botón de escucha se precarga solo el principio
+   (conexión y primer tramo, sin descargar el MP3 entero) desde el
+   servidor directo del item; nada se pide a Archive antes de ese
+   gesto. Al pulsar sin precarga se carga ya el enlace directo y los
+   metadatos se buscan en paralelo, sin frenar el arranque. La posición se recuerda en el propio navegador
    (localStorage, sin cookies ni analítica). */
 var RP=null; /* estado del reproductor propio, creado al primer uso */
 var RP_VELOCIDADES=[1,1.25,1.5,2];
@@ -1120,7 +1122,10 @@ function rpResolverCandidatos(url){
         elegido=audios[0];
       }
       var rutaArchivo=elegido.name.split("/").map(encodeURIComponent).join("/");
-      var candidatos=["https://archive.org/download/"+encodeURIComponent(id)+"/"+rutaArchivo];
+      /* Servidores directos primero: el enlace de descarga redirige y
+         tarda varios segundos en dar el primer byte; el servidor del
+         item responde antes. La descarga queda como último recurso. */
+      var candidatos=[];
       function anadirServidor(servidor,dir){
         if(!servidor||!dir) return;
         var u="https://"+servidor+dir+"/"+rutaArchivo;
@@ -1133,6 +1138,8 @@ function rpResolverCandidatos(url){
       (alt.workable||[]).concat(alt.servers||[]).forEach(function(sv){
         if(sv) anadirServidor(sv.server,sv.dir);
       });
+      var enlaceDescarga="https://archive.org/download/"+encodeURIComponent(id)+"/"+rutaArchivo;
+      if(candidatos.indexOf(enlaceDescarga)===-1) candidatos.push(enlaceDescarga);
       RP_RESUELTOS[url]=candidatos.slice();
       return candidatos;
     })
@@ -1170,12 +1177,33 @@ function abrirReproductorPropio(url,titulo,clave,ejemplo){
   RP.actual.textContent=rpFormatoTiempo(rpLeerPosicion(RP.clave));
   RP.duracion.textContent="--:--";
   RP.progreso.value="0";
+  rpPreconectarAudio(url);
+  /* Si el enlace ya es el archivo directo de Archive, se empieza a
+     cargar ya, sin esperar a los metadatos (que tardaban ~1 s antes
+     de pedir el audio). En paralelo se buscan los servidores
+     directos: si llegan antes de que suene, se cambia al más rápido;
+     si ya suena, quedan solo como recambio si falla. */
+  var inmediato=/archive\.org\/download\/[^/?#]+\/[^?#]+\.(mp3|m4a|ogg|opus)$/i.test(url)?url:null;
+  if(inmediato){
+    RP.candidatos=[inmediato];RP.candidato=0;
+    rpCargarCandidato(token);
+  }
   rpResolverCandidatos(url).then(function(candidatos){
     if(token!==RP.token||RP.caja.hidden) return;
-    RP.candidatos=candidatos;RP.candidato=0;
-    rpCargarCandidato(token);
+    if(!inmediato){
+      RP.candidatos=candidatos;RP.candidato=0;
+      rpCargarCandidato(token);
+      return;
+    }
+    if(RP.candidato!==0) return;
+    if(RP.audio.readyState<2&&candidatos[0]&&candidatos[0]!==inmediato){
+      RP.candidatos=candidatos;RP.candidato=0;
+      rpCargarCandidato(token);
+    }else{
+      RP.candidatos=[inmediato].concat(candidatos.filter(function(u){return u!==inmediato;}));
+    }
   }).catch(function(){
-    if(token===RP.token) rpMostrarError();
+    if(!inmediato&&token===RP.token) rpMostrarError();
   });
   try{RP.play.focus({preventScroll:true});}catch(e){RP.play.focus();}
   return false;
@@ -1228,12 +1256,14 @@ document.addEventListener("click",function(e){
    conexión con Archive y primer tramo del audio, para que al pulsar
    suene lo antes posible sin descargar el MP3 entero. Si el
    reproductor está abierto con otro programa, no se toca. */
-function rpPreconectarAudio(url){
-  var origen=esEnlaceBox(url)?"https://app.box.com":"https://archive.org";
-  if(document.querySelector('link[data-rp-preconnect="'+origen+'"]')) return;
+function rpPreconectarOrigen(origen){
+  if(!origen||document.querySelector('link[data-rp-preconnect="'+origen+'"]')) return;
   var l=document.createElement("link");
   l.rel="preconnect";l.href=origen;l.setAttribute("data-rp-preconnect",origen);
   document.head.appendChild(l);
+}
+function rpPreconectarAudio(url){
+  rpPreconectarOrigen(esEnlaceBox(url)?"https://app.box.com":"https://archive.org");
 }
 function precargarPrograma(n){
   var p=P.filter(function(x){return x[0]===n;})[0];
@@ -1251,6 +1281,7 @@ function precargarPrograma(n){
   rpResolverCandidatos(propio).then(function(candidatos){
     if(tanda!==RP.token||!RP.caja.hidden) return;
     RP.candidatos=candidatos;RP.candidato=0;
+    try{rpPreconectarOrigen(new URL(candidatos[0]).origin);}catch(e){}
     RP.audio.preload="auto";
     RP.audio.src=candidatos[0];
     RP.audio.playbackRate=RP.velocidad;
@@ -1269,6 +1300,9 @@ function precargarPrograma(n){
     var n=programaDelBoton(e); if(n!==null) precargarPrograma(n);
   },{passive:true});
   document.addEventListener("touchstart",function(e){
+    var n=programaDelBoton(e); if(n!==null) precargarPrograma(n);
+  },{passive:true});
+  document.addEventListener("pointerdown",function(e){
     var n=programaDelBoton(e); if(n!==null) precargarPrograma(n);
   },{passive:true});
   document.addEventListener("focusin",function(e){
