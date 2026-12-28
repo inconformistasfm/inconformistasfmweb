@@ -311,11 +311,11 @@ window.PROGRAMAS=[
 {"n":10,"titulo":"Programa del 17 de noviembre de 2010","audio":"http://www.box.net/shared/6cni2fsl6i"},
 {"n":9,"titulo":"María Villalón · 10 nov 2010","audio":"http://www.box.net/shared/sjq2rx54ip"},
 {"n":8,"titulo":"Programa del 3 de noviembre de 2010","audio":"http://www.box.net/shared/i5y8c38zpy"},
-{"n":7,"titulo":"Programa del 27 de octubre de 2010","audio":"http://www.box.net/shared/ozfvdu3evx"},
-{"n":6,"titulo":"Programa del 20 de octubre de 2010","audio":"http://www.box.net/shared/xb05u1y9to"},
-{"n":5,"titulo":"Programa del 13 de octubre de 2010","audio":"http://www.box.net/shared/o8bxo5apst"},
+{"n":7,"titulo":"Programa del 27 de octubre de 2010","archive":"https://archive.org/download/inconformistas-fm-7-2010-10-27-programa-del-27-de-octubre-de-2010/inconformistas-fm-7-2010-10-27-programa-del-27-de-octubre-de-2010.mp3","audio":"http://www.box.net/shared/ozfvdu3evx"},
+{"n":6,"titulo":"Programa del 20 de octubre de 2010","archive":"https://archive.org/download/inconformistas-fm-6-2010-10-20-programa-del-20-de-octubre-de-2010/inconformistas-fm-6-2010-10-20-programa-del-20-de-octubre-de-2010.mp3","audio":"http://www.box.net/shared/xb05u1y9to"},
+{"n":5,"titulo":"Programa del 13 de octubre de 2010","archive":"https://archive.org/download/inconformistas-fm-5-2010-10-13-programa-del-13-de-octubre-de-2010/inconformistas-fm-5-2010-10-13-programa-del-13-de-octubre-de-2010.mp3","audio":"http://www.box.net/shared/o8bxo5apst"},
 {"n":4,"titulo":"Programa del 6 de octubre de 2010","audio":"http://www.box.net/shared/splsj3j3cq"},
 {"n":3,"titulo":"No se emitió: huelga general contra la reforma laboral · 29 sep 2010"},
-{"n":2,"titulo":"Programa del 22 de septiembre de 2010","audio":"http://www.box.net/shared/5xjfz4a5u1"},
-{"n":1,"titulo":"Primer programa · 15 de septiembre de 2010","audio":"http://www.box.net/shared/cipfqj07i5"}
+{"n":2,"titulo":"Programa del 22 de septiembre de 2010","archive":"https://archive.org/download/inconformistas-fm-2-2010-09-22-programa-del-22-de-septiembre-de-2010/inconformistas-fm-2-2010-09-22-programa-del-22-de-septiembre-de-2010.mp3","audio":"http://www.box.net/shared/5xjfz4a5u1"},
+{"n":1,"titulo":"Primer programa · 15 de septiembre de 2010","archive":"https://archive.org/download/inconformistas-fm-1-2010-09-15-primer-programa/inconformistas-fm-1-2010-09-15-primer-programa.mp3","audio":"http://www.box.net/shared/cipfqj07i5"}
 ];
