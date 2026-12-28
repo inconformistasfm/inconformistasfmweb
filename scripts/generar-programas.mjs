@@ -85,13 +85,16 @@ function pagina(p, anterior, siguiente) {
 
   // botones
   const b = [];
-  // Con audio en Archive manda el reproductor propio de la web; el href
-  // queda como salida si no hay JavaScript.
+  // Con audio en Archive, o solo con el audio antiguo de Box, manda el
+  // reproductor propio de la web; el href queda como salida si no hay
+  // JavaScript. Sin episodio en iVoox nunca se manda a su canal general.
+  const esBox = /^https?:\/\/(?:www\.|app\.)?box\.(?:com|net)\/(?:s|shared)\/[^/?#]+/i.test(p.audio || '');
   if (p.archive) b.push(`<a class="btn rosa" href="${esc(p.archive)}" onclick="return reproducirPrograma(${n});">▶ Escuchar ahora</a>`);
   else if (p.ivoox && /archive\.org/i.test(p.ivoox)) b.push(`<a class="btn rosa" href="${esc(p.ivoox)}" target="_blank" rel="noopener">▶ Escuchar ahora</a>`);
   else if (p.ivoox) b.push(`<a class="btn rosa" href="${esc(p.ivoox)}" onclick="return abrirIvoox(this.getAttribute('href'));">▶ Escuchar ahora</a>`);
+  else if (esBox) b.push(`<a class="btn rosa" href="${esc(p.audio)}" onclick="return reproducirPrograma(${n});">▶ Escuchar ahora</a>`);
   if (p.audio) b.push(`<a class="btn blanco" href="${esc(p.audio)}" target="_blank" rel="noopener">Audio de archivo</a>`);
-  if (!p.archive && !p.ivoox && !p.audio) b.push(`<a class="btn rosa" href="${IVOOX}" target="_blank" rel="noopener">▶ Escuchar en iVoox</a>`);
+  if (!p.archive && !p.ivoox && !p.audio) b.push(`<button type="button" class="btn rosa" disabled aria-disabled="true">Audio por localizar</button>`);
   if (p.spotify) b.push(`<a class="btn blanco" href="${esc(p.spotify)}" onclick="return abrirSpotify(this.getAttribute('href'));">▶ Spotify</a>`);
   const blogUrl = p.blog || BLOG + 'search?q=' + encodeURIComponent(titulo.split('·')[0].trim());
   b.push(`<a class="btn blanco" href="${esc(blogUrl)}" target="_blank" rel="noopener">${p.blog ? 'Entrada en el blog' : 'Buscar en el blog antiguo'}</a>`);

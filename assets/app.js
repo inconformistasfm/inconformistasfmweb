@@ -480,9 +480,10 @@ function pintarRadioRecientes(){
   var hayLogo=logoProgramas();
   lista.innerHTML=recientes.map(function(p){
     var directo=p[2], viejo=p[3], blogDest=p[4] || enlaceBlogPrograma(p[1]);
-    var hrefEsc=p[6]?esc(p[6]):(directo?esc(directo):IVOOX);
-    var accion=p[6]?' onclick="return reproducirPrograma('+p[0]+');"':(directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"');
-    var chip='<a class="play canal escuchar" href="'+hrefEsc+'"'+accion+'>▶ Escuchar ahora</a>';
+    var boxPropio=!p[6]&&!directo&&esEnlaceBox(viejo);
+    var hrefEsc=p[6]?esc(p[6]):(directo?esc(directo):(viejo?esc(viejo):""));
+    var accion=(p[6]||boxPropio)?' onclick="return reproducirPrograma('+p[0]+');"':(directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"');
+    var chip=hrefEsc?'<a class="play canal escuchar" href="'+hrefEsc+'"'+accion+'>▶ Escuchar ahora</a>':'<button type="button" class="play canal escuchar" disabled aria-disabled="true">Audio por localizar</button>';
     var extra=viejo?' <a class="play canal sec" href="'+esc(viejo)+'" target="_blank" rel="noopener">Archivo</a>':'';
     if(p[5]) extra+=' <a class="play canal sec" href="'+esc(p[5])+'" onclick="return abrirSpotify(this.getAttribute(\'href\'))"><span class="pc-sec-ico" aria-hidden="true">▶</span>Spotify</a>';
     extra+=' <a class="play canal sec" href="/programa/'+encodeURIComponent(p[0])+'/"><span class="pc-sec-ico" aria-hidden="true">📄</span>Ficha</a>';
@@ -490,7 +491,7 @@ function pintarRadioRecientes(){
     var fotos=(FOTOS_PROGRAMAS&&FOTOS_PROGRAMAS[String(p[0])])||[];
     var urlCompartir=(function(){
       if(directo){var mi=String(directo).match(/player_ej_(\d+)/i);return mi?"https://go.ivoox.com/rf/"+mi[1]:directo;}
-      return p[4]||blogDest||IVOOX;
+      return p[4]||blogDest||("/programa/"+p[0]+"/");
     })();
     extra+=' <button type="button" class="play canal sec" data-t="'+esc("Programa "+p[0]+": "+p[1])+'" data-u="'+esc(urlCompartir)+'" onclick="return compartirPrograma(this)"><span class="pc-sec-ico" aria-hidden="true">↗</span>Compartir</button>';
     var portada=fotos.filter(function(x){return /(^|\/)portada[^\/]*$/i.test(String(x));})[0]||fotos[0];
@@ -742,10 +743,10 @@ function cerrarFotosPrograma(){
   return false;
 }
 document.addEventListener("keydown",function(e){if(e.key==="Escape") cerrarFotosPrograma();});
-/* ---------- reproductor propio para audios de Archive.org ----------
-   Solo se usa cuando el programa tiene campo "archive" en
-   datos/programas.js; el resto sigue como siempre (iVoox, Spotify o
-   enlace externo). Barra baja y compacta, parecida a la de iVoox:
+/* ---------- reproductor propio para audios de Archive.org y Box ----------
+   Se usa cuando el programa tiene campo "archive" en
+   datos/programas.js o solo conserva su audio antiguo de Box; el resto
+   sigue como siempre (iVoox, Spotify o enlace externo). Barra baja y compacta, parecida a la de iVoox:
    play a la izquierda, progreso arrastrable en el centro y saltos,
    velocidad y cierre a la derecha. Se puede arrastrar por el título.
    Para que suene cuanto antes, al pasar el ratón, tocar o enfocar el
@@ -997,7 +998,7 @@ function rpMostrarError(){
   RP.estado.textContent="No se ha podido cargar el audio";
   RP.error.hidden=false;
   RP.error.innerHTML="Revisa tu conexión y vuelve a intentarlo, o "+
-    '<a href="'+esc(RP.url||"#")+'" target="_blank" rel="noopener">ábrelo en Archive.org</a>.';
+    '<a href="'+esc(RP.url||"#")+'" target="_blank" rel="noopener">ábrelo en su página original</a>.';
 }
 function rpMediaSession(){
   try{
@@ -1012,10 +1013,29 @@ function rpMediaSession(){
     navigator.mediaSession.setActionHandler("seekforward",function(){rpSaltar(30);});
   }catch(e){}
 }
-/* Acepta el archivo directo (.../download/ID/archivo.mp3) y también la
-   ficha o el embed de Archive: en ese caso busca el MP3 en los datos
-   públicos del item, solo tras pulsar Reproducir. */
+/* Los enlaces antiguos de Box guardados en datos/programas.js son la
+   página compartida (/s/ID o /shared/ID), no el MP3. Su enlace directo
+   equivalente es /shared/static/ID.mp3, que el reproductor propio sí
+   puede cargar sin salir de la web ni pasar por el canal de iVoox. */
+function esEnlaceBox(url){
+  return /^https?:\/\/(?:www\.|app\.)?box\.(?:com|net)\/(?:s|shared)\/[^/?#]+/i.test(String(url||""));
+}
+function enlaceDirectoBox(url){
+  var m=String(url||"").match(/^https?:\/\/(?:www\.|app\.)?box\.(?:com|net)\/(?:s|shared)\/([^/?#]+)/i);
+  return m?"https://app.box.com/shared/static/"+encodeURIComponent(decodeURIComponent(m[1]))+".mp3":null;
+}
+function audioPropioPrograma(p){
+  if(!p) return null;
+  if(p[6]) return p[6];
+  if(!p[2]&&esEnlaceBox(p[3])) return p[3];
+  return null;
+}
+/* Acepta el archivo directo (.../download/ID/archivo.mp3), la ficha o
+   el embed de Archive (busca el MP3 en los datos públicos del item,
+   solo tras pulsar Reproducir) y la página compartida antigua de Box. */
 function rpResolverAudio(url){
+  var directoBox=enlaceDirectoBox(url);
+  if(directoBox) return Promise.resolve(directoBox);
   if(/\.(mp3|m4a|ogg|opus|wav)(\?.*)?$/i.test(url)) return Promise.resolve(url);
   if(RP_RESUELTOS[url]) return Promise.resolve(RP_RESUELTOS[url]);
   var m=String(url).match(/archive\.org\/(?:embed|details|download)\/([^/?#]+)/i);
@@ -1123,24 +1143,26 @@ document.addEventListener("click",function(e){
    conexión con Archive y primer tramo del audio, para que al pulsar
    suene lo antes posible sin descargar el MP3 entero. Si el
    reproductor está abierto con otro programa, no se toca. */
-function rpPreconectarArchive(){
-  if(document.querySelector('link[data-rp-preconnect]')) return;
+function rpPreconectarAudio(url){
+  var origen=esEnlaceBox(url)?"https://app.box.com":"https://archive.org";
+  if(document.querySelector('link[data-rp-preconnect="'+origen+'"]')) return;
   var l=document.createElement("link");
-  l.rel="preconnect";l.href="https://archive.org";l.setAttribute("data-rp-preconnect","1");
+  l.rel="preconnect";l.href=origen;l.setAttribute("data-rp-preconnect",origen);
   document.head.appendChild(l);
 }
 function precargarPrograma(n){
   var p=P.filter(function(x){return x[0]===n;})[0];
-  if(!p||!p[6]) return;
-  rpPreconectarArchive();
+  var propio=audioPropioPrograma(p);
+  if(!propio) return;
+  rpPreconectarAudio(propio);
   if(RP&&!RP.caja.hidden) return; /* abierto: no interrumpir lo que suena */
   rpCrear();
   if(RP.precargadoPara===String(n)&&RP.audio.getAttribute("src")&&!RP.audio.error) return;
-  RP.url=p[6];RP.clave=String(n);RP.titulo="Nº "+p[0]+" · "+p[1];RP.ejemplo=!!p[7];
+  RP.url=propio;RP.clave=String(n);RP.titulo="Nº "+p[0]+" · "+p[1];RP.ejemplo=!!p[7];
   RP.precargadoPara=String(n);
   RP.token++;
   var tanda=RP.token;
-  rpResolverAudio(p[6]).then(function(directo){
+  rpResolverAudio(propio).then(function(directo){
     if(tanda!==RP.token||!RP.caja.hidden) return;
     RP.audio.preload="auto";
     RP.audio.src=directo;
@@ -1167,13 +1189,15 @@ function precargarPrograma(n){
   });
 })();
 
-/* Reproducir un programa: Archive manda si tiene audio propio; si no,
-   la ventana flotante de siempre. Solo carga al pulsar. El audio
-   antiguo externo se abre en pestaña nueva. */
+/* Reproducir un programa: Archive manda si tiene audio propio; si solo
+   queda el audio antiguo de Box, también suena en el reproductor
+   propio. Solo carga al pulsar y nunca manda al canal general de
+   iVoox por no tener episodio allí. */
 function reproducirPrograma(n){
   var p=P.filter(function(x){return x[0]===n;})[0];
   if(!p) return false;
-  if(p[6]) return abrirReproductorPropio(p[6],"Nº "+p[0]+" · "+p[1],String(p[0]),p[7]);
+  var propio=audioPropioPrograma(p);
+  if(propio) return abrirReproductorPropio(propio,"Nº "+p[0]+" · "+p[1],String(p[0]),p[7]);
   if(p[2] && (/archive\.org\/embed\//i.test(p[2]) || /player_ej_\d+|(?:rf_|rf\/)\d+/i.test(p[2]))) return abrirIvoox(p[2]);
   if(p[5] && /open\.spotify\.com\/(episode|track|album|playlist|show|artist)\//i.test(p[5])) return abrirSpotify(p[5]);
   var enlace=p[3]||p[2]||p[5];
@@ -1352,9 +1376,10 @@ function pintarProgramas(f){
        Foto, título, «▶ Escuchar ahora» grande y debajo
        Ficha, Fotos y Compartir. No sustituir por la fila de Top. */
     var directo=p[2], viejo=p[3], blogDest=p[4] || enlaceBlogPrograma(p[1]);
-    var hrefEsc=p[6]?esc(p[6]):(directo?esc(directo):IVOOX);
-    var accion=p[6]?' onclick="return reproducirPrograma('+p[0]+');"':(directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"');
-    var chip='<a class="play canal escuchar" href="'+hrefEsc+'"'+accion+'>▶ Escuchar ahora</a>';
+    var boxPropio=!p[6]&&!directo&&esEnlaceBox(viejo);
+    var hrefEsc=p[6]?esc(p[6]):(directo?esc(directo):(viejo?esc(viejo):""));
+    var accion=(p[6]||boxPropio)?' onclick="return reproducirPrograma('+p[0]+');"':(directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"');
+    var chip=hrefEsc?'<a class="play canal escuchar" href="'+hrefEsc+'"'+accion+'>▶ Escuchar ahora</a>':'<button type="button" class="play canal escuchar" disabled aria-disabled="true">Audio por localizar</button>';
     var extra=viejo?' <a class="play canal sec" href="'+esc(viejo)+'" target="_blank" rel="noopener">Archivo</a>':'';
     if(p[5]) extra+=' <a class="play canal sec" href="'+esc(p[5])+'" onclick="return abrirSpotify(this.getAttribute(\'href\'))"><span class="pc-sec-ico" aria-hidden="true">▶</span>Spotify</a>';
     extra+=' <a class="play canal sec" href="/programa/'+encodeURIComponent(p[0])+'/"><span class="pc-sec-ico" aria-hidden="true">📄</span>Ficha</a>';
@@ -1363,7 +1388,7 @@ function pintarProgramas(f){
     var fotos=(FOTOS_PROGRAMAS&&FOTOS_PROGRAMAS[String(p[0])])||[];
     var urlCompartir=(function(){
       if(directo){var mi=String(directo).match(/player_ej_(\d+)/i);return mi?"https://go.ivoox.com/rf/"+mi[1]:directo;}
-      return p[4]||blogDest||IVOOX;
+      return p[4]||blogDest||("/programa/"+p[0]+"/");
     })();
     var btnCompartir=' <button type="button" class="play canal sec" data-t="'+esc("Programa "+p[0]+": "+p[1])+'" data-u="'+esc(urlCompartir)+'" onclick="return compartirPrograma(this)"><span class="pc-sec-ico" aria-hidden="true">↗</span>Compartir</button>';
     extra+=btnCompartir;
@@ -2385,7 +2410,7 @@ pintar();
 })();
 
 /* Si la página no trae el archivo de la canción de la semana (p. ej. fichas de programa antiguas), se carga aquí. */
-(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-28-archive-tanda15";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
+(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-28-box-reproductor";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
 
 /* Las páginas de programa antiguas aún pueden traer el enlace «Artistas» en el menú: se cambia al cargar. */
 (function(){var a=document.querySelectorAll('nav.menu a[href="/colaboradores/"]');for(var i=0;i<a.length;i++){a[i].setAttribute("href","/cancion-de-la-semana/");a[i].textContent="Canción de la semana";}})();
