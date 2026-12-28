@@ -917,7 +917,7 @@ function rpCrear(){
     var guardada=rpLeerPosicion(RP.clave);
     if(guardada>0&&isFinite(audio.duration)&&guardada<audio.duration-10){
       audio.currentTime=guardada;
-      RP.estado.textContent="Sigues en "+rpFormatoTiempo(guardada);
+      RP.estado.textContent="Cargando audio, espera un momento…";
     }
     rpPintar();
   });
@@ -937,7 +937,7 @@ function rpCrear(){
     if(!RP.caja.hidden) RP.estado.textContent="Pausado";
     rpGuardarPosicion();
   });
-  audio.addEventListener("waiting",function(){RP.estado.textContent="Cargando…";});
+  audio.addEventListener("waiting",function(){RP.estado.textContent="Cargando audio, espera un momento…";});
   audio.addEventListener("playing",function(){RP.estado.textContent="Reproduciendo";});
   audio.addEventListener("ended",function(){
     RP.estado.textContent="Programa terminado";
@@ -1007,7 +1007,7 @@ function rpCargarCandidato(token){
   var directo=RP.candidatos[RP.candidato];
   if(!directo){rpMostrarError();return;}
   RP.error.hidden=true;
-  RP.estado.textContent=RP.candidato?"Archive está preparando el audio…":"Cargando…";
+  RP.estado.textContent="Cargando audio, espera un momento…";
   RP.audio.src=directo;
   RP.audio.preload="auto";
   RP.audio.playbackRate=RP.velocidad;
@@ -1036,7 +1036,7 @@ function rpFalloAudio(token){
     RP.candidatos.some(function(u){return /archive\.org/i.test(u);});
   if(esArchive&&!RP.reintentoArchive){
     RP.reintentoArchive=true;
-    RP.estado.textContent="Archive está preparando el audio…";
+    RP.estado.textContent="Cargando audio, espera un momento…";
     RP.temporizadorReintento=setTimeout(function(){
       if(token!==RP.tokenActual||RP.caja.hidden) return;
       RP.candidato=0;
@@ -1173,7 +1173,7 @@ function abrirReproductorPropio(url,titulo,clave,ejemplo){
   RP.token++;RP.tokenActual=RP.token;
   RP.candidatos=[];RP.candidato=0;RP.reintentoArchive=false;
   var token=RP.token;
-  RP.estado.textContent="Cargando…";
+  RP.estado.textContent="Cargando audio, espera un momento…";
   RP.actual.textContent=rpFormatoTiempo(rpLeerPosicion(RP.clave));
   RP.duracion.textContent="--:--";
   RP.progreso.value="0";
