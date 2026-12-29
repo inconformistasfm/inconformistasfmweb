@@ -924,6 +924,7 @@ function rpCrear(){
     rpPintar();
   });
   audio.addEventListener("timeupdate",function(){
+    if(!audio.paused&&audio.currentTime>0) RP.error.hidden=true;
     rpPintar();
     if(Math.abs(audio.currentTime-RP.ultimoGuardado)>=5){
       RP.ultimoGuardado=audio.currentTime;rpGuardarPosicion();
@@ -940,7 +941,7 @@ function rpCrear(){
     rpGuardarPosicion();
   });
   audio.addEventListener("waiting",function(){RP.estado.textContent="Cargando audio, espera un momento…";});
-  audio.addEventListener("playing",function(){RP.estado.textContent="Reproduciendo";});
+  audio.addEventListener("playing",function(){RP.error.hidden=true;RP.estado.textContent="Reproduciendo";});
   audio.addEventListener("ended",function(){
     RP.estado.textContent="Programa terminado";
     try{window.localStorage.removeItem("inconformistasfm:posicion:"+RP.clave);}catch(e){}
@@ -1023,6 +1024,11 @@ function rpCargarCandidato(token){
    se reintenta una vez tras unos segundos. */
 function rpFalloAudio(token){
   if(!RP||token!==RP.tokenActual) return;
+  /* Si ya suena, un error tardío de un candidato anterior no debe
+     enseñar el aviso de conexión encima de la reproducción. */
+  if(!RP.caja.hidden&&!RP.audio.paused&&RP.audio.currentTime>0&&RP.audio.readyState>=2){
+    RP.error.hidden=true;RP.estado.textContent="Reproduciendo";return;
+  }
   if(RP.caja.hidden){
     /* Precarga fallida: no dejar un src roto que envenene el clic. */
     RP.precargadoPara=null;RP.candidatos=[];RP.candidato=0;
@@ -1050,6 +1056,9 @@ function rpFalloAudio(token){
 }
 function rpMostrarError(){
   if(!RP) return;
+  if(!RP.audio.paused&&RP.audio.currentTime>0&&RP.audio.readyState>=2){
+    RP.error.hidden=true;RP.estado.textContent="Reproduciendo";return;
+  }
   RP.estado.textContent="No se ha podido cargar el audio";
   RP.error.hidden=false;
   RP.error.innerHTML="Revisa tu conexión y vuelve a intentarlo, o "+
