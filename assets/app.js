@@ -801,18 +801,18 @@ function rpCrear(){
     '<div class="rp-barra">'+
     '<button type="button" class="rp-play" aria-label="Reproducir">▶</button>'+
     '<div class="rp-centro">'+
-    '<div class="rp-linea" title="Arrastra para mover el reproductor"><span class="rp-titulo"></span>'+
+    '<div class="rp-linea" title="Arrastra para mover el reproductor">'+
     '<span class="rp-estado" aria-live="polite"></span></div>'+
     '<input class="rp-progreso" type="range" min="0" max="1000" step="1" value="0" aria-label="Posición del programa">'+
     '<div class="rp-tiempos"><span class="rp-actual">0:00</span>'+
     '<span class="rp-duracion">--:--</span></div>'+
     '</div>'+
-    '<div class="rp-acciones">'+
+    '<div class="rp-acciones"><div class="rp-botones">'+
     '<button type="button" class="rp-btn rp-atras" aria-label="Retroceder 15 segundos" title="Retroceder 15 segundos">↩15</button>'+
     '<button type="button" class="rp-btn rp-adelante" aria-label="Avanzar 30 segundos" title="Avanzar 30 segundos">30↪</button>'+
     '<button type="button" class="rp-btn rp-velocidad" aria-label="Cambiar velocidad de reproducción" title="Velocidad">1×</button>'+
     '<button type="button" class="rp-cerrar" aria-label="Cerrar reproductor" title="Cerrar">×</button>'+
-    '</div></div>'+
+    '</div><span class="rp-titulo"></span></div></div>'+
     '<p class="rp-ejemplo" hidden>🧪 Ejemplo de prueba: quitar antes de publicar.</p>'+
     '<p class="rp-error" hidden></p>';
   document.body.appendChild(caja);
@@ -1166,7 +1166,7 @@ function abrirReproductorPropio(url,titulo,clave,ejemplo){
   var mismo=RP.url===url&&RP.audio.getAttribute("src")&&!RP.audio.error;
   RP.url=url;RP.titulo=titulo||"Inconformistas FM";
   RP.clave=clave||url;RP.ejemplo=!!ejemplo;
-  RP.tituloEl.textContent="🎙️ "+RP.titulo;
+  RP.tituloEl.textContent=RP.titulo;RP.tituloEl.title=RP.titulo;
   RP.ejemploEl.hidden=!RP.ejemplo;
   RP.error.hidden=true;
   RP.caja.hidden=false;
