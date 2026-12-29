@@ -2753,3 +2753,19 @@ function mostrarMensajeEnviado(){
   window.addEventListener("hashchange",function(){setTimeout(gestionarLazo25N,100);});
   window.setInterval(gestionarLazo25N,1000);
 })();
+
+
+/* Enlaces legales pequeños en el pie, sin cambiar su diseño. */
+(function(){
+  function ponerEnlacesLegales(){
+    var pie=document.querySelector('footer .wrap');
+    if(!pie || pie.querySelector('.legal-pie')) return;
+    var nav=document.createElement('nav');
+    nav.className='legal-pie';
+    nav.setAttribute('aria-label','Información legal');
+    nav.innerHTML='<a href="/aviso-legal/">Aviso legal</a> · <a href="/privacidad/">Privacidad</a> · <a href="/cookies/">Cookies</a>';
+    pie.appendChild(nav);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ponerEnlacesLegales);
+  else ponerEnlacesLegales();
+})();

@@ -1072,3 +1072,8 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
   body .cifras b{font-size:21px}
   body .cifras small{display:block;margin-top:4px;font-size:10.5px;line-height:1.3}
 }
+
+
+/* Enlaces legales del pie */
+footer .legal-pie{margin-top:8px;font-size:12px;line-height:1.5;opacity:.88}
+footer .legal-pie a{font-weight:400;text-underline-offset:2px}
