@@ -1,1 +1,6 @@
-{"version": "2026.12.29.9", "url": "https://raw.githubusercontent.com/inconformistasfm/inconformistasfmweb/actualizaciones-app/inconformistas-fm-2026.12.29.9.zip", "sha256": "f86062056b14ada95bed6a7327d3724bc2d4b98590eed26cbf27b850bc02c35b", "notas": "Conflictos en Archive: ahora eliges por programa. En la lista previa de «Subir todo a Archive» sale «Conflictos en Archive: elige por programa»: «Dejar el de Archive (no tocar)», que viene marcada, o «Subir el nuevo como ficha nueva», con identificador terminado en -bueno, sin pisar ni borrar la ficha que ya hay. En la subida manual de Archivo vivo tienes las mismas dos opciones. IMPORTANTE: si estás bajando o uniendo partes de Box, pausa o termina antes de actualizar; no actualices mientras trabaja."}
+{
+ "version": "2026.12.29.10",
+ "url": "https://raw.githubusercontent.com/inconformistasfm/inconformistasfmweb/actualizaciones-app/inconformistas-fm-2026.12.29.10.zip",
+ "sha256": "ad78bf55a250b13eaafdf2e7ef75da885bca707e7d46d8bd0e4c718731a1bea4",
+ "notas": "Cuatro apartados nuevos: Audios de Programas, Texto y PDF, Fotos de blog y web, Descarga vídeos y mp3. Lo de siempre no cambia."
+}
