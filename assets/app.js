@@ -480,9 +480,11 @@ function pintarRadioRecientes(){
   var hayLogo=logoProgramas();
   lista.innerHTML=recientes.map(function(p){
     var directo=p[2], viejo=p[3], blogDest=p[4] || enlaceBlogPrograma(p[1]);
-    var boxPropio=!p[6]&&!directo&&esEnlaceBox(viejo);
     var hrefEsc=p[6]?esc(p[6]):(directo?esc(directo):(viejo?esc(viejo):""));
-    var accion=(p[6]||boxPropio)?' onclick="return reproducirPrograma('+p[0]+');"':(directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"');
+    /* Sin Archive ni iVoox, «Escuchar ahora» abre la página de Box
+       donde está el audio; cuando se suba a Archive, p[6] manda y
+       suena en el reproductor propio. */
+    var accion=p[6]?' onclick="return reproducirPrograma('+p[0]+');"':(directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"');
     var chip=hrefEsc?'<a class="play canal escuchar" href="'+hrefEsc+'"'+accion+'>▶ Escuchar ahora</a>':'<button type="button" class="play canal escuchar" disabled aria-disabled="true">Audio por localizar</button>';
     var extra=viejo?' <a class="play canal sec" href="'+esc(viejo)+'" target="_blank" rel="noopener">Archivo</a>':'';
     if(p[5]) extra+=' <a class="play canal sec" href="'+esc(p[5])+'" onclick="return abrirSpotify(this.getAttribute(\'href\'))"><span class="pc-sec-ico" aria-hidden="true">▶</span>Spotify</a>';
@@ -1078,9 +1080,12 @@ function enlaceDirectoBox(url){
   return m?"https://app.box.com/shared/static/"+encodeURIComponent(decodeURIComponent(m[1]))+".mp3":null;
 }
 function audioPropioPrograma(p){
+  /* Solo Archive suena en el reproductor propio. Los programas que
+     aún están solo en Box abren su página de Box al dar a escuchar,
+     porque Box bloquea el audio directo; al subirlos a Archive
+     pasarán solos al reproductor. */
   if(!p) return null;
   if(p[6]) return p[6];
-  if(!p[2]&&esEnlaceBox(p[3])) return p[3];
   return null;
 }
 /* Acepta el archivo directo (.../download/ID/archivo.mp3), la ficha o
@@ -1310,10 +1315,11 @@ function precargarPrograma(n){
   });
 })();
 
-/* Reproducir un programa: Archive manda si tiene audio propio; si solo
-   queda el audio antiguo de Box, también suena en el reproductor
-   propio. Solo carga al pulsar y nunca manda al canal general de
-   iVoox por no tener episodio allí. */
+/* Reproducir un programa: Archive manda si tiene audio propio y suena
+   en el reproductor propio. Si solo queda el audio antiguo de Box, se
+   abre la página de Box donde está el audio, para que no quede vacío
+   hasta que se suba a Archive. Nunca manda al canal general de iVoox
+   por no tener episodio allí. */
 function reproducirPrograma(n){
   var p=P.filter(function(x){return x[0]===n;})[0];
   if(!p) return false;
@@ -1497,9 +1503,11 @@ function pintarProgramas(f){
        Foto, título, «▶ Escuchar ahora» grande y debajo
        Ficha, Fotos y Compartir. No sustituir por la fila de Top. */
     var directo=p[2], viejo=p[3], blogDest=p[4] || enlaceBlogPrograma(p[1]);
-    var boxPropio=!p[6]&&!directo&&esEnlaceBox(viejo);
     var hrefEsc=p[6]?esc(p[6]):(directo?esc(directo):(viejo?esc(viejo):""));
-    var accion=(p[6]||boxPropio)?' onclick="return reproducirPrograma('+p[0]+');"':(directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"');
+    /* Sin Archive ni iVoox, «Escuchar ahora» abre la página de Box
+       donde está el audio; cuando se suba a Archive, p[6] manda y
+       suena en el reproductor propio. */
+    var accion=p[6]?' onclick="return reproducirPrograma('+p[0]+');"':(directo?' onclick="return abrirIvoox(this.getAttribute(\'href\'));"':' target="_blank" rel="noopener"');
     var chip=hrefEsc?'<a class="play canal escuchar" href="'+hrefEsc+'"'+accion+'>▶ Escuchar ahora</a>':'<button type="button" class="play canal escuchar" disabled aria-disabled="true">Audio por localizar</button>';
     var extra=viejo?' <a class="play canal sec" href="'+esc(viejo)+'" target="_blank" rel="noopener">Archivo</a>':'';
     if(p[5]) extra+=' <a class="play canal sec" href="'+esc(p[5])+'" onclick="return abrirSpotify(this.getAttribute(\'href\'))"><span class="pc-sec-ico" aria-hidden="true">▶</span>Spotify</a>';
