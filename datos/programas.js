@@ -268,7 +268,7 @@ window.PROGRAMAS=[
 {"n":53,"titulo":"Plaza Sur y Fran Fernández · 2 nov 2011","archive":"https://archive.org/download/inconformistas-fm-53-2011-11-02-plaza-sur-y-fran-fernandez/inconformistas-fm-53-2011-11-02-plaza-sur-y-fran-fernandez.mp3","audio":"https://www.box.net/shared/hgfsm30hf89oykytkza1"},
 {"n":52,"titulo":"José Ruiz · 26 oct 2011","audio":"https://www.box.net/shared/gna0fzyqrv87mixfdhk8"},
 {"n":51,"titulo":"Programa del 19 de octubre de 2011","archive":"https://archive.org/download/inconformistas-fm-51-2011-10-19-programa-del-19-de-octubre-de-2011/inconformistas-fm-51-2011-10-19-programa-del-19-de-octubre-de-2011.mp3","audio":"https://www.box.net/shared/b1y2lni7lptmrz0edbl9"},
-{"n":50,"titulo":"Mireia Montávez y Rubén Tajuelo · 5 oct 2011","audio":"https://www.box.net/shared/t1b0ndnj1ubgkkbb5cqt"},
+{"n":50,"titulo":"Mireia Montávez y Rubén Tajuelo · 5 oct 2011","archive":"https://archive.org/download/inconformistas-fm-50-2011-10-05-mireia-montavez-y-ruben-tajuelo/inconformistas-fm-50-2011-10-05-mireia-montavez-y-ruben-tajuelo.mp3","audio":"https://www.box.net/shared/t1b0ndnj1ubgkkbb5cqt"},
 {"n":49,"titulo":"María Villalón · 28 sep 2011","archive":"https://archive.org/download/inconformistas-fm-49-2011-09-28-maria-villalon/inconformistas-fm-49-2011-09-28-maria-villalon.mp3","audio":"https://www.box.net/shared/orxm8day8qrrfu47te76"},
 {"n":48,"titulo":"Novana · 21 sep 2011","archive":"https://archive.org/download/inconformistas-fm-48-2011-09-21-novana/inconformistas-fm-48-2011-09-21-novana.mp3","audio":"https://www.box.net/shared/yfpfnf058d70x5vsmsrh"},
 {"n":47,"titulo":"Ismael Beiro · 14 sep 2011","audio":"https://www.box.net/shared/hdqfnrcaqg9gpzmnvyvh"},
