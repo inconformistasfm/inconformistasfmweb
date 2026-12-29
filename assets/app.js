@@ -2562,6 +2562,7 @@ pintar();
     var u;try{u=new URL(a.getAttribute("href"),location.href);}catch(x){return;}
     if(u.origin!==location.origin)return;
     var p=u.pathname.replace(/^\/+|\/+$/g,"").split("/")[0];
+    if(p==="programa")return; /* La ficha es una página real: no interceptarla, cargarla entera. */
     if(p!==""&&!vistas[p])return;
     e.preventDefault();
     history.pushState(null,"",u.pathname+u.search);
