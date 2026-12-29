@@ -478,7 +478,7 @@ function pintarRadioRecientes(){
   if(!lista) return;
   var recientes=P.slice(0,4);
   var hayLogo=logoProgramas();
-  lista.innerHTML=recientes.map(function(p){
+  lista.innerHTML=recientes.map(function(p,indice){
     var directo=p[2], viejo=p[3], blogDest=p[4] || enlaceBlogPrograma(p[1]);
     var hrefEsc=p[6]?esc(p[6]):(directo?esc(directo):(viejo?esc(viejo):""));
     /* Sin Archive ni iVoox, «Escuchar ahora» abre la página de Box
@@ -497,7 +497,8 @@ function pintarRadioRecientes(){
     })();
     extra+=' <button type="button" class="play canal sec" data-t="'+esc("Programa "+p[0]+": "+p[1])+'" data-u="'+esc(urlCompartir)+'" onclick="return compartirPrograma(this)"><span class="pc-sec-ico" aria-hidden="true">↗</span>Compartir</button>';
     var portada=fotos.filter(function(x){return /(^|\/)portada[^\/]*$/i.test(String(x));})[0]||fotos[0];
-    var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMovil(portada))+'" srcset="'+esc(fotoMovil(portada))+' 320w, '+esc(fotoMin(portada))+' 480w" sizes="(max-width:800px) 155px, 220px" alt="Foto del programa '+esc(p[0])+'" loading="lazy" decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>');
+    var prioridad=indice<2?' loading="eager" fetchpriority="high"':' loading="lazy"';
+    var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMovil(portada))+'" srcset="'+esc(fotoMovil(portada))+' 320w, '+esc(fotoMin(portada))+' 480w" sizes="(max-width:800px) 155px, 220px" alt="Foto del programa '+esc(p[0])+'"'+prioridad+' decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>');
     return '<li class="pc"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><a class="blog-programa" href="/programa/'+p[0]+'/" title="Abrir ficha del programa">'+esc(p[1])+'</a>'+(p[7]?'<span class="ejemplo-badge">EJEMPLO</span>':'')+'</span></div><div class="pc-botones">'+chip+'<div class="pc-sec">'+extra+'</div></div></li>';
   }).join("");
   lista.querySelectorAll("img.pc-foto").forEach(function(img){conRespaldo(img,img.getAttribute("data-f"));});
@@ -580,7 +581,6 @@ function cargarEnlacesBlogProgramas(){
   try{
     fetch(url).then(function(r){return r.json();}).then(function(d){
       BLOG_ENTRADAS_PROGRAMAS=(d.feed&&d.feed.entry)||[];
-      pintarProgramas(document.getElementById("q") ? document.getElementById("q").value : "");
     }).catch(function(){});
   }catch(e){}
 }
@@ -589,7 +589,7 @@ function cargarEnlacesBlogProgramas(){
 var FOTOS_MANIFIESTO=null;
 function cargarManifiesto(){
   if(!FOTOS_MANIFIESTO){
-    FOTOS_MANIFIESTO=fetch("fotos.json",{cache:"no-cache"}).then(function(r){
+    FOTOS_MANIFIESTO=fetch("fotos.json").then(function(r){
       if(!r.ok) throw new Error("sin fotos.json");
       return r.json();
     }).catch(function(){return null;});
@@ -617,7 +617,8 @@ function montarFotosPrograma(){
     if(!fotos.length){estado.textContent='Todavía no hay fotos publicadas para este programa.';gal.innerHTML='';return;}
     estado.textContent=fotos.length+(fotos.length===1?' foto publicada.':' fotos publicadas.');
     gal.innerHTML=fotos.map(function(f,i){
-      return '<a href="'+esc(rutaFoto(f))+'" target="_blank" rel="noopener" style="display:block"><img data-i="'+i+'" src="'+esc(fotoMin(f))+'" alt="Foto '+(i+1)+' del programa '+esc(numero)+'" loading="lazy" decoding="async" style="width:100%;height:220px;object-fit:cover;border-radius:16px;border:3px solid var(--tinta);box-shadow:var(--dura);display:block;background:#eee"></a>';
+      var prioridad=i<4?' loading="eager" fetchpriority="high"':' loading="lazy"';
+      return '<a href="'+esc(rutaFoto(f))+'" target="_blank" rel="noopener" style="display:block"><img data-i="'+i+'" src="'+esc(fotoMin(f))+'" srcset="'+esc(fotoMin(f))+' 480w, '+esc(fotoMed(f))+' 1600w" sizes="(max-width:700px) 45vw, 320px" alt="Foto '+(i+1)+' del programa '+esc(numero)+'"'+prioridad+' decoding="async" style="width:100%;height:220px;object-fit:cover;border-radius:16px;border:3px solid var(--tinta);box-shadow:var(--dura);display:block;background:#eee"></a>';
     }).join('');
     gal.querySelectorAll('img').forEach(function(img){conRespaldo(img,fotos[Number(img.dataset.i)]);});
   });
@@ -729,8 +730,10 @@ function abrirFotosPrograma(n){
   fondo.innerHTML='<div class="fotos-modal-caja"><button type="button" class="fotos-modal-cerrar" aria-label="Cerrar fotos" onclick="return cerrarFotosPrograma()">×</button>'+
     '<h3>📷 Fotos del programa '+n+'</h3><div class="prog-fotos">'+fotos.map(function(f,i){
       var grande=esAbs(f)?f:"/"+rutaFoto(f);
-      return '<a href="'+esc(grande)+'" target="_blank" rel="noopener"><img src="'+esc(grande)+'" alt="Foto '+(i+1)+' del programa '+n+'" loading="lazy" decoding="async"></a>';
+      var prioridad=i<4?' loading="eager" fetchpriority="high"':' loading="lazy"';
+      return '<a href="'+esc(grande)+'" target="_blank" rel="noopener"><img data-i="'+i+'" src="'+esc(fotoMin(f))+'" srcset="'+esc(fotoMin(f))+' 480w, '+esc(fotoMed(f))+' 1600w" sizes="(max-width:700px) 45vw, 220px" alt="Foto '+(i+1)+' del programa '+n+'"'+prioridad+' decoding="async"></a>';
     }).join("")+'</div></div>';
+  fondo.querySelectorAll("img[data-i]").forEach(function(img){conRespaldo(img,fotos[Number(img.dataset.i)]);});
   fondo.addEventListener("click",function(e){if(e.target===fondo) cerrarFotosPrograma();});
   document.body.appendChild(fondo);
   document.body.style.overflow="hidden";
@@ -1389,9 +1392,11 @@ function pintarTopProgramas(f,cont,lista,top){
     return;
   }
   var abierto=visibles.filter(function(x){return x.artista.id===PROGS_TOP_ABIERTO;})[0];
-  top.innerHTML='<div class="top-grid">'+visibles.map(function(x){
+  top.innerHTML='<div class="top-grid">'+visibles.map(function(x,indice){
     var a=x.artista, estaAbierto=PROGS_TOP_ABIERTO===a.id;
-    var media=a.foto ? '<img src="'+esc(a.foto)+'" alt="Foto de '+esc(a.nombre)+'" loading="lazy" decoding="async">' : '<span class="top-iniciales" aria-hidden="true">'+esc(inicialesTop(a.nombre))+'</span>';
+    var fotoTop=a.foto&&a.foto.indexOf("/fotos-programas/")===0?fotoMin(a.foto.slice(1)):a.foto;
+    var prioridad=indice<4?' loading="eager" fetchpriority="high"':' loading="lazy"';
+    var media=a.foto ? '<img src="'+esc(fotoTop)+'" alt="Foto de '+esc(a.nombre)+'"'+prioridad+' decoding="async">' : '<span class="top-iniciales" aria-hidden="true">'+esc(inicialesTop(a.nombre))+'</span>';
     var cuenta=a.pendiente ? 'Programa por localizar' : (x.programas.length===1?'1 programa':x.programas.length+' programas');
     var tarjeta='<button type="button" class="top-card'+(estaAbierto?' abierta':'')+'" aria-expanded="'+estaAbierto+'" aria-controls="top-panel" onclick="return abrirTopPrograma(\''+a.id+'\')">'+
       '<span class="top-media">'+media+'<span class="top-estrella" aria-hidden="true">⭐</span></span>'+
@@ -1411,7 +1416,8 @@ function pintarTopProgramas(f,cont,lista,top){
 }
 
 var FOTOS_PROGRAMAS=null, FOTOS_PEDIDAS=false;
-var PROGS_LOTE=60, PROGS_LIMITE=PROGS_LOTE, PROGS_ULTIMO_FILTRO=null;
+function loteProgramas(){return window.matchMedia&&window.matchMedia("(max-width:520px)").matches?24:60;}
+var PROGS_LIMITE=loteProgramas(), PROGS_ULTIMO_FILTRO=null;
 var LOGO_PROGS=null;
 function logoProgramas(){
   if(LOGO_PROGS===null){
@@ -1440,7 +1446,7 @@ function compartirPrograma(btn){
   return false;
 }
 function verMasProgramas(){
-  PROGS_LIMITE+=PROGS_LOTE;
+  PROGS_LIMITE+=loteProgramas();
   var q=document.getElementById("q");
   pintarProgramas(q?q.value:"");
 }
@@ -1451,7 +1457,7 @@ function cargarFotosProgramas(){
   cargarManifiesto().then(function(m){
     if(m&&m.programas&&Object.keys(m.programas).length) return m.programas;
     /* respaldo: si no hay fotos.json junto a este archivo, se pide al sitio publicado */
-    return fetch(BASE_WEB+"fotos.json",{cache:"no-cache"}).then(function(r){
+    return fetch(BASE_WEB+"fotos.json").then(function(r){
       if(!r.ok) throw new Error("sin fotos.json");
       return r.json();
     }).then(function(d){
@@ -1481,7 +1487,7 @@ function pintarProgramas(f){
   if(top) top.innerHTML="";
   lista.hidden=false;
   var claveFiltro=PROGS_VISTA+"|"+f;
-  if(PROGS_ULTIMO_FILTRO!==claveFiltro){PROGS_LIMITE=PROGS_LOTE;PROGS_ULTIMO_FILTRO=claveFiltro;}
+  if(PROGS_ULTIMO_FILTRO!==claveFiltro){PROGS_LIMITE=loteProgramas();PROGS_ULTIMO_FILTRO=claveFiltro;}
   var ahora=new Date();
   var mostrarEsther=ahora >= new Date("2026-10-03T20:30:00");
   var mostrarDecada=ahora >= new Date("2026-10-10T20:30:00");
@@ -1498,7 +1504,7 @@ function pintarProgramas(f){
   var total=res.length;
   res=res.slice(0,PROGS_LIMITE);
   var hayLogo=logoProgramas();
-  lista.innerHTML=res.map(function(p){
+  lista.innerHTML=res.map(function(p,indice){
     /* Todos / Solo entrevistas: tarjeta como la web publicada.
        Foto, título, «▶ Escuchar ahora» grande y debajo
        Ficha, Fotos y Compartir. No sustituir por la fila de Top. */
@@ -1523,7 +1529,8 @@ function pintarProgramas(f){
     extra+=btnCompartir;
     var portada=fotos.filter(function(x){return /(^|\/)portada[^\/]*$/i.test(String(x));})[0]||fotos[0];
     var fotoBarei=!fotos.length && FOTOS_PROGRAMAS!==null && PROGRAMAS_BAREI_SIN_FOTO.indexOf(p[0])>-1;
-    var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMovil(portada))+'" srcset="'+esc(fotoMovil(portada))+' 320w, '+esc(fotoMin(portada))+' 480w" sizes="(max-width:800px) 155px, 220px" alt="Foto del programa '+esc(p[0])+'" loading="lazy" decoding="async">':(fotoBarei?'<img class="pc-foto" src="/img/barei-top.jpg" alt="Foto de Barei" loading="lazy" decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>'));
+    var prioridad=indice<4?' loading="eager" fetchpriority="high"':' loading="lazy"';
+    var foto=fotos.length?'<img class="pc-foto" data-f="'+esc(portada)+'" src="'+esc(fotoMovil(portada))+'" srcset="'+esc(fotoMovil(portada))+' 320w, '+esc(fotoMin(portada))+' 480w" sizes="(max-width:800px) 155px, 220px" alt="Foto del programa '+esc(p[0])+'"'+prioridad+' decoding="async">':(fotoBarei?'<img class="pc-foto" src="/img/barei-top.jpg" alt="Foto de Barei"'+prioridad+' decoding="async">':(hayLogo?'<div class="pc-sinfoto con-logo" role="img" aria-label="Inconformistas FM"></div>':'<div class="pc-sinfoto" aria-hidden="true">🎙️</div>'));
     return cartel+'<li class="pc"><div class="pc-media">'+foto+'<span class="pc-num">Nº '+p[0]+'</span></div><div class="pc-cab"><span class="t"><a class="blog-programa" href="/programa/'+p[0]+'/" title="Abrir ficha del programa">'+esc(p[1])+'</a>'+(p[7]?'<span class="ejemplo-badge">EJEMPLO</span>':'')+'</span></div><div class="pc-botones">'+chip+'<div class="pc-sec">'+extra+'</div></div></li>';
   }).join("")+(total>res.length?'<li class="pc-mas"><button type="button" class="btn blanco" onclick="verMasProgramas()">Ver más programas ('+(total-res.length)+' restantes)</button></li>':'');
   if(total>res.length) cont.textContent+=" · mostrando "+res.length;
@@ -1631,7 +1638,7 @@ function cargarBlogCompleto(){
       if(e.length===500){
         indice+=500; pagina();
       }else{
-        BLOG_ENTRADAS_PROGRAMAS=entradas; pintarBlog(entradas); pintarProgramas(document.getElementById("q") ? document.getElementById("q").value : "");
+        BLOG_ENTRADAS_PROGRAMAS=entradas; pintarBlog(entradas);
       }
     }).catch(function(){
       lista.innerHTML='<li class="vacio">No se han podido cargar las entradas automáticamente. <a href="'+BLOG+'" target="_blank" rel="noopener">Abrir el blog</a>.</li>';
@@ -2539,7 +2546,7 @@ pintar();
 })();
 
 /* Si la página no trae el archivo de la canción de la semana (p. ej. fichas de programa antiguas), se carga aquí. */
-(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-29-archive-tanda25";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
+(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-29-fotos-movil";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
 
 /* Las páginas de programa antiguas aún pueden traer el enlace «Artistas» en el menú: se cambia al cargar. */
 (function(){var a=document.querySelectorAll('nav.menu a[href="/colaboradores/"]');for(var i=0;i<a.length;i++){a[i].setAttribute("href","/cancion-de-la-semana/");a[i].textContent="Canción de la semana";}})();
