@@ -1,11 +1,12 @@
 // Genera fotos.json (lista de fotos) y las versiones ligeras de cada imagen.
 // Se ejecuta solo con GitHub Actions cuando subes fotos a "galeria/" o "fotos-programas/".
+// Nunca borra fotos ya apuntadas en fotos.json: solo añade las nuevas.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
 
-const EXT = /\.(jpe?g|png|webp|gif|avif)$/i;
+const EXT = /\.(jpe?g|png|webp|gif|avif|jfif)$/i;
 const collator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
 const OPT = 'optimizadas';          // optimizadas/min/... y optimizadas/med/...
 
@@ -17,9 +18,27 @@ function listar(dir) {
     .sort(collator.compare);
 }
 
-const manifiesto = { galeria: [], programas: {} };
+const sinCeros = n => String(Number(n));
+const unicasOrdenadas = lista => [...new Set(lista)].sort(collator.compare);
 
-for (const n of listar('galeria')) manifiesto.galeria.push(`galeria/${n}`);
+// Parte de la lista actual para no perder ninguna foto ya apuntada,
+// aunque su carpeta ya no exista. Las claves se normalizan sin ceros
+// ("036" pasa a "36") manteniendo las rutas exactas.
+let anterior = { galeria: [], programas: {} };
+try { anterior = JSON.parse(fs.readFileSync('fotos.json', 'utf8')); } catch (e) { /* primera vez */ }
+
+const manifiesto = { galeria: [], programas: {} };
+manifiesto.galeria = unicasOrdenadas([
+  ...(Array.isArray(anterior.galeria) ? anterior.galeria : []),
+  ...listar('galeria').map(n => `galeria/${n}`),
+]);
+
+const programas = {};
+for (const [clave, fotos] of Object.entries(anterior.programas || {})) {
+  if (!/^\d+$/.test(clave) || !Array.isArray(fotos)) continue;
+  const numero = sinCeros(clave);
+  programas[numero] = unicasOrdenadas([...(programas[numero] || []), ...fotos]);
+}
 
 if (fs.existsSync('fotos-programas')) {
   const carpetas = fs.readdirSync('fotos-programas', { withFileTypes: true })
@@ -28,11 +47,19 @@ if (fs.existsSync('fotos-programas')) {
     .sort((a, b) => Number(a) - Number(b));
   for (const c of carpetas) {
     const fotos = listar(`fotos-programas/${c}`).map(n => `fotos-programas/${c}/${n}`);
-    if (fotos.length) manifiesto.programas[c] = fotos;
+    if (fotos.length) {
+      const numero = sinCeros(c);
+      programas[numero] = unicasOrdenadas([...(programas[numero] || []), ...fotos]);
+    }
   }
 }
 
-const todas = [...manifiesto.galeria, ...Object.values(manifiesto.programas).flat()];
+for (const numero of Object.keys(programas).sort((a, b) => Number(a) - Number(b))) {
+  manifiesto.programas[numero] = programas[numero];
+}
+
+const todas = [...manifiesto.galeria, ...Object.values(manifiesto.programas).flat()]
+  .filter(f => fs.existsSync(f));
 const esperadas = new Set();
 
 // Huellas de los originales ya optimizados: si una foto se sustituye por otra
