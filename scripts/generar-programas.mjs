@@ -57,6 +57,32 @@ const cabezaFinal = plantilla.slice(iFavicon, iFinHead);
 const fechaLarga = d => new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'Europe/Madrid' }).format(d);
 const fechaISO = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(d); // AAAA-MM-DD
 
+// Fecha segura del programa, sin inventarla: solo consta si viene en
+// "desde", en el identificador de Archive (inconformistas-fm-N-AAAA-MM-DD-…)
+// o escrita completa en el título. Si no consta, no se pone ninguna.
+const MESES = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, sept: 9, oct: 10, nov: 11, dic: 12,
+  enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8,
+  septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12 };
+function fechaValida(y, m, d) {
+  const f = new Date(Date.UTC(y, m - 1, d, 12));
+  return (f.getUTCFullYear() === y && f.getUTCMonth() === m - 1 && f.getUTCDate() === d) ? f : null;
+}
+function fechaSegura(p) {
+  if (p.desde) { const d = new Date(p.desde); if (!isNaN(d)) return d; }
+  // El número del identificador debe ser el de este programa: si el audio
+  // enlazado es de otro (p. ej. el 203 suena con el del 167), su fecha no vale.
+  const enArchive = String(p.archive || '').match(new RegExp(`inconformistas-fm-${p.n}-(\\d{4})-(\\d{2})-(\\d{2})-`, 'i'));
+  if (enArchive) return fechaValida(+enArchive[1], +enArchive[2], +enArchive[3]);
+  const t = String(p.titulo || '');
+  let m = t.match(/\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/);
+  if (m) return fechaValida(+m[3], +m[2], +m[1]);
+  m = t.match(/\b(\d{1,2})(?:\s+de)?\s+(ene|feb|mar|abr|may|jun|jul|ago|sept?|oct|nov|dic|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de)?\s+(\d{4})\b/i);
+  if (m) return fechaValida(+m[3], MESES[m[2].toLowerCase()], +m[1]);
+  m = t.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+  if (m) return fechaValida(+m[1], +m[2], +m[3]);
+  return null;
+}
+
 function portadaDe(n) {
   const f = fotos[String(n)] || [];
   return f.find(x => /(^|\/)portada[^\/]*$/i.test(x)) || f[0] || null;
@@ -101,7 +127,8 @@ function pagina(p, anterior, siguiente) {
   if (portada && (fotos[String(n)] || []).length > 1) b.push(`<a class="btn blanco" href="/fotosprograma/?programa=${n}">📷 Todas las fotos</a>`);
   b.push(`<button type="button" class="btn blanco" data-t="${esc('Programa ' + n + ': ' + titulo)}" data-u="${esc(url)}" onclick="return compartirPrograma(this)">↗ Compartir</button>`);
 
-  const fecha = (desde && !isNaN(desde)) ? ` Publicado el ${fechaLarga(desde)}.` : '';
+  const fechaPrograma = fechaSegura(p);
+  const fecha = fechaPrograma ? ` Fecha del programa: ${fechaLarga(fechaPrograma)}.` : '';
   // No enlazar a programas que aún no han llegado a su fecha de publicación.
   const esPendiente = q => { const d = q && q.desde ? new Date(q.desde) : null; return !!(d && !isNaN(d) && d > ahora); };
   const nav = [];
@@ -127,7 +154,7 @@ ${nav.length ? `<p class="ficha-nav">${nav.join(' · ')}</p>` : ''}
     inLanguage: 'es',
     partOfSeries: { '@type': 'PodcastSeries', name: 'Inconformistas FM', url: WEB + '/programas/' }
   };
-  if (desde && !isNaN(desde)) ld.datePublished = fechaISO(desde);
+  if (fechaPrograma) ld.datePublished = fechaISO(fechaPrograma);
   if (imgOg !== IMG_DEFECTO) ld.image = imgOg;
   const json = JSON.stringify(ld, null, 2).replace(/</g, '\\u003c');
 
