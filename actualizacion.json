@@ -1,6 +1,6 @@
 {
- "version": "2026.12.29.10",
- "url": "https://raw.githubusercontent.com/inconformistasfm/inconformistasfmweb/actualizaciones-app/inconformistas-fm-2026.12.29.10.zip",
- "sha256": "ad78bf55a250b13eaafdf2e7ef75da885bca707e7d46d8bd0e4c718731a1bea4",
- "notas": "Cuatro apartados nuevos: Audios de Programas, Texto y PDF, Fotos de blog y web, Descarga vídeos y mp3. Lo de siempre no cambia."
+ "version": "2026.12.29.11",
+ "url": "https://raw.githubusercontent.com/inconformistasfm/inconformistasfmweb/actualizaciones-app/inconformistas-fm-2026.12.29.11.zip",
+ "sha256": "dbbfe5d6482c0feb01d575ff4e0dbb3d5b60dc7f7fcde7365800d77b3601f8af",
+ "notas": "Arreglo del menú: botones compactos y barra de desplazamiento para que se vean los 11 apartados, incluidos Audios de Programas, Texto y PDF, Fotos de blog y web y Descarga vídeos y mp3."
 }
