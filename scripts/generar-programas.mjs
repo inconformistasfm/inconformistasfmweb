@@ -10,7 +10,6 @@ import fs from 'fs';
 import vm from 'vm';
 
 const WEB = 'https://inconformistasfm.es';
-const BLOG = 'https://inconformistasfm.blogspot.com/';
 const IVOOX = 'https://www.ivoox.com/podcast-inconformistas-fm_sq_f166496_1.html';
 const IMG_DEFECTO = WEB + '/img/compartir.jpg';
 const MAX_OG = 600 * 1024; // las fotos más pesadas no se usan como imagen al compartir
@@ -122,8 +121,6 @@ function pagina(p, anterior, siguiente) {
   if (p.audio) b.push(`<a class="btn blanco" href="${esc(p.audio)}" target="_blank" rel="noopener">Audio de archivo</a>`);
   if (!p.archive && !p.ivoox && !p.audio) b.push(`<button type="button" class="btn rosa" disabled aria-disabled="true">Audio por localizar</button>`);
   if (p.spotify) b.push(`<a class="btn blanco" href="${esc(p.spotify)}" onclick="return abrirSpotify(this.getAttribute('href'));">▶ Spotify</a>`);
-  const blogUrl = p.blog || BLOG + 'search?q=' + encodeURIComponent(titulo.split('·')[0].trim());
-  b.push(`<a class="btn blanco" href="${esc(blogUrl)}" target="_blank" rel="noopener">${p.blog ? 'Entrada en el blog' : 'Buscar en el blog antiguo'}</a>`);
   if (portada && (fotos[String(n)] || []).length > 1) b.push(`<a class="btn blanco" href="/fotosprograma/?programa=${n}">📷 Todas las fotos</a>`);
   b.push(`<button type="button" class="btn blanco" data-t="${esc('Programa ' + n + ': ' + titulo)}" data-u="${esc(url)}" onclick="return compartirPrograma(this)">↗ Compartir</button>`);
 
