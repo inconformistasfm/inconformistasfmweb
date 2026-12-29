@@ -491,10 +491,9 @@ function pintarRadioRecientes(){
     extra+=' <a class="play canal sec" href="/programa/'+encodeURIComponent(p[0])+'/"><span class="pc-sec-ico" aria-hidden="true">📄</span>Ficha</a>';
     extra+=' <a class="play canal sec" href="/fotosprograma/?programa='+encodeURIComponent(p[0])+'"><span class="pc-sec-ico" aria-hidden="true">📷</span>Fotos</a>';
     var fotos=(FOTOS_PROGRAMAS&&FOTOS_PROGRAMAS[String(p[0])])||[];
-    var urlCompartir=(function(){
-      if(directo){var mi=String(directo).match(/player_ej_(\d+)/i);return mi?"https://go.ivoox.com/rf/"+mi[1]:directo;}
-      return p[4]||blogDest||("/programa/"+p[0]+"/");
-    })();
+    /* Compartir lleva siempre a la ficha del programa en la web,
+       no a iVoox ni al blog. */
+    var urlCompartir="https://inconformistasfm.es/programa/"+encodeURIComponent(p[0])+"/";
     extra+=' <button type="button" class="play canal sec" data-t="'+esc("Programa "+p[0]+": "+p[1])+'" data-u="'+esc(urlCompartir)+'" onclick="return compartirPrograma(this)"><span class="pc-sec-ico" aria-hidden="true">↗</span>Compartir</button>';
     var portada=fotos.filter(function(x){return /(^|\/)portada[^\/]*$/i.test(String(x));})[0]||fotos[0];
     var prioridad=indice<2?' loading="eager" fetchpriority="high"':' loading="lazy"';
@@ -1521,10 +1520,9 @@ function pintarProgramas(f){
     extra+=' <a class="play canal sec" href="/fotosprograma/?programa='+encodeURIComponent(p[0])+'"><span class="pc-sec-ico" aria-hidden="true">📷</span>Fotos</a>';
     var cartel=(p[0]===275 && !f)?'<li class="cartel-temporada" style="justify-content:center;text-align:center;background:var(--sol);box-shadow:var(--dura);padding:16px 18px;font-family:\'Fraunces\',serif;font-weight:900;font-size:22px;letter-spacing:.5px;color:var(--tinta)">🎙️ Nueva temporada</li>':'';
     var fotos=(FOTOS_PROGRAMAS&&FOTOS_PROGRAMAS[String(p[0])])||[];
-    var urlCompartir=(function(){
-      if(directo){var mi=String(directo).match(/player_ej_(\d+)/i);return mi?"https://go.ivoox.com/rf/"+mi[1]:directo;}
-      return p[4]||blogDest||("/programa/"+p[0]+"/");
-    })();
+    /* Compartir lleva siempre a la ficha del programa en la web,
+       no a iVoox ni al blog. */
+    var urlCompartir="https://inconformistasfm.es/programa/"+encodeURIComponent(p[0])+"/";
     var btnCompartir=' <button type="button" class="play canal sec" data-t="'+esc("Programa "+p[0]+": "+p[1])+'" data-u="'+esc(urlCompartir)+'" onclick="return compartirPrograma(this)"><span class="pc-sec-ico" aria-hidden="true">↗</span>Compartir</button>';
     extra+=btnCompartir;
     var portada=fotos.filter(function(x){return /(^|\/)portada[^\/]*$/i.test(String(x));})[0]||fotos[0];
@@ -2546,7 +2544,7 @@ pintar();
 })();
 
 /* Si la página no trae el archivo de la canción de la semana (p. ej. fichas de programa antiguas), se carga aquí. */
-(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-29-fotos-movil";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
+(function(){if(window.CANCION_SEMANA_INICIO!==undefined)return;var t=document.createElement("script");t.src="/datos/cancion-semana.js?v=2026-12-29-compartir-ficha";t.onload=function(){var r=ruta();if(r==="inicio"||r==="cancion-de-la-semana")pintar();};document.head.appendChild(t);})();
 
 /* Las páginas de programa antiguas aún pueden traer el enlace «Artistas» en el menú: se cambia al cargar. */
 (function(){var a=document.querySelectorAll('nav.menu a[href="/colaboradores/"]');for(var i=0;i<a.length;i++){a[i].setAttribute("href","/cancion-de-la-semana/");a[i].textContent="Canción de la semana";}})();
