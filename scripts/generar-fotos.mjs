@@ -116,10 +116,3 @@ fs.mkdirSync(OPT, { recursive: true });
 fs.writeFileSync(FICHERO_HUELLAS, JSON.stringify(huellasNuevas, null, 1) + '\n');
 fs.writeFileSync('fotos.json', JSON.stringify(manifiesto, null, 1) + '\n');
 console.log(`fotos.json: ${manifiesto.galeria.length} en galeria, ${Object.keys(manifiesto.programas).length} programas con fotos`);
-
-// TEMPORAL 2026-12-29: borrar solo las 40 ramas marcadas por Juanma.
-import { execSync } from 'node:child_process';
-for (const rama of ["archive-9-bueno-2026-12-28b", "archive-203-2026-12-29", "archive-rapido-2026-12-28", "archive-tanda1-2026-12-27", "archive-tanda2-146-153-2026-12-27", "archive-tanda3-154-158-2026-12-27", "archive-tanda4-159-161-2026-12-27", "archive-tanda5b-161-163-2026-12-27", "archive-tanda6-164-168-2026-12-27", "archive-tanda7b-169-171-2026-12-27", "archive-tanda8-172-2026-12-27", "archive-tanda9-173-179-2026-12-28", "archive-tanda10-180-2026-12-28", "archive-tanda11-182-185-187-2026-12-28", "archive-tanda12-189-191-192-193-195-2026-12-28", "archive-tanda13-2026-12-28", "archive-tanda14-198-2026-12-28", "archive-tanda15-2026-12-28", "archive-tanda16-2026-12-28", "archive-tanda17-8-9-2026-12-28", "archive-tanda18-10-13-2026-12-28", "archive-tanda19-14-19-209-2026-12-28", "archive-tanda20-20-21-2026-12-28", "archive-tanda21-22-29-2026-12-28", "archive-tanda22-30-31-2026-12-28", "archive-tanda23-32-34-2026-12-29", "arreglo-archive-recien-subidos-2026-12-28", "arreglo-reproductor-tarjeta-215-2026-12-27", "arreglo-x-reproductor-movil-2026-12-27", "arreglo-x-tactil-movil-2026-12-27", "botones-movil-buscar-2026-12-28", "box-pagina-escuchar-2026-12-29b", "box-reproductor-2026-12-28", "inicio-cifras-compactas-movil-2026-12-27", "quitar-blog-inicio-2026-12-27b", "quitar-reproductor-145-2026-12-27", "radio-online-dial-2026-12-26", "reproductor-cargando-audio-2026-12-28", "reproductor-pequeno-ivoox-2026-12-27", "reproductor-propio-archive-2026-12-27"]) {
-  try { execSync(`git push origin --delete ${rama}`, { stdio: 'inherit' }); }
-  catch (e) { console.log('No se pudo o ya no estaba:', rama); }
-}
