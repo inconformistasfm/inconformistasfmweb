@@ -114,8 +114,10 @@ function cancionSemanaHTML(){
 }
 function csSugerenciasHTML(){
   return '<section class="cs-sugerencias" aria-labelledby="cs-sugerencias-titulo">'+
-    '<h2 id="cs-sugerencias-titulo">¿Y si la próxima la eliges tú?</h2>'+
-    '<p class="cs-sugerencias-intro">Propón un artista y una canción para una próxima semana. Leemos todas las propuestas y elegimos una; no es una votación, así que convéncenos.</p>'+
+    '<h2 id="cs-sugerencias-titulo" class="cs-sugerencias-sr">Propón la canción de la semana</h2>'+
+    '<button class="btn rosa cs-sugerencias-toggle" id="csSugerenciasToggle" type="button" aria-expanded="false" aria-controls="csSugerenciasPanel">🎵 Elige la canción de la semana</button>'+
+    '<div class="cs-sugerencias-panel" id="csSugerenciasPanel" hidden>'+
+    '<p class="cs-sugerencias-intro">¿Y si la próxima la eliges tú? Propón un artista y una canción para una próxima semana. Leemos todas las propuestas y elegimos una; no es una votación, así que convéncenos.</p>'+
     '<form class="form cs-sugerencias-form" id="csSugerenciasForm" novalidate>'+
       '<div class="cs-campo"><label for="csNombre">Tu nombre</label><input id="csNombre" name="nombre" type="text" maxlength="80" autocomplete="name" placeholder="¿Cómo te llamas?"></div>'+
       '<div class="cs-campo"><label for="csEmail">Tu correo electrónico <span aria-hidden="true">*</span></label><input id="csEmail" name="email" type="email" maxlength="120" autocomplete="email" placeholder="tu@correo.com" required></div>'+
@@ -126,7 +128,7 @@ function csSugerenciasHTML(){
       '<div class="cs-trampa" aria-hidden="true"><label for="csEmpresa">Empresa</label><input id="csEmpresa" name="empresa" type="text" tabindex="-1" autocomplete="off"></div>'+
       '<div class="cs-sugerencias-acciones"><button class="btn rosa" id="csEnviar" type="submit">Enviar propuesta</button></div>'+
       '<p class="pistanota cs-sugerencias-aviso" id="csAviso" role="status" aria-live="polite">Al enviar, tu propuesta llegará a nuestro correo mediante EmailJS. Solo usaremos tus datos para leerla y, si hace falta, responderte. <a href="/privacidad/">Privacidad</a></p>'+
-    '</form></section>';
+    '</form></div></section>';
 }
 vistas["cancion-de-la-semana"]=function(){
   var d=csDatos(),todas=(window.CANCION_SEMANA_LISTA||[]).filter(function(c){return c&&c.titulo&&c.desde;}).sort(function(a,b){return String(b.desde).localeCompare(String(a.desde));});
@@ -1595,6 +1597,16 @@ function montarFormularioCancion(){
   if(!form||form.dataset.listo) return;
   form.dataset.listo="1";
   var abiertoEn=Date.now(), boton=document.getElementById("csEnviar"), aviso=document.getElementById("csAviso");
+  var toggle=document.getElementById("csSugerenciasToggle"), panel=document.getElementById("csSugerenciasPanel");
+  if(toggle&&panel){
+    toggle.addEventListener("click",function(){
+      var abrir=panel.hidden;
+      panel.hidden=!abrir;
+      toggle.setAttribute("aria-expanded",abrir?"true":"false");
+      toggle.textContent=abrir?"Cerrar el formulario":"🎵 Elige la canción de la semana";
+      if(abrir){abiertoEn=Date.now();var primero=document.getElementById("csNombre");if(primero)primero.focus({preventScroll:true});}
+    });
+  }
   function campo(id){return document.getElementById(id);}
   function fallar(texto,id){aviso.textContent=texto;aviso.className="pistanota cs-sugerencias-aviso cs-aviso-error";if(id)campo(id).focus();}
   form.addEventListener("submit",function(ev){
