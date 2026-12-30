@@ -110,6 +110,7 @@ function cancionSemanaHTML(){
     (!img?'<h2 id="titulo-cancion-semana" class="cm-titulo cm-cancion">'+csEsc(c.titulo)+'</h2>':'')+
     (!img&&c.artista?'<p class="cm-artista">'+csEsc(c.artista)+'</p>':'')+
     (img&&(url||yt)?'<p class="cm-instruccion">'+(yt?"Pulsa en la imagen para ver el vídeo y oírla entera":"Pulsa en la imagen para escuchar")+'</p>':'')+
+    '<a class="btn rosa cm-proponer" href="/cancion-de-la-semana/?proponer=1">🎵 Elige la canción de la semana</a>'+
     '</aside>';
 }
 function csSugerenciasHTML(){
@@ -1606,6 +1607,20 @@ function montarFormularioCancion(){
       toggle.textContent=abrir?"Cerrar el formulario":"🎵 Elige la canción de la semana";
       if(abrir){abiertoEn=Date.now();var primero=document.getElementById("csNombre");if(primero)primero.focus({preventScroll:true});}
     });
+    /* Desde el botón de Inicio (?proponer=1) el formulario llega ya abierto. */
+    var quiereProponer=false;
+    try{quiereProponer=new URLSearchParams(location.search).get("proponer")==="1"||location.hash==="#proponer";}catch(e){}
+    if(quiereProponer&&panel.hidden){
+      panel.hidden=false;
+      toggle.setAttribute("aria-expanded","true");
+      toggle.textContent="Cerrar el formulario";
+      abiertoEn=Date.now();
+      /* Esperar a que el cartel ocupe su sitio para no quedarse a mitad de página. */
+      setTimeout(function(){
+        var bloque=document.querySelector(".cs-sugerencias");
+        if(bloque&&!panel.hidden)bloque.scrollIntoView({block:"start"});
+      },350);
+    }
   }
   function campo(id){return document.getElementById(id);}
   function fallar(texto,id){aviso.textContent=texto;aviso.className="pistanota cs-sugerencias-aviso cs-aviso-error";if(id)campo(id).focus();}
