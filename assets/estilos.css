@@ -1100,7 +1100,7 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
   .rp-estado{display:block;font-size:10px}
 }
 
-/* Inicio en móvil: cuadros de cifras (286 · 107.4 FM · 2010) compactos
+/* Inicio en móvil: cuadros de cifras (107.4 FM · 2010) compactos
    en una fila. Solo móvil; en PC no cambia nada. */
 @media(max-width:760px){
   body .cifras{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
