@@ -100,7 +100,7 @@
   .radiobody .acciones{margin-top:16px}
   .radiobody .btn{font-size:15px;padding:11px 20px}
 
-  .cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 0;width:100%}
+  .cifras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 0;width:100%}
   .cifras div,.cifras .cifra-enlace{background:var(--papel);border:3px solid var(--tinta);border-radius:20px;padding:12px 10px;box-shadow:var(--dura);text-align:center;display:block;text-decoration:none;color:inherit}
   .cifras div:nth-child(1){background:#FFE9C7}
   .cifras div:nth-child(2){background:#D5F5F0}
