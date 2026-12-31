@@ -117,11 +117,12 @@ function csSugerenciasHTML(){
     '<h2 id="cs-sugerencias-titulo" class="cs-sugerencias-sr">Propón la canción de la semana</h2>'+
     '<button class="btn rosa cs-sugerencias-toggle" id="csSugerenciasToggle" type="button" aria-expanded="false" aria-controls="csSugerenciasPanel">🎵 Elige la canción de la semana</button>'+
     '<div class="cs-sugerencias-panel" id="csSugerenciasPanel" hidden>'+
-    '<p class="cs-sugerencias-intro">Propón un artista y una canción para una próxima semana. Leemos todas las propuestas y elegimos una; no es una votación.</p>'+
+    '<p class="cs-sugerencias-intro">Propón un artista y una canción para una próxima semana. Leemos todas las propuestas.</p>'+
     '<form class="form cs-sugerencias-form" id="csSugerenciasForm" novalidate>'+
       '<div class="cs-campo cs-campo-ancho"><label for="csNombre">Tu nombre <span class="cs-opcional">(opcional)</span></label><input id="csNombre" name="nombre" type="text" maxlength="80" autocomplete="name" placeholder="¿Cómo te llamas?"></div>'+
       '<div class="cs-campo"><label for="csArtista">Artista <span aria-hidden="true">*</span></label><input id="csArtista" name="artista" type="text" maxlength="100" placeholder="Nombre del artista o grupo" required></div>'+
       '<div class="cs-campo"><label for="csCancion">Canción <span aria-hidden="true">*</span></label><input id="csCancion" name="cancion" type="text" maxlength="120" placeholder="Título de la canción" required></div>'+
+      '<div class="cs-campo cs-campo-ancho"><label for="csConvencenos">Convéncenos <span class="cs-opcional">(opcional)</span></label><textarea id="csConvencenos" name="convencenos" rows="3" maxlength="500" placeholder="¿Por qué esta canción? Cuéntanoslo si quieres"></textarea></div>'+
       '<div class="cs-trampa" aria-hidden="true"><label for="csEmpresa">Empresa</label><input id="csEmpresa" name="empresa" type="text" tabindex="-1" autocomplete="off"></div>'+
       '<div class="cs-sugerencias-acciones"><button class="btn rosa" id="csEnviar" type="submit">Enviar propuesta</button></div>'+
       '<p class="pistanota cs-sugerencias-aviso" id="csAviso" role="status" aria-live="polite">Al enviar, tu propuesta llegará a nuestro correo mediante EmailJS. <a href="/privacidad/">Privacidad</a></p>'+
@@ -1621,7 +1622,7 @@ function montarFormularioCancion(){
   function fallar(texto,id){aviso.textContent=texto;aviso.className="pistanota cs-sugerencias-aviso cs-aviso-error";if(id)campo(id).focus();}
   form.addEventListener("submit",function(ev){
     ev.preventDefault();
-    var nombre=campo("csNombre").value.trim(), artista=campo("csArtista").value.trim(), cancion=campo("csCancion").value.trim();
+    var nombre=campo("csNombre").value.trim(), artista=campo("csArtista").value.trim(), cancion=campo("csCancion").value.trim(), convencenos=campo("csConvencenos").value.trim();
     /* Antispam básico: campo trampa invisible y tiempo mínimo de relleno. */
     if(campo("csEmpresa").value){aviso.textContent="Propuesta recibida. Gracias por participar.";form.reset();return;}
     if(Date.now()-abiertoEn<3000){fallar("Espera un momento y vuelve a pulsar Enviar propuesta.");return;}
@@ -1632,7 +1633,7 @@ function montarFormularioCancion(){
     if(!artista){fallar("Indica el artista o grupo.","csArtista");return;}
     if(!cancion){fallar("Indica el título de la canción.","csCancion");return;}
     var mensaje="Propuesta para La canción de la semana\n\n"+
-      (nombre?"Nombre: "+nombre+"\n":"")+"Artista: "+artista+"\nCanción: "+cancion;
+      (nombre?"Nombre: "+nombre+"\n":"")+"Artista: "+artista+"\nCanción: "+cancion+(convencenos?"\n\nConvéncenos: "+convencenos:"");
     aviso.textContent="Enviando propuesta…";aviso.className="pistanota cs-sugerencias-aviso";
     boton.disabled=true;
     enviarConEmailJS({name:nombre||"No indicado",title:"Propuesta para La canción de la semana",message:mensaje,time:new Date().toLocaleString("es-ES")})
