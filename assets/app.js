@@ -2609,7 +2609,6 @@ pintar();
     limpiarNumerosNoticias();
     agregarPrograma281(ahora);
     agregarPrograma282(ahora);
-    actualizarContador();
   }
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ejecutar);
