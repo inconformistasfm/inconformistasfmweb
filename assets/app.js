@@ -2420,11 +2420,6 @@ pintar();
         var buscador = document.getElementById("q");
         pintarProgramas(buscador ? buscador.value : "");
       }
-      var cifras = document.querySelector(".cifras");
-      if (cifras) {
-        var total = cifras.querySelector("div b");
-        if (total) total.textContent = P.length;
-      }
     }
   }
 
