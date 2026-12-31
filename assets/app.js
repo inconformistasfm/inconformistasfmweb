@@ -2604,10 +2604,6 @@ pintar();
     actualizarContador();
   }
 
-  function actualizarContador(){
-    var cifra=document.querySelector('.cifras div b');
-    if(cifra && Array.isArray(window.P)) cifra.textContent=String(window.P.length);
-  }
 
   function ejecutar(){
     var ahora=new Date();
