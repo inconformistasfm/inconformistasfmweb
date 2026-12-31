@@ -2588,7 +2588,6 @@ pintar();
       var q=document.getElementById('q');
       window.pintarProgramas(q?q.value:'');
     }
-    actualizarContador();
   }
 
   function agregarPrograma282(ahora){
