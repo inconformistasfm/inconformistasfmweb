@@ -218,7 +218,6 @@ vistas.inicio=function(){
     '</div>'+
     anuncioEspecialHTML+
     '<div class="cifras">'+
-      '<div><b>'+P.length+'</b><small>programas emitidos</small></div>'+
       '<a class="cifra-enlace" href="#" onclick="return iniciarRadio();"><b>107.4 FM</b><small>sábados a las 19:30 · Escuchar en directo</small></a>'+
       '<div><b>2010</b><small>en antena desde 2010</small></div>'+
     '</div>'+
