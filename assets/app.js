@@ -42,7 +42,6 @@ var P=[], P_PENDIENTES=[];
       if(document.getElementById("lista") && typeof pintarProgramas==="function"){
         var q=document.getElementById("q"); pintarProgramas(q?q.value:"");
       }
-      var cifra=document.querySelector(".cifras div b"); if(cifra) cifra.textContent=String(P.length);
       if(!P_PENDIENTES.length) window.clearInterval(relojProgramas);
     },15000);
   }
