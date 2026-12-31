@@ -42,7 +42,6 @@ var P=[], P_PENDIENTES=[];
       if(document.getElementById("lista") && typeof pintarProgramas==="function"){
         var q=document.getElementById("q"); pintarProgramas(q?q.value:"");
       }
-      var cifra=document.querySelector(".cifras div b"); if(cifra) cifra.textContent=String(P.length);
       if(!P_PENDIENTES.length) window.clearInterval(relojProgramas);
     },15000);
   }
@@ -218,7 +217,6 @@ vistas.inicio=function(){
     '</div>'+
     anuncioEspecialHTML+
     '<div class="cifras">'+
-      '<div><b>'+P.length+'</b><small>programas emitidos</small></div>'+
       '<a class="cifra-enlace" href="#" onclick="return iniciarRadio();"><b>107.4 FM</b><small>sábados a las 19:30 · Escuchar en directo</small></a>'+
       '<div><b>2010</b><small>en antena desde 2010</small></div>'+
     '</div>'+
@@ -2422,11 +2420,6 @@ pintar();
         var buscador = document.getElementById("q");
         pintarProgramas(buscador ? buscador.value : "");
       }
-      var cifras = document.querySelector(".cifras");
-      if (cifras) {
-        var total = cifras.querySelector("div b");
-        if (total) total.textContent = P.length;
-      }
     }
   }
 
@@ -2595,7 +2588,6 @@ pintar();
       var q=document.getElementById('q');
       window.pintarProgramas(q?q.value:'');
     }
-    actualizarContador();
   }
 
   function agregarPrograma282(ahora){
@@ -2608,13 +2600,8 @@ pintar();
       var q=document.getElementById('q');
       window.pintarProgramas(q?q.value:'');
     }
-    actualizarContador();
   }
 
-  function actualizarContador(){
-    var cifra=document.querySelector('.cifras div b');
-    if(cifra && Array.isArray(window.P)) cifra.textContent=String(window.P.length);
-  }
 
   function ejecutar(){
     var ahora=new Date();
@@ -2622,7 +2609,6 @@ pintar();
     limpiarNumerosNoticias();
     agregarPrograma281(ahora);
     agregarPrograma282(ahora);
-    actualizarContador();
   }
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ejecutar);

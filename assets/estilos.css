@@ -100,7 +100,7 @@
   .radiobody .acciones{margin-top:16px}
   .radiobody .btn{font-size:15px;padding:11px 20px}
 
-  .cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 0;width:100%}
+  .cifras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 0;width:100%}
   .cifras div,.cifras .cifra-enlace{background:var(--papel);border:3px solid var(--tinta);border-radius:20px;padding:12px 10px;box-shadow:var(--dura);text-align:center;display:block;text-decoration:none;color:inherit}
   .cifras div:nth-child(1){background:#FFE9C7}
   .cifras div:nth-child(2){background:#D5F5F0}
@@ -1100,10 +1100,10 @@ ul.progs.cs-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-i
   .rp-estado{display:block;font-size:10px}
 }
 
-/* Inicio en móvil: cuadros de cifras (286 · 107.4 FM · 2010) compactos
+/* Inicio en móvil: cuadros de cifras (107.4 FM · 2010) compactos
    en una fila. Solo móvil; en PC no cambia nada. */
 @media(max-width:760px){
-  body .cifras{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+  body .cifras{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
   body .cifras div,body .cifras .cifra-enlace{padding:10px 6px;border-width:2px;border-radius:16px}
   body .cifras b{font-size:21px}
   body .cifras small{display:block;margin-top:4px;font-size:10.5px;line-height:1.3}
